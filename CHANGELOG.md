@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
+
+## [2026-12-02] — TE Hardware UI Edition (`2871244`)
+
+### Changed
+- **Visual Redesign (`index.html`)**: Migrated from the dark slate (*Godzilla / Kaiju*, `#0b1120`) palette to the **Teenage Engineering / Braun Hardware** light theme:
+  - Warm chassis background (`#eceae2`) with subtle dot-grid texture, matte card surfaces (`#f7f6f1`), crisp hardware borders (`#cbc6b8` / `#a9a392`), and high-contrast ink typography (`#181816`).
+  - Introduced signature TE orange (`#ff4d00`) primary accents, status dots on section headers, tactile button press states, and recessed instrument wells for recovery tiles and performance rings.
+  - Restyled sticky hardware header, milestone countdown pill, offline banner, and Today's Run Brief instrument panel.
+- **Charts & Data Visualizations (`index.html`)**: Updated SVG trend paths, pinned tooltips, weekly/block/Z2 progress rings, running form meters (cadence, ground contact time, stride), Garmin HR Zone 1–5 bars, and km-by-km split bars to match the light hardware color tokens.
+- **PWA Metadata (`manifest.json`, `index.html`)**:
+  - Updated `background_color` and `theme_color` in `manifest.json` from `#0b1120` to `#eceae2`.
+  - Updated `<meta name="theme-color">` to `#eceae2` and `apple-mobile-web-app-status-bar-style` from `black-translucent` to `default`.
+
+## [2026-12-02] — Initial Release (`2572cbc`)
+
+### Added
+- Initial Cloudflare Pages–ready PWA release of the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`index.html`, `manifest.json`, `icon.jpg`).
