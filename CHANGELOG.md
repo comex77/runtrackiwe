@@ -2,6 +2,11 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-02] — TE Hardware App Icon (`b5047ef`)
+
+### Changed
+- **App & PWA Icon (`icon.jpg`)**: Replaced the previous dark-theme icon (`2048×2048`, 1.64 MB) with the new **TE Hardware UI** `512×512` JPEG icon (88.4 KB), matching the `#eceae2` theme and significantly reducing asset size for faster PWA and Home Screen loading.
+
 ## [2026-12-02] — TE Hardware UI Edition (`2871244`)
 
 ### Changed
