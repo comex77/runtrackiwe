@@ -2,7 +2,7 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
-## [2026-12-05] — Speedwork Toggle
+## [2026-12-05] — Speedwork Toggle (`d0dfadb`)
 
 ### Changed
 - **Run Details Toggle (`index.html`)**: Replaced the `PR / Hard` button with a tactile **Speedwork** toggle switch (`Speedwork Off` / `Speedwork On`) with `role="switch"` and `aria-checked` state, preserving existing `localStorage` overrides.
