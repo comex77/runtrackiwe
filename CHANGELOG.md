@@ -2,6 +2,16 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-05] — Mobile Quality-of-Life Upgrades (`43687c8`)
+
+### Added
+- **Pull-to-Refresh Sync (`index.html`)**: Swipe down from the top of the page to reveal a TE Hardware pull pill (`Pull to Sync` → `Release to Sync` → `Syncing…`) and trigger Garmin sync with an overlap guard (`isSyncing`).
+- **Live "Last Synced" Header Indicator (`index.html`)**: Added a persistent sync-freshness subline (`Synced just now` / `Synced Xm ago` / `Syncing…`) beneath the header title, auto-refreshing every 60 seconds and on returning to the app (`visibilitychange`).
+- **Swipe Between Tabs (`index.html`)**: Added horizontal touch-swipe navigation across `Overview → Charts → Schedule → Recovery` while ignoring modals and horizontally scrollable tables/inputs.
+- **Auto-Scroll to Current Week (`index.html`)**: Switching to the **Schedule** tab smoothly scrolls straight to the active week card (`details.wk-card.active-wk`) beneath the sticky header.
+- **Quick Schedule Filter Chips (`index.html`)**: Added `All`, `Base`, and `Speedwork` filter chips with live run counts above the weekly schedule list, auto-expanding matching weeks when filtered.
+- **Tap Countdown Pill → Jump to Goal Chart (`index.html`)**: Converted the top milestone countdown pill into a clickable button (`↗`) that jumps directly to the **Pace at Fixed HR (145 bpm)** chart with a brief TE orange highlight flash.
+
 ## [2026-12-05] — Auto OP-1 OLED Night Mode (`5c9b885`)
 
 ### Added
