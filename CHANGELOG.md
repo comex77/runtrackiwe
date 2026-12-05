@@ -2,6 +2,15 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-05] — Training Analytics & Planning Suite (`ca49d3a`)
+
+### Added
+- **Fitness, Fatigue & Form Engine (`index.html` — Charts tab)**: Banister TRIMP aerobic load engine computing daily **Fitness (42d CTL)**, **Fatigue (7d ATL)**, **Form (TSB = CTL − ATL)**, and **Acute:Chronic Load Ratio**, plotted on an interactive tap-to-pin TE oscilloscope chart with readiness zone pills (`Fresh / Ready`, `Optimal Build`, `Heavy Build`, `Overreaching`).
+- **Recovery → Performance Correlation Lab (`index.html` — Recovery tab)**: Cross-references Aerobic Base runs against overnight Garmin recovery (**Sleep Score**, **Body Battery**, **HRV Readiness**, and **7d RHR Guard**), surfacing average Easy Pace, Efficiency Factor (EF) deltas, and an automated top-signal takeaway banner.
+- **Deep Split & Aerobic Decoupling Analyzer (`index.html` — Run Details modal)**: Added a dual-axis km-by-km **Pace + HR SVG chart**, automatic **1st-half vs. 2nd-half Pa:HR Aerobic Decoupling %** calculation, pacing discipline badge (`Negative Split`, `Even Pacing`, `Fade`), and **Fastest 1K / Best 3K / Best 5K** rolling split highlights.
+- **Block Trajectory Simulator & Adaptive Schedule Editor (`index.html` — Schedule tab)**: Added projected 12-week finish volume + **Goal Easy Pace ETA** (linear regression on Pace @ 145 bpm), plus an inline **✎ Edit Plan** mode to move planned run days (`Mon`–`Sun`), adjust km (`−`/`+`), add/remove runs, or reset individual weeks/the full plan (`state.planOverrides`).
+- **Multi-Block Season Archive & Comparison (`index.html` — Schedule tab)**: Snapshot or archive completed 12-week blocks, start a new progressive 12-week block with custom name, start Monday, Week 1 volume, and goal easy pace (`state.activeBlock` & `state.blockArchives`), compare blocks side-by-side (Volume, Z2 %, Easy Pace, Best @145, VO2 Δ), and restore Default Block 1 anytime.
+
 ## [2026-12-05] — Mobile Quality-of-Life Upgrades (`43687c8`)
 
 ### Added
