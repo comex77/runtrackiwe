@@ -275,12 +275,37 @@
       box-shadow: 0 2px 0 var(--border);
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
+    .brand-meta { min-width: 0; display: flex; flex-direction: column; }
     .brand-title {
       font-size: 0.84rem; font-weight: 900; letter-spacing: 0.02em; text-transform: uppercase;
-      color: var(--text);
+      color: var(--text); line-height: 1.15;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.64rem; font-weight: 700; color: var(--muted); line-height: 1.2; margin-top: 1px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .header-btns { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+    /* Pull-to-Refresh Hardware Indicator */
+    .ptr-bar {
+      max-width: 680px; margin: 0 auto; padding: 0 12px;
+      height: 0; opacity: 0; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      transition: height 0.18s ease, opacity 0.18s ease, margin-bottom 0.18s ease;
+    }
+    .ptr-bar.pulling { transition: none; }
+    .ptr-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border-hi);
+      box-shadow: var(--shadow);
+      font-size: 0.69rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
+      color: var(--text-soft);
+    }
+    .ptr-bar.ready .ptr-pill, .ptr-bar.syncing .ptr-pill {
+      border-color: var(--te-orange); color: var(--te-orange);
+    }
 
     .countdown-wrap { margin-bottom: 12px; }
     .countdown-pill {
@@ -289,14 +314,45 @@
       background: var(--surface);
       border: 1px solid var(--border-hi);
       box-shadow: var(--shadow);
+      font-family: inherit;
       font-size: 0.72rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
       color: var(--text); text-align: center;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.12s, background 0.12s, transform 0.08s;
     }
+    .countdown-pill:hover { border-color: var(--te-orange); background: var(--elevated-hi); }
+    .countdown-pill:active { transform: translateY(1px); }
+    .countdown-jump { color: var(--te-orange); font-weight: 900; flex-shrink: 0; }
     .pulse-dot {
       width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
       background: var(--te-orange); box-shadow: 0 0 0 3px rgba(255, 77, 0, 0.22);
       animation: pulse 2.2s ease-in-out infinite;
     }
+
+    /* Schedule Quick Filter Chips & Smooth-Scroll Anchors */
+    .sched-filter-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sched-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sched-chip {
+      border: 1px solid var(--border-hi); background: var(--surface); color: var(--text-soft);
+      border-radius: var(--radius-sm); padding: 5px 10px;
+      font-family: inherit; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.02em;
+      cursor: pointer; box-shadow: 0 1px 0 var(--border);
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .sched-chip.active { background: var(--te-orange); border-color: var(--te-orange-hi); color: #ffffff; }
+    .sched-chip.active-purple { background: var(--purple); border-color: var(--purple); color: #ffffff; }
+    .sched-chip.active-emerald { background: var(--emerald); border-color: var(--emerald); color: #ffffff; }
+    details.wk-card, #fixedHrCard { scroll-margin-top: 76px; }
+    @keyframes cardFlash {
+      0% { box-shadow: 0 0 0 3px var(--te-orange), var(--shadow); border-color: var(--te-orange); }
+      100% { box-shadow: var(--shadow); border-color: var(--border); }
+    }
+    .card-flash { animation: cardFlash 1.2s ease-out; }
+
     @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.26); opacity: 0.72; } }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .spin { display: inline-block; animation: spin 0.8s linear infinite; }
@@ -912,7 +968,10 @@
             <circle cx="38.5" cy="18.5" r="2.4" fill="#ff4d00"/>
           </svg>
         </div>
-        <h1 class="brand-title">12-Week Aerobic Base</h1>
+        <div class="brand-meta">
+          <h1 class="brand-title">12-Week Aerobic Base</h1>
+          <div id="headerSyncMeta" class="brand-sub tabular">Not Synced</div>
+        </div>
       </div>
 
       <div class="header-btns">
@@ -929,14 +988,23 @@
     </div>
   </header>
 
+  <!-- Pull-to-Refresh Indicator -->
+  <div id="ptrBar" class="ptr-bar" aria-live="polite">
+    <div class="ptr-pill">
+      <span id="ptrIcon">↓</span>
+      <span id="ptrText">Pull to Sync</span>
+    </div>
+  </div>
+
   <div class="shell">
 
-    <!-- Slim Milestone Countdown Pill -->
+    <!-- Slim Milestone Countdown Pill (Tap -> Jump to Goal Chart) -->
     <div class="countdown-wrap">
-      <div class="countdown-pill tabular">
+      <button id="countdownBtn" type="button" class="countdown-pill tabular" title="Jump to Pace at Fixed HR (6:00/km Goal) chart">
         <span class="pulse-dot"></span>
         <span id="countdownText">Week 1 of 12 · Goal: 6:00/km Easy</span>
-      </div>
+        <span class="countdown-jump" aria-hidden="true">↗</span>
+      </button>
     </div>
 
     <!-- Offline / Preview Sandbox Prompt (only shown when live sync fails and no data loaded) -->
@@ -1189,7 +1257,7 @@
       </section>
 
       <!-- UPGRADE 3: Pace at Fixed HR (145 bpm) Trend Chart -->
-      <section class="card">
+      <section id="fixedHrCard" class="card">
         <div class="card-head">
           <div>
             <div class="card-title">Pace at Fixed HR (145 bpm)</div>
@@ -1337,6 +1405,15 @@
           <span>Tap any square to inspect date, plan, or open logged run.</span>
         </div>
       </section>
+
+      <div class="sched-filter-bar" role="group" aria-label="Filter runs by type">
+        <div class="sched-chips">
+          <button id="schedFilterAll" type="button" class="sched-chip active" data-sf="all">All</button>
+          <button id="schedFilterBase" type="button" class="sched-chip" data-sf="base">Base</button>
+          <button id="schedFilterSpeed" type="button" class="sched-chip" data-sf="speedwork">Speedwork</button>
+        </div>
+        <span id="schedFilterMeta" style="font-size:0.68rem; font-weight:700; color:var(--muted);" class="tabular"></span>
+      </div>
 
       <div id="scheduleList"></div>
     </section>
@@ -1696,6 +1773,8 @@
          APP STATE
          ======================================================================= */
       let activeTab = "overview";
+      let schedFilter = "all";
+      let isSyncing = false;
       let chartShowPr = false;
       let mileageZoom = "focus";
       let pinnedPaceIdx = null;
@@ -3508,6 +3587,34 @@
         document.getElementById("schedMeta").textContent = `Active: Week ${activeWk} · MYT ${fmtDate(todayIso)}`;
         renderConsistencyHeatmap(runs, z2Cap, maxHr, activeWk, todayIso);
 
+        // Update Quick Filter Chips (All / Base / Speedwork)
+        const baseCount = runs.filter((r) => !isPrExcluded(r, maxHr)).length;
+        const speedCount = runs.length - baseCount;
+        const btnAll = document.getElementById("schedFilterAll");
+        const btnBase = document.getElementById("schedFilterBase");
+        const btnSpeed = document.getElementById("schedFilterSpeed");
+        if (btnAll) {
+          btnAll.textContent = `All (${runs.length})`;
+          btnAll.className = `sched-chip ${schedFilter === "all" ? "active" : ""}`;
+        }
+        if (btnBase) {
+          btnBase.textContent = `Base (${baseCount})`;
+          btnBase.className = `sched-chip ${schedFilter === "base" ? "active-emerald" : ""}`;
+        }
+        if (btnSpeed) {
+          btnSpeed.textContent = `Speedwork (${speedCount})`;
+          btnSpeed.className = `sched-chip ${schedFilter === "speedwork" ? "active-purple" : ""}`;
+        }
+        const sfMeta = document.getElementById("schedFilterMeta");
+        if (sfMeta) {
+          sfMeta.textContent = schedFilter === "all"
+            ? `${runs.length} logged`
+            : schedFilter === "base"
+              ? `Showing ${baseCount} Base run${baseCount === 1 ? "" : "s"}`
+              : `Showing ${speedCount} Speedwork run${speedCount === 1 ? "" : "s"}`;
+        }
+
+        const isFiltered = schedFilter !== "all";
         const allWeeks = [...PLAN_WEEKS, BASELINE_WEEK];
         const html = allWeeks.map((wk) => {
           const isBase = wk.w === 0;
@@ -3517,7 +3624,7 @@
           const wkKm = wkRuns.reduce((s, r) => s + r.distKm, 0);
 
           const used = new Set();
-          const rows = wk.runs.map(([d, day, pKm]) => {
+          let rows = wk.runs.map(([d, day, pKm]) => {
             const idx = wkRuns.findIndex((r, i) => r.date === d && !used.has(i));
             if (idx >= 0) used.add(idx);
             return { date: d, day, planKm: pKm, run: idx >= 0 ? wkRuns[idx] : null };
@@ -3527,12 +3634,24 @@
           });
           rows.sort((a, b) => a.date.localeCompare(b.date));
 
+          if (isFiltered) {
+            rows = rows.filter((row) => {
+              if (!row.run) return false;
+              const excl = isPrExcluded(row.run, maxHr);
+              return schedFilter === "speedwork" ? excl : !excl;
+            });
+            if (!rows.length) return "";
+          }
+
+          const shownKm = isFiltered ? rows.reduce((s, row) => s + row.run.distKm, 0) : wkKm;
+          const shownCount = isFiltered ? rows.length : wkRuns.length;
+
           const tag = isBase ? `<span class="pill pill-cyan">Baseline</span>`
             : isActive ? `<span class="pill pill-emerald">ACTIVE</span>`
             : isPast ? `<span class="pill">Done</span>` : `<span class="pill">${wk.km} km</span>`;
 
           return `
-            <details class="wk-card ${isActive ? "active-wk" : ""} ${isPast ? "past-wk" : ""}" ${isActive ? "open" : ""}>
+            <details class="wk-card ${isActive ? "active-wk" : ""} ${isPast && !isFiltered ? "past-wk" : ""}" ${isActive || isFiltered ? "open" : ""}>
               <summary>
                 <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
                   <strong style="font-size:0.85rem; color:var(--text);">${isBase ? wk.label : `Week ${wk.w}`}</strong>
@@ -3540,7 +3659,7 @@
                   ${tag}
                 </div>
                 <div style="display:flex; align-items:center; gap:7px;">
-                  <span class="tabular" style="font-size:0.74rem; font-weight:800; color:${wkKm > 0 ? "var(--emerald-hi)" : "var(--muted)"};">${wkKm.toFixed(1)} / ${wk.km} km</span>
+                  <span class="tabular" style="font-size:0.74rem; font-weight:800; color:${shownKm > 0 ? "var(--emerald-hi)" : "var(--muted)"};">${isFiltered ? `${shownKm.toFixed(1)} km` : `${wkKm.toFixed(1)} / ${wk.km} km`}</span>
                   <span class="chev">▼</span>
                 </div>
               </summary>
@@ -3565,7 +3684,7 @@
                         </tr>`;
                       }).join("")}
                     </tbody>
-                    <tfoot><tr><td colspan="2">${isBase ? "Baseline" : `Week ${wk.w}`} Total</td><td>${wk.km} km</td><td class="c-emerald">${wkKm.toFixed(2)} km</td><td colspan="2">${wkRuns.length} run${wkRuns.length === 1 ? "" : "s"}</td></tr></tfoot>
+                    <tfoot><tr><td colspan="2">${isBase ? "Baseline" : `Week ${wk.w}`} Total</td><td>${wk.km} km</td><td class="c-emerald">${shownKm.toFixed(2)} km</td><td colspan="2">${shownCount} run${shownCount === 1 ? "" : "s"}</td></tr></tfoot>
                   </table>
                 </div>
               </div>
@@ -3573,7 +3692,7 @@
         }).join("");
 
         const container = document.getElementById("scheduleList");
-        container.innerHTML = html;
+        container.innerHTML = html || `<div class="card" style="text-align:center; padding:18px 14px; font-size:0.78rem; color:var(--muted);">No ${schedFilter === "speedwork" ? "Speedwork" : "Base"} runs logged yet. Tap any run to toggle its Speedwork switch.</div>`;
         container.querySelectorAll("[data-rk]").forEach((tr) => {
           tr.onclick = () => openRunModal(tr.dataset.rk);
         });
@@ -3654,6 +3773,14 @@
         }
       }
 
+      function updateSyncFreshnessUI() {
+        const txt = isSyncing ? "Syncing…" : fmtFreshness();
+        const hdr = document.getElementById("headerSyncMeta");
+        if (hdr) hdr.textContent = txt;
+        const ft = document.getElementById("freshTag");
+        if (ft && !isSyncing) ft.textContent = txt;
+      }
+
       function renderAll() {
         const todayIso = getTodayMyt();
         const activeWk = getActiveWeekNum(todayIso);
@@ -3666,9 +3793,10 @@
         const baseRuns = runs.filter((r) => !isPrExcluded(r, maxHr));
         const prCount = runs.length - baseRuns.length;
 
-        // Countdown Pill & Settings Preview
+        // Countdown Pill, Header Sync Meta & Settings Preview
         document.getElementById("countdownText").textContent = `Week ${activeWk} of 12 · Goal: 6:00/km Easy · Z2 ≤ ${z2Cap} bpm`;
         document.getElementById("setZ2Preview").textContent = `Z2 Cap ≤ ${z2Cap} bpm (Max ${maxHr} / RHR ${valid7dRhr})`;
+        updateSyncFreshnessUI();
 
         // Tab 1: Overview — Brief, Pre-Run Calc, 5-Tile Recovery, Rings + Kaiju XP/Badges, KPIs
         const briefCtx = renderBrief(runs, baseRuns, state.recovery, z2Cap, todayIso);
@@ -3919,6 +4047,9 @@
          SYNC & DEMO ACTIONS
          ======================================================================= */
       async function syncWorker(silent) {
+        if (isSyncing) return;
+        isSyncing = true;
+        updateSyncFreshnessUI();
         const url = (state.workerUrl || DEFAULT_WORKER_URL).trim().replace(/\/+$/, "");
         const icon = document.getElementById("syncIcon");
         icon.classList.add("spin");
@@ -3946,6 +4077,7 @@
           pinnedVo2Idx = null;
           preRunCustomKm = null;
           saveState();
+          isSyncing = false;
           renderAll();
           if (!silent) showToast(`Synced ${norm.runs.length} runs & ${norm.recovery.length} recovery days`);
         } catch (err) {
@@ -3955,7 +4087,9 @@
           }
           if (!silent) showToast(`Sync failed: ${err.message}`);
         } finally {
+          isSyncing = false;
           icon.classList.remove("spin");
+          updateSyncFreshnessUI();
         }
       }
 
@@ -3999,20 +4133,63 @@
       /* =======================================================================
          NAVIGATION & EVENT BINDINGS
          ======================================================================= */
-      function switchTab(tabName) {
+      const TAB_ORDER = ["overview", "charts", "schedule", "recovery"];
+
+      function switchTab(tabName, opts) {
+        const options = opts || {};
         activeTab = tabName;
-        ["overview", "charts", "schedule", "recovery"].forEach((t) => {
+        TAB_ORDER.forEach((t) => {
           document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
         });
         document.querySelectorAll(".nav-btn").forEach((b) => {
           b.classList.toggle("active", b.dataset.tab === tabName);
         });
+
+        if (options.scrollToId) {
+          requestAnimationFrame(() => {
+            const target = document.getElementById(options.scrollToId);
+            if (target) {
+              target.scrollIntoView({ behavior: "smooth", block: "start" });
+              if (options.flash) {
+                target.classList.remove("card-flash");
+                void target.offsetWidth;
+                target.classList.add("card-flash");
+              }
+            }
+          });
+          return;
+        }
+
+        if (tabName === "schedule" && schedFilter === "all") {
+          requestAnimationFrame(() => {
+            const activeCard = document.querySelector("#scheduleList details.wk-card.active-wk");
+            if (activeCard) {
+              activeCard.scrollIntoView({ behavior: "smooth", block: "start" });
+            } else {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          });
+          return;
+        }
+
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
       function bindEvents() {
         document.querySelectorAll(".nav-btn").forEach((b) => {
           b.addEventListener("click", () => switchTab(b.dataset.tab));
+        });
+
+        const countdownBtn = document.getElementById("countdownBtn");
+        if (countdownBtn) {
+          countdownBtn.onclick = () => switchTab("charts", { scrollToId: "fixedHrCard", flash: true });
+        }
+
+        document.querySelectorAll(".sched-chip[data-sf]").forEach((btn) => {
+          btn.onclick = () => {
+            schedFilter = btn.dataset.sf || "all";
+            renderAll();
+          };
         });
 
         document.getElementById("syncBtn").onclick = () => syncWorker(false);
@@ -4221,13 +4398,137 @@
       }
 
       /* =======================================================================
+         PULL-TO-REFRESH SYNC & SWIPE-BETWEEN-TABS GESTURES (iOS PWA FRIENDLY)
+         ======================================================================= */
+      function hasOpenModal() {
+        return Boolean(document.querySelector(".modal-bg:not(.hidden)"));
+      }
+
+      function initPullToRefresh() {
+        const bar = document.getElementById("ptrBar");
+        const icon = document.getElementById("ptrIcon");
+        const text = document.getElementById("ptrText");
+        if (!bar || !icon || !text) return;
+
+        let startY = 0;
+        let startX = 0;
+        let pulling = false;
+        let ready = false;
+        const TRIGGER_PX = 54;
+
+        const resetBar = () => {
+          bar.classList.remove("pulling", "ready", "syncing");
+          bar.style.height = "0px";
+          bar.style.opacity = "0";
+          bar.style.marginBottom = "0px";
+          icon.classList.remove("spin");
+          icon.textContent = "↓";
+          text.textContent = "Pull to Sync";
+          pulling = false;
+          ready = false;
+        };
+
+        document.addEventListener("touchstart", (e) => {
+          if (e.touches.length !== 1 || isSyncing || hasOpenModal()) return;
+          if ((window.scrollY || document.documentElement.scrollTop || 0) > 2) return;
+          startY = e.touches[0].clientY;
+          startX = e.touches[0].clientX;
+          pulling = true;
+          ready = false;
+        }, { passive: true });
+
+        document.addEventListener("touchmove", (e) => {
+          if (!pulling || e.touches.length !== 1 || isSyncing) return;
+          const dy = e.touches[0].clientY - startY;
+          const dx = Math.abs(e.touches[0].clientX - startX);
+          if (dy <= 6 || dx > dy * 0.85 || (window.scrollY || 0) > 2) {
+            if (bar.style.height !== "0px" && bar.style.height !== "") resetBar();
+            return;
+          }
+          const h = Math.min(68, Math.round(dy * 0.48));
+          bar.classList.add("pulling");
+          bar.style.height = `${h}px`;
+          bar.style.opacity = String(Math.min(1, h / 38));
+          bar.style.marginBottom = h > 10 ? "6px" : "0px";
+          ready = h >= TRIGGER_PX;
+          bar.classList.toggle("ready", ready);
+          icon.textContent = ready ? "↻" : "↓";
+          text.textContent = ready ? "Release to Sync" : "Pull to Sync";
+        }, { passive: true });
+
+        const onEnd = async () => {
+          if (!pulling) return;
+          const shouldSync = ready && !isSyncing;
+          pulling = false;
+          ready = false;
+          if (!shouldSync) {
+            resetBar();
+            return;
+          }
+          bar.classList.remove("pulling", "ready");
+          bar.classList.add("syncing");
+          bar.style.height = "42px";
+          bar.style.opacity = "1";
+          bar.style.marginBottom = "6px";
+          icon.textContent = "↻";
+          icon.classList.add("spin");
+          text.textContent = "Syncing…";
+          await syncWorker(false);
+          resetBar();
+        };
+
+        document.addEventListener("touchend", onEnd, { passive: true });
+        document.addEventListener("touchcancel", resetBar, { passive: true });
+      }
+
+      function initTabSwipe() {
+        let sx = 0, sy = 0, st = 0, tracking = false;
+
+        document.addEventListener("touchstart", (e) => {
+          if (e.touches.length !== 1 || hasOpenModal()) { tracking = false; return; }
+          const el = e.target;
+          if (el && el.closest && el.closest(".table-wrap, input, select, textarea, [contenteditable]")) {
+            tracking = false;
+            return;
+          }
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          st = Date.now();
+          tracking = true;
+        }, { passive: true });
+
+        document.addEventListener("touchend", (e) => {
+          if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+          tracking = false;
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          const dt = Date.now() - st;
+          if (dt > 550 || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+          const idx = TAB_ORDER.indexOf(activeTab);
+          if (idx < 0) return;
+          const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+          if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+            switchTab(TAB_ORDER[nextIdx]);
+          }
+        }, { passive: true });
+
+        document.addEventListener("touchcancel", () => { tracking = false; }, { passive: true });
+      }
+
+      /* =======================================================================
          INIT: INSTANT CACHED RENDER + AUTOMATIC LIVE WORKER SYNC
          ======================================================================= */
       initThemeController();
       loadState();
       bindEvents();
+      initPullToRefresh();
+      initTabSwipe();
       renderAll();
       syncWorker(true);
+      setInterval(updateSyncFreshnessUI, 60000);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) updateSyncFreshnessUI();
+      });
     })();
   </script>
 </body>
