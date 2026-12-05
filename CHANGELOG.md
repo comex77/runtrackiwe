@@ -2,6 +2,12 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-05] — Speedwork Toggle
+
+### Changed
+- **Run Details Toggle (`index.html`)**: Replaced the `PR / Hard` button with a tactile **Speedwork** toggle switch (`Speedwork Off` / `Speedwork On`) with `role="switch"` and `aria-checked` state, preserving existing `localStorage` overrides.
+- **Dashboard Labels (`index.html`)**: Updated related labels across the UI from `PR / Hard` / `PR` to `Speedwork` (zone badge pill, Aerobic Base KPI excluded counter, Pace vs. Avg HR `Show Speedwork` filter and readout, Run Comparator `[Speedwork]` tag, and 12-Week Consistency Heatmap legend).
+
 ## [2026-12-02] — TE Hardware App Icon (`b5047ef`)
 
 ### Changed

@@ -405,11 +405,27 @@
 
     .pr-toggle {
       width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); margin-bottom: 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       font-family: inherit; font-size: 0.77rem; font-weight: 800; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
     }
     .pr-toggle.base { background: var(--emerald-bg); border: 1px solid var(--emerald-bd); color: var(--emerald-hi); }
     .pr-toggle.excluded { background: var(--purple-bg); border: 1px solid var(--purple-bd); color: var(--purple); }
+    .pr-switch-wrap { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; font-size: 0.67rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+    .pr-switch {
+      position: relative; width: 36px; height: 20px; border-radius: 999px;
+      background: var(--border-hi); border: 1px solid rgba(24, 24, 22, 0.18);
+      box-shadow: inset 0 1px 2px rgba(24, 24, 22, 0.18);
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .pr-switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 14px; height: 14px; border-radius: 50%; background: #ffffff;
+      box-shadow: 0 1px 2px rgba(24, 24, 22, 0.28);
+      transition: transform 0.16s ease;
+    }
+    .pr-toggle.excluded .pr-switch { background: var(--purple); border-color: var(--purple); }
+    .pr-toggle.excluded .pr-switch::after { transform: translateX(16px); }
 
     .z-bar { width: 100%; height: 14px; border-radius: 4px; overflow: hidden; display: flex; background: var(--bg-deep); border: 1px solid var(--border); margin: 7px 0; }
     .split-row { display: grid; grid-template-columns: 34px 1fr 56px 54px; align-items: center; gap: 7px; margin-top: 6px; font-size: 0.73rem; }
@@ -932,7 +948,7 @@
       <section class="card" aria-label="Core Aerobic KPIs">
         <div class="card-head">
           <span class="card-title">Aerobic Base KPIs</span>
-          <span id="prExcludePill" class="pill pill-purple hidden">0 PRs Excluded</span>
+          <span id="prExcludePill" class="pill pill-purple hidden">0 Speedwork Excluded</span>
         </div>
         <div class="grid-2 tabular">
           <div class="kpi">
@@ -986,7 +1002,7 @@
           </div>
           <div class="seg-toggle">
             <button id="chartBaseBtn" type="button" class="seg-btn active">Base Only</button>
-            <button id="chartAllBtn" type="button" class="seg-btn">Show PRs</button>
+            <button id="chartAllBtn" type="button" class="seg-btn">Show Speedwork</button>
           </div>
         </div>
         <div id="paceHrPin" class="pin-banner tabular"><span>Tap a run point to inspect Pace, Avg HR, EF &amp; Drift.</span></div>
@@ -1142,7 +1158,7 @@
             <span><i class="dot-sw" style="background:#15803d;"></i>Z2</span>
             <span><i class="dot-sw" style="background:#d97706;"></i>Drift</span>
             <span><i class="dot-sw" style="background:#e11d48;"></i>Hard</span>
-            <span><i class="dot-sw" style="background:#7c3aed;"></i>PR</span>
+            <span><i class="dot-sw" style="background:#7c3aed;"></i>Speedwork</span>
             <span><i class="dot-sw" style="background:#cbc6b8;"></i>Rest/Plan</span>
           </div>
           <span style="color:var(--te-orange); font-weight:800;">Orange ring = Today</span>
@@ -1227,7 +1243,7 @@
   </nav>
 
   <!-- =======================================================================
-       RUN DETAILS MODAL (PR TOGGLE + HR ZONE 1-5 BAR + KM SPLITS)
+       RUN DETAILS MODAL (SPEEDWORK TOGGLE + HR ZONE 1-5 BAR + KM SPLITS)
        ======================================================================= -->
   <div id="runModal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
     <div class="modal-box">
@@ -1242,9 +1258,12 @@
         <button id="closeRunModal" type="button" class="btn btn-icon" aria-label="Close">✕</button>
       </div>
 
-      <button id="rmPrBtn" type="button" class="pr-toggle base">
+      <button id="rmPrBtn" type="button" role="switch" aria-checked="false" class="pr-toggle base">
         <span id="rmPrLbl">✓ Counted as Aerobic Base Run</span>
-        <span style="font-size:0.68rem; opacity:0.85;">Tap to toggle</span>
+        <span class="pr-switch-wrap">
+          <span id="rmPrState">Speedwork Off</span>
+          <span class="pr-switch" aria-hidden="true"></span>
+        </span>
       </button>
 
       <div id="rmStats" class="grid-2 tabular"></div>
@@ -2243,7 +2262,7 @@
       }
 
       function getZoneBand(run, z2Cap, excluded) {
-        if (excluded) return { key: "pr", label: "PR / Hard", cls: "pill-purple" };
+        if (excluded) return { key: "pr", label: "Speedwork", cls: "pill-purple" };
         if (!run.avgHr) return { key: "none", label: "No HR", cls: "pill" };
         if (run.avgHr <= z2Cap) return { key: "target", label: "On Target", cls: "pill-emerald" };
         if (run.avgHr <= z2Cap + 7) return { key: "drift", label: "Drift", cls: "pill-amber" };
@@ -2684,7 +2703,7 @@
         const validAll = runs.filter((r) => r.paceSec > 0 && r.avgHr > 0);
         const validBase = validAll.filter((r) => !isPrExcluded(r, maxHr));
         const pts = chartShowPr ? validAll : (validBase.length ? validBase : validAll);
-        document.getElementById("paceHrMeta").textContent = `${validBase.length} Base · ${validAll.length - validBase.length} PR/Hard`;
+        document.getElementById("paceHrMeta").textContent = `${validBase.length} Base · ${validAll.length - validBase.length} Speedwork`;
 
         const phWrap = document.getElementById("paceHrSvgWrap");
         const phPin = document.getElementById("paceHrPin");
@@ -3019,7 +3038,7 @@
         const descRuns = [...runs].reverse();
         const optsHtml = descRuns.map((r) => {
           const excl = isPrExcluded(r, maxHr);
-          const label = `${fmtDate(r.date)} · ${r.distKm.toFixed(1)}k${excl ? " [PR]" : ""} · ${r.name}`;
+          const label = `${fmtDate(r.date)} · ${r.distKm.toFixed(1)}k${excl ? " [Speedwork]" : ""} · ${r.name}`;
           return `<option value="${esc(r.key)}">${esc(label)}</option>`;
         }).join("");
 
@@ -3517,7 +3536,7 @@
         // KPI Cards
         const prPill = document.getElementById("prExcludePill");
         prPill.classList.toggle("hidden", prCount === 0);
-        prPill.textContent = `${prCount} PR Excluded`;
+        prPill.textContent = `${prCount} Speedwork Excluded`;
 
         const paceBase = baseRuns.filter((r) => r.paceSec > 0).slice(-5);
         const avgEasy = paceBase.length ? paceBase.reduce((s, r) => s + r.paceSec, 0) / paceBase.length : null;
@@ -3552,7 +3571,7 @@
       }
 
       /* =======================================================================
-         RUN DETAILS MODAL (PR TOGGLE + HR ZONES + KM SPLITS)
+         RUN DETAILS MODAL (SPEEDWORK TOGGLE + HR ZONES + KM SPLITS)
          ======================================================================= */
       function openRunModal(runKey) {
         const run = state.runs.find((r) => r.key === runKey);
@@ -3572,9 +3591,11 @@
 
         const prBtn = document.getElementById("rmPrBtn");
         prBtn.className = `pr-toggle ${excl ? "excluded" : "base"}`;
+        prBtn.setAttribute("aria-checked", excl ? "true" : "false");
         document.getElementById("rmPrLbl").textContent = excl
-          ? "🏁 Tagged as PR / Hard (Excluded from Base)"
+          ? "⚡ Tagged as Speedwork (Excluded from Base)"
           : "✓ Counted as Aerobic Base Run";
+        document.getElementById("rmPrState").textContent = excl ? "Speedwork On" : "Speedwork Off";
 
         const formExtra = (run.strideM || run.gct)
           ? `<div class="kpi"><div class="kpi-lbl">Stride Length</div><div class="kpi-val c-cyan">${run.strideM ? `${run.strideM.toFixed(2)} m` : "—"}</div></div>
@@ -3942,7 +3963,7 @@
           saveState();
           renderAll();
           openRunModal(activeRunKey);
-          showToast(!currentlyExcl ? "Excluded from Aerobic Base stats" : "Included in Aerobic Base stats");
+          showToast(!currentlyExcl ? "Speedwork On — excluded from Aerobic Base" : "Speedwork Off — included in Aerobic Base");
         };
 
         document.addEventListener("keydown", (e) => {
