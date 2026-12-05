@@ -905,6 +905,8 @@
     .hm-cell.hm-amber   { background: var(--hm-amber);   border-color: var(--hm-amber-bd); }
     .hm-cell.hm-rose    { background: var(--hm-rose);    border-color: var(--hm-rose-bd); }
     .hm-cell.hm-purple  { background: var(--hm-purple);  border-color: var(--hm-purple-bd); }
+    .hm-cell.hm-sick    { background: var(--cyan-bg); border: 1.5px dashed var(--cyan); color: var(--cyan); }
+    .hm-cell.hm-sick::after { content: "×"; font-size: 0.72rem; font-weight: 900; line-height: 1; color: var(--cyan); }
     .hm-cell.hm-slate   { background: var(--bg-deep); border-color: var(--border); }
     .hm-cell.hm-planned::after {
       content: ""; width: 4px; height: 4px; border-radius: 50%;
@@ -912,11 +914,13 @@
     }
     .hm-cell.hm-today { box-shadow: 0 0 0 2px var(--te-orange); border-color: var(--te-orange); }
     .hm-detail {
-      margin-top: 9px; padding: 7px 9px; border-radius: var(--radius-sm);
+      margin-top: 9px; padding: 8px 10px; border-radius: var(--radius-sm);
       background: var(--bg); border: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
       font-size: 0.71rem; color: var(--text-soft);
     }
+    .sick-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .sick-inline-cell { background: var(--surface-2); padding: 7px 9px !important; white-space: normal !important; }
 
     /* =========================================================================
        SETTINGS LOCK MODAL (#lockModal)
@@ -1501,7 +1505,7 @@
         <div class="card-head" style="margin-bottom:9px;">
           <div>
             <div class="card-title">12-Week Consistency Heatmap</div>
-            <div style="font-size:0.68rem; color:var(--muted); margin-top:1px;">W1–W12 × Mon–Sun · Tap any logged day for details</div>
+            <div style="font-size:0.68rem; color:var(--muted); margin-top:1px;">W1–W12 × Mon–Sun · Tap any day for details or mark 🤒 Sick</div>
           </div>
           <span id="hmSummaryPill" class="pill pill-emerald tabular">0 logged</span>
         </div>
@@ -1512,6 +1516,7 @@
             <span><i class="dot-sw" style="background:var(--hm-amber);"></i>Drift</span>
             <span><i class="dot-sw" style="background:var(--hm-rose);"></i>Hard</span>
             <span><i class="dot-sw" style="background:var(--hm-purple);"></i>Speedwork</span>
+            <span><i class="dot-sw" style="background:var(--cyan-bg); border:1px dashed var(--cyan);"></i>Sick</span>
             <span><i class="dot-sw" style="background:var(--border);"></i>Rest/Plan</span>
           </div>
           <span style="color:var(--te-orange); font-weight:800;">Orange ring = Today</span>
@@ -1971,6 +1976,8 @@
       let schedFilter = "all";
       let editPlanMode = false;
       let archFormOpen = false;
+      let sickPickerIso = null;
+      let selectedHmIso = null;
       let isSyncing = false;
       let chartShowPr = false;
       let mileageZoom = "focus";
@@ -1997,6 +2004,7 @@
         manualRhr: null,
         prOverrides: {},
         planOverrides: {},
+        sickDays: {},
         activeBlock: null,
         blockArchives: [],
         runs: [],
@@ -2864,6 +2872,7 @@
             workerUrl: saved.workerUrl || DEFAULT_WORKER_URL,
             prOverrides: isObj(saved.prOverrides) ? saved.prOverrides : {},
             planOverrides: isObj(saved.planOverrides) ? saved.planOverrides : {},
+            sickDays: isObj(saved.sickDays) ? saved.sickDays : {},
             activeBlock: isObj(saved.activeBlock) ? saved.activeBlock : null,
             blockArchives: Array.isArray(saved.blockArchives) ? saved.blockArchives : [],
             vo2: Array.isArray(saved.vo2) && saved.vo2.length ? saved.vo2 : [...SEED_VO2]
@@ -2983,10 +2992,11 @@
         const easyPace = pacePool.length ? pacePool.reduce((s, r) => s + r.paceSec, 0) / pacePool.length : 450;
 
         const todayRun = runs.find((r) => r.date === todayIso);
+        const todaySick = isObj(state.sickDays) ? state.sickDays[todayIso] : null;
         const planned = getPlannedRun(todayIso);
         const yest = addDays(todayIso, -1);
         const yestPlanned = getPlannedRun(yest);
-        const makeup = !planned && dowShort(todayIso) === "Sun" && yestPlanned && !runs.some((r) => r.date === yest);
+        const makeup = !planned && !todaySick && dowShort(todayIso) === "Sun" && yestPlanned && !runs.some((r) => r.date === yest);
 
         if (todayRun) {
           card.className = "brief-card st-emerald";
@@ -2998,6 +3008,17 @@
           cueEl.textContent = `Pace ${fmtPace(todayRun.paceSec)}/km${todayRun.cadence ? ` · ${todayRun.cadence} spm` : ""}. Hydrate and refuel for recovery.`;
           const nxt = getNextPlannedRun(todayIso);
           return { km: nxt ? nxt.km : 6, easyPace, status: "normal", planLabel: nxt ? `Next ${nxt.day}` : "Easy" };
+        }
+
+        if (todaySick) {
+          card.className = "brief-card st-cyan";
+          stEl.className = "pill pill-cyan"; stEl.textContent = "🤒 SICK DAY";
+          wkEl.textContent = "Sick / Protected Rest";
+          estEl.textContent = "";
+          capEl.className = "pill pill-cyan"; capEl.textContent = "Recovery Priority";
+          cueEl.textContent = `${todaySick.summary || "Marked sick"}. Prioritize sleep, fluids, and let RHR/HRV normalize before resuming Zone 2.`;
+          const nxt = getNextPlannedRun(todayIso);
+          return { km: nxt ? nxt.km : 6, easyPace, status: "normal", planLabel: nxt ? `Next ${nxt.day}` : "Recovery" };
         }
 
         if (!planned && !makeup) {
@@ -3893,11 +3914,223 @@
       /* =======================================================================
          UPGRADE 6: 12-WEEK CONSISTENCY HEATMAP (SCHEDULE)
          ======================================================================= */
+      /* =======================================================================
+         SICK / RECOVERY DAY AUTO-RESCHEDULER (MOVE · SPLIT ≤+2K · SKIP · UNDO)
+         ======================================================================= */
+      function pruneMatchingWeekOverride(weekNum) {
+        if (!isObj(state.planOverrides)) return;
+        const k = String(weekNum);
+        const ov = state.planOverrides[k];
+        if (!Array.isArray(ov)) return;
+        const baseWk = getBasePlanWeeks().find((w) => w.w === weekNum);
+        if (!baseWk) return;
+        const norm = (arr) => arr.map(([d, , km]) => `${d}:${Number(km)}`).sort().join("|");
+        if (norm(ov) === norm(baseWk.runs)) delete state.planOverrides[k];
+      }
+
+      function markDaySick(iso, mode) {
+        if (!iso) return;
+        if (!isObj(state.sickDays)) state.sickDays = {};
+        if (state.sickDays[iso]) return;
+
+        const effWeeks = getEffectivePlanWeeks();
+        const wk = effWeeks.find((w) => iso >= w.start && iso <= w.end);
+        const wkNum = wk ? wk.w : null;
+        const plannedIdx = wk ? wk.runs.findIndex(([d]) => d === iso) : -1;
+        const origKm = plannedIdx >= 0 ? Number(wk.runs[plannedIdx][2]) : 0;
+
+        // Marking a rest day as sick (no mileage to reschedule)
+        if (!wk || origKm <= 0) {
+          state.sickDays[iso] = {
+            date: iso,
+            week: wkNum,
+            origKm: 0,
+            mode: "rest",
+            summary: "Marked sick on rest day",
+            changes: []
+          };
+          sickPickerIso = null;
+          selectedHmIso = iso;
+          saveState();
+          renderAll();
+          showToast(`Marked ${fmtDate(iso)} as 🤒 Sick Day`);
+          return;
+        }
+
+        // Mutable working copy of all 12 weeks so multi-week moves/splits are atomic
+        const wkRunsMap = new Map();
+        effWeeks.forEach((w) => wkRunsMap.set(w.w, w.runs.map((r) => [...r])));
+        const touchedWeeks = new Set([wkNum]);
+        const changes = [];
+
+        // Remove the missed run from the sick day
+        const srcArr = wkRunsMap.get(wkNum);
+        const rmIdx = srcArr.findIndex(([d]) => d === iso);
+        if (rmIdx >= 0) srcArr.splice(rmIdx, 1);
+        changes.push({ week: wkNum, date: iso, deltaKm: -origKm, action: "removed" });
+
+        let chosenMode = mode || "move";
+        let summary = "";
+
+        if (chosenMode === "move") {
+          // Find next open rest day in same week first, then upcoming weeks
+          let destWk = null, destIso = null;
+          for (const candWk of effWeeks) {
+            if (candWk.w < wkNum) continue;
+            const cArr = wkRunsMap.get(candWk.w);
+            const occupied = new Set(cArr.map((r) => r[0]));
+            for (let di = 0; di < 7; di++) {
+              const candIso = addDays(candWk.start, di);
+              if (candIso <= iso) continue;
+              if (occupied.has(candIso) || state.sickDays[candIso]) continue;
+              destWk = candWk.w;
+              destIso = candIso;
+              break;
+            }
+            if (destIso) break;
+          }
+
+          if (destIso && destWk != null) {
+            const dArr = wkRunsMap.get(destWk);
+            dArr.push([destIso, dowShort(destIso), origKm]);
+            dArr.sort((a, b) => a[0].localeCompare(b[0]));
+            touchedWeeks.add(destWk);
+            changes.push({ week: destWk, date: destIso, deltaKm: origKm, action: "added" });
+            const wkTag = destWk === wkNum ? "" : ` (W${destWk})`;
+            summary = `Moved ${origKm} km → ${dowShort(destIso)} ${fmtDate(destIso)}${wkTag}`;
+          } else {
+            chosenMode = "split";
+          }
+        }
+
+        if (chosenMode === "split") {
+          // Spread gently across up to the next 4 upcoming planned runs (capped at +2 km/run)
+          const targets = [];
+          for (const candWk of effWeeks) {
+            if (candWk.w < wkNum || candWk.w > wkNum + 2) continue;
+            const cArr = wkRunsMap.get(candWk.w);
+            cArr.forEach((runRow, idx) => {
+              if (runRow[0] > iso && !state.sickDays[runRow[0]]) {
+                targets.push({ week: candWk.w, idx, date: runRow[0], added: 0 });
+              }
+            });
+          }
+          const pool = targets.slice(0, 4);
+          let rem = Math.round(origKm);
+          const MAX_ADD = 2;
+          let progress = true;
+          while (rem > 0 && pool.length && progress) {
+            progress = false;
+            for (const t of pool) {
+              if (rem <= 0) break;
+              if (t.added < MAX_ADD) {
+                t.added += 1;
+                rem -= 1;
+                progress = true;
+              }
+            }
+          }
+
+          let distributed = 0;
+          let countUsed = 0;
+          pool.forEach((t) => {
+            if (t.added > 0) {
+              const arr = wkRunsMap.get(t.week);
+              arr[t.idx][2] = Number(arr[t.idx][2]) + t.added;
+              touchedWeeks.add(t.week);
+              changes.push({ week: t.week, date: t.date, deltaKm: t.added, action: "bumped" });
+              distributed += t.added;
+              countUsed++;
+            }
+          });
+
+          if (distributed > 0) {
+            summary = rem > 0
+              ? `Split ${distributed}/${origKm} km across ${countUsed} runs (≤+2k cap, ${rem}k dropped)`
+              : `Split ${distributed} km across next ${countUsed} run${countUsed === 1 ? "" : "s"} (≤+2k/run)`;
+          } else {
+            chosenMode = "skip";
+          }
+        }
+
+        if (chosenMode === "skip") {
+          summary = `Skipped ${origKm} km safely (recovery protected)`;
+        }
+
+        if (!isObj(state.planOverrides)) state.planOverrides = {};
+        touchedWeeks.forEach((wNum) => {
+          state.planOverrides[String(wNum)] = wkRunsMap.get(wNum);
+          pruneMatchingWeekOverride(wNum);
+        });
+
+        state.sickDays[iso] = {
+          date: iso,
+          week: wkNum,
+          origKm,
+          mode: chosenMode,
+          summary,
+          changes
+        };
+        sickPickerIso = null;
+        selectedHmIso = iso;
+        saveState();
+        renderAll();
+        showToast(`🤒 ${fmtDate(iso)}: ${summary}`);
+      }
+
+      function undoSickDay(iso) {
+        if (!isObj(state.sickDays) || !state.sickDays[iso]) return;
+        const entry = state.sickDays[iso];
+        const effWeeks = getEffectivePlanWeeks();
+        const wkRunsMap = new Map();
+        effWeeks.forEach((w) => wkRunsMap.set(w.w, w.runs.map((r) => [...r])));
+        const touchedWeeks = new Set();
+
+        // Reverse recorded changes in reverse order
+        const rev = Array.isArray(entry.changes) ? [...entry.changes].reverse() : [];
+        rev.forEach((ch) => {
+          const arr = wkRunsMap.get(ch.week);
+          if (!arr) return;
+          touchedWeeks.add(ch.week);
+          if (ch.action === "added") {
+            const idx = arr.findIndex(([d, , km]) => d === ch.date && Number(km) === Number(ch.deltaKm));
+            if (idx >= 0) arr.splice(idx, 1);
+            else {
+              const anyIdx = arr.findIndex(([d]) => d === ch.date);
+              if (anyIdx >= 0) arr.splice(anyIdx, 1);
+            }
+          } else if (ch.action === "bumped") {
+            const idx = arr.findIndex(([d]) => d === ch.date);
+            if (idx >= 0) arr[idx][2] = Math.max(1, Number(arr[idx][2]) - Number(ch.deltaKm));
+          } else if (ch.action === "removed") {
+            const exists = arr.some(([d]) => d === ch.date);
+            if (!exists) {
+              arr.push([ch.date, dowShort(ch.date), Math.abs(Number(ch.deltaKm))]);
+              arr.sort((a, b) => a[0].localeCompare(b[0]));
+            }
+          }
+        });
+
+        if (!isObj(state.planOverrides)) state.planOverrides = {};
+        touchedWeeks.forEach((wNum) => {
+          state.planOverrides[String(wNum)] = wkRunsMap.get(wNum);
+          pruneMatchingWeekOverride(wNum);
+        });
+
+        delete state.sickDays[iso];
+        sickPickerIso = null;
+        selectedHmIso = iso;
+        saveState();
+        renderAll();
+        showToast(`Restored ${fmtDate(iso)} (Sick day cleared)`);
+      }
+
       function renderConsistencyHeatmap(runs, z2Cap, maxHr, activeWk, todayIso) {
         const grid = document.getElementById("heatmapGrid");
         const pill = document.getElementById("hmSummaryPill");
         const detail = document.getElementById("hmDetail");
         const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        const sickMap = isObj(state.sickDays) ? state.sickDays : {};
 
         const runsByDate = new Map();
         runs.forEach((r) => {
@@ -3905,7 +4138,7 @@
           runsByDate.get(r.date).push(r);
         });
 
-        let totalLogged = 0, totalZ2 = 0;
+        let totalLogged = 0, totalZ2 = 0, totalSick = 0;
         const cells = [];
 
         // Header row: empty corner + W1..W12
@@ -3924,11 +4157,14 @@
             const dayRuns = runsByDate.get(iso) || [];
             const plannedRow = wk.runs.find(([d]) => d === iso);
             const planKm = plannedRow ? plannedRow[2] : null;
+            const sickInfo = sickMap[iso] || null;
             const isToday = iso === todayIso;
 
             let cls = "hm-slate";
             let primaryRun = null;
-            let statusTxt = planKm ? `Planned ${planKm} km` : "Rest Day";
+            let statusTxt = sickInfo
+              ? `🤒 Sick — ${sickInfo.summary || "Protected rest"}`
+              : planKm ? `Planned ${planKm} km` : "Rest Day";
 
             if (dayRuns.length) {
               // Pick primary run (prefer base run, then longest distance)
@@ -3946,6 +4182,9 @@
               else if (band.key === "hard") cls = "hm-rose";
               else if (band.key === "pr") cls = "hm-purple";
               statusTxt = `${primaryRun.distKm.toFixed(2)} km · ${fmtPace(primaryRun.paceSec)}/km${primaryRun.avgHr ? ` · ${primaryRun.avgHr} bpm` : ""} (${band.label})`;
+            } else if (sickInfo) {
+              cls = "hm-sick";
+              totalSick++;
             }
 
             const idx = cells.length;
@@ -3954,6 +4193,7 @@
               day: dayNames[dIdx],
               iso,
               planKm,
+              sickInfo,
               run: primaryRun,
               statusTxt,
               isToday
@@ -3962,7 +4202,7 @@
             const classes = [
               "hm-cell",
               cls,
-              !primaryRun && planKm ? "hm-planned" : "",
+              !primaryRun && !sickInfo && planKm ? "hm-planned" : "",
               isToday ? "hm-today" : ""
             ].filter(Boolean).join(" ");
 
@@ -3972,20 +4212,48 @@
         }
 
         grid.innerHTML = html;
-        pill.textContent = `${totalLogged} logged · ${totalZ2} Z2`;
+        pill.textContent = `${totalLogged} logged · ${totalZ2} Z2${totalSick ? ` · ${totalSick} sick` : ""}`;
 
-        // Default detail bar to Today (if inside block) or latest logged day
-        const defaultCell = cells.find((c) => c.isToday) || [...cells].reverse().find((c) => c.run) || cells[0];
+        // Default detail bar to last selected day, Today, or latest logged day
+        const defaultCell = (selectedHmIso && cells.find((c) => c.iso === selectedHmIso))
+          || cells.find((c) => c.isToday)
+          || [...cells].reverse().find((c) => c.run)
+          || cells[0];
+
         const showDetail = (c) => {
           if (!c) return;
+          selectedHmIso = c.iso;
           if (c.run) {
             detail.innerHTML = `
               <span><strong>W${c.wk} ${c.day} · ${fmtDate(c.iso)}</strong> — ${esc(c.statusTxt)}</span>
               <button type="button" class="btn btn-sm" id="hmOpenRunBtn">Details</button>
             `;
             document.getElementById("hmOpenRunBtn").onclick = () => openRunModal(c.run.key);
+          } else if (c.sickInfo) {
+            detail.innerHTML = `
+              <span><strong>W${c.wk} ${c.day} · ${fmtDate(c.iso)}</strong> — ${esc(c.statusTxt)}</span>
+              <button type="button" class="btn btn-sm btn-amber" id="hmUndoSickBtn">↺ Undo Sick</button>
+            `;
+            document.getElementById("hmUndoSickBtn").onclick = () => undoSickDay(c.iso);
+          } else if (c.planKm) {
+            detail.innerHTML = `
+              <span><strong>W${c.wk} ${c.day} · ${fmtDate(c.iso)}</strong>${c.isToday ? ` <span class="c-cyan">(Today)</span>` : ""} — Planned ${c.planKm} km</span>
+              <div class="sick-actions">
+                <span style="font-size:0.65rem; font-weight:800; color:var(--muted);">🤒 Sick:</span>
+                <button type="button" class="btn btn-sm" data-hm-sick="move" title="Move to next open rest day">Move</button>
+                <button type="button" class="btn btn-sm" data-hm-sick="split" title="Split across upcoming runs (max +2 km/run)">Split (≤+2k)</button>
+                <button type="button" class="btn btn-sm btn-amber" data-hm-sick="skip" title="Drop run safely to protect recovery">Skip</button>
+              </div>
+            `;
+            detail.querySelectorAll("[data-hm-sick]").forEach((b) => {
+              b.onclick = () => markDaySick(c.iso, b.dataset.hmSick);
+            });
           } else {
-            detail.innerHTML = `<span><strong>W${c.wk} ${c.day} · ${fmtDate(c.iso)}</strong>${c.isToday ? ` <span class="c-cyan">(Today)</span>` : ""} — ${esc(c.statusTxt)}</span>`;
+            detail.innerHTML = `
+              <span><strong>W${c.wk} ${c.day} · ${fmtDate(c.iso)}</strong>${c.isToday ? ` <span class="c-cyan">(Today)</span>` : ""} — Rest Day</span>
+              <button type="button" class="btn btn-sm" id="hmMarkRestSickBtn">🤒 Mark Sick</button>
+            `;
+            document.getElementById("hmMarkRestSickBtn").onclick = () => markDaySick(c.iso, "rest");
           }
         };
         showDetail(defaultCell);
@@ -4231,7 +4499,8 @@
         }
         const resetAllBtn = document.getElementById("resetAllPlanBtn");
         if (resetAllBtn) {
-          const hasOverrides = isObj(state.planOverrides) && Object.keys(state.planOverrides).length > 0;
+          const hasOverrides = (isObj(state.planOverrides) && Object.keys(state.planOverrides).length > 0)
+            || (isObj(state.sickDays) && Object.keys(state.sickDays).length > 0);
           resetAllBtn.classList.toggle("hidden", !hasOverrides);
         }
 
@@ -4286,6 +4555,13 @@
           wkRuns.forEach((r, i) => {
             if (!used.has(i)) rows.push({ date: r.date, day: dowShort(r.date), planKm: null, run: r });
           });
+          if (!isBase && isObj(state.sickDays)) {
+            Object.values(state.sickDays).forEach((sInfo) => {
+              if (sInfo && sInfo.date >= wk.start && sInfo.date <= wk.end && !rows.some((row) => row.date === sInfo.date)) {
+                rows.push({ date: sInfo.date, day: dowShort(sInfo.date), planKm: sInfo.origKm || null, run: null, sick: sInfo });
+              }
+            });
+          }
           rows.sort((a, b) => a.date.localeCompare(b.date));
 
           if (isFiltered) {
@@ -4331,7 +4607,7 @@
             </div>` : "";
 
           return `
-            <details class="wk-card ${isActive ? "active-wk" : ""} ${isPast && !isFiltered ? "past-wk" : ""}" ${isActive || isFiltered || (editPlanMode && !isBase) ? "open" : ""}>
+            <details class="wk-card ${isActive ? "active-wk" : ""} ${isPast && !isFiltered ? "past-wk" : ""}" ${isActive || isFiltered || (editPlanMode && !isBase) || (sickPickerIso && sickPickerIso >= wk.start && sickPickerIso <= wk.end) ? "open" : ""}>
               <summary>
                 <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
                   <strong style="font-size:0.85rem; color:var(--text);">${isBase ? wk.label : `Week ${wk.w}`}</strong>
@@ -4352,8 +4628,49 @@
                     <tbody>
                       ${rows.map((row) => {
                         const r = row.run;
+                        if (row.sick) {
+                          return `<tr>
+                            <td style="font-weight:700;">${row.day}</td>
+                            <td style="color:var(--muted);">${fmtDate(row.date)}</td>
+                            <td style="color:var(--muted); text-decoration:line-through;">${row.planKm ? `${row.planKm} km` : "Rest"}</td>
+                            <td colspan="2" style="color:var(--cyan); font-size:0.68rem; font-weight:700; white-space:normal;">${esc(row.sick.summary || "Protected rest")}</td>
+                            <td>
+                              <div style="display:flex; align-items:center; gap:4px;">
+                                <span class="pill pill-cyan" style="font-size:0.6rem;">🤒 Sick</span>
+                                <button type="button" class="btn btn-sm" style="min-height:24px; padding:2px 6px; font-size:0.62rem;" data-sick-undo="${esc(row.date)}" title="Undo Sick Day">↺</button>
+                              </div>
+                            </td>
+                          </tr>`;
+                        }
                         if (!r) {
-                          return `<tr><td style="font-weight:700;">${row.day}</td><td style="color:var(--muted);">${fmtDate(row.date)}</td><td>${row.planKm} km</td><td style="color:var(--muted);">—</td><td style="color:var(--muted);">—</td><td><span class="pill" style="font-size:0.62rem;">Planned</span></td></tr>`;
+                          const pickerOpen = !isBase && sickPickerIso === row.date;
+                          const mainRow = `<tr>
+                            <td style="font-weight:700;">${row.day}</td>
+                            <td style="color:var(--muted);">${fmtDate(row.date)}</td>
+                            <td>${row.planKm} km</td>
+                            <td style="color:var(--muted);">—</td>
+                            <td style="color:var(--muted);">—</td>
+                            <td>
+                              <div style="display:flex; align-items:center; gap:5px;">
+                                <span class="pill" style="font-size:0.62rem;">Planned</span>
+                                ${!isBase ? `<button type="button" class="btn btn-sm" style="min-height:24px; padding:2px 6px; font-size:0.68rem;" data-sick-open="${esc(row.date)}" title="Mark Sick &amp; Auto-Reschedule">🤒</button>` : ""}
+                              </div>
+                            </td>
+                          </tr>`;
+                          const pickerRow = pickerOpen ? `<tr>
+                            <td colspan="6" class="sick-inline-cell">
+                              <div class="row-between">
+                                <span style="font-size:0.69rem; font-weight:800; color:var(--text);">🤒 Sick on ${row.day} (${row.planKm} km)?</span>
+                                <div class="sick-actions">
+                                  <button type="button" class="btn btn-sm btn-primary" data-sick-do="${esc(row.date)}:move">Move to Open Day</button>
+                                  <button type="button" class="btn btn-sm" data-sick-do="${esc(row.date)}:split">Split (≤+2k)</button>
+                                  <button type="button" class="btn btn-sm btn-amber" data-sick-do="${esc(row.date)}:skip">Skip Safely</button>
+                                  <button type="button" class="btn btn-sm" data-sick-close="1" aria-label="Cancel">✕</button>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>` : "";
+                          return mainRow + pickerRow;
                         }
                         const band = getZoneBand(r, z2Cap, isPrExcluded(r, maxHr));
                         return `<tr class="click-row" data-rk="${esc(r.key)}">
@@ -4377,6 +4694,25 @@
         container.innerHTML = html || `<div class="card" style="text-align:center; padding:18px 14px; font-size:0.78rem; color:var(--muted);">No ${schedFilter === "speedwork" ? "Speedwork" : "Base"} runs logged yet. Tap any run to toggle its Speedwork switch.</div>`;
         container.querySelectorAll("[data-rk]").forEach((tr) => {
           tr.onclick = () => openRunModal(tr.dataset.rk);
+        });
+        container.querySelectorAll("[data-sick-open]").forEach((btn) => {
+          btn.onclick = () => {
+            const iso = btn.dataset.sickOpen;
+            sickPickerIso = sickPickerIso === iso ? null : iso;
+            renderAll();
+          };
+        });
+        container.querySelectorAll("[data-sick-close]").forEach((btn) => {
+          btn.onclick = () => { sickPickerIso = null; renderAll(); };
+        });
+        container.querySelectorAll("[data-sick-do]").forEach((btn) => {
+          btn.onclick = () => {
+            const [iso, mode] = btn.dataset.sickDo.split(":");
+            markDaySick(iso, mode);
+          };
+        });
+        container.querySelectorAll("[data-sick-undo]").forEach((btn) => {
+          btn.onclick = () => undoSickDay(btn.dataset.sickUndo);
         });
 
         // Bind inline Adaptive Schedule Editor controls
@@ -5190,9 +5526,11 @@
         if (resetAllPlanBtn) {
           resetAllPlanBtn.onclick = () => {
             state.planOverrides = {};
+            state.sickDays = {};
+            sickPickerIso = null;
             saveState();
             renderAll();
-            showToast("All weeks restored to default plan");
+            showToast("All weeks & sick days restored to default plan");
           };
         }
 
@@ -5260,6 +5598,8 @@
               weeks: generateCustom12Weeks(startIso, wk1Km)
             };
             state.planOverrides = {};
+            state.sickDays = {};
+            sickPickerIso = null;
             archFormOpen = false;
             saveState();
             renderAll();
@@ -5271,6 +5611,8 @@
           archRestoreDefBtn.onclick = () => {
             state.activeBlock = null;
             state.planOverrides = {};
+            state.sickDays = {};
+            sickPickerIso = null;
             archFormOpen = false;
             saveState();
             renderAll();
