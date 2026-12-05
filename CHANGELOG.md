@@ -2,6 +2,16 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-05] — Auto OP-1 OLED Night Mode (`5c9b885`)
+
+### Added
+- **Automatic iOS/System Dark Mode (`index.html`)**: Added an **OP-1 OLED Night** palette (`#121210` matte OLED chassis, `#1b1b18` surfaces, `#ff5a14` TE orange, `#4ade80` emerald) that automatically follows iPhone/system Dark Mode via `prefers-color-scheme: dark` with a live `matchMedia` listener and zero-flash `<head>` bootstrap.
+- **3-State Header Theme Button (`index.html`)**: Added a compact header toggle (`◐` Auto → `☀` Light Chassis → `🌙` OP-1 OLED Night) persisted in `localStorage` (`runtrackiwe_theme_mode`).
+- **Dynamic iOS Status Bar Sync (`index.html`)**: Dynamically updates `<meta name="theme-color">` (`#eceae2` ↔ `#121210`) and `apple-mobile-web-app-status-bar-style` (`default` ↔ `black-translucent`) when switching modes.
+
+### Changed
+- **Theme-Aware Charts & UI Components (`index.html`)**: Migrated all SVG charts (Pace vs. Avg HR, VO2 Max, 12-Week Mileage, Pace @ 145 bpm), performance rings, legend dots, Running Form bars, HR Zone 1–5 bars, Km-by-Km split bars, heatmap cells, bottom nav, and modals to CSS variables so every component adapts seamlessly between Light Chassis and OP-1 OLED Night.
+
 ## [2026-12-05] — Speedwork Toggle (`d0dfadb`)
 
 ### Changed
