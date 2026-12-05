@@ -2,6 +2,16 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-05] — Sick Day Auto-Rescheduler (`d365ceb`)
+
+### Added
+- **Sick / Recovery Day Auto-Rescheduler (`index.html`)**: Mark any planned day as **🤒 Sick** from either the **12-Week Consistency Heatmap** detail bar or any **Planned** row in the **Schedule** weekly tables, with 3 safe one-tap auto-reschedule modes:
+  - **Move to Open Day**: Automatically shifts the missed run to the next open rest day in the same week (or the following week if none remain).
+  - **Split (≤ +2 km/run)**: Gently distributes the missed mileage across up to the next 4 upcoming planned runs, capped at `+2 km` per session to prevent post-illness spikes (safely dropping any excess).
+  - **Skip Safely**: Marks the day protected (`🤒 Sick`) and removes that run's km from the target so compliance and trajectory aren't penalized.
+- **Exact Reversible Undo & Ledger (`state.sickDays`)**: Every sick reschedule records an exact reversible change ledger so tapping **↺ Undo** restores the original planned day and reverses only that sick day's moves/splits without affecting other edits.
+- **Heatmap & Run Brief Integration (`index.html`)**: Added a distinct dashed cyan `×` Sick Day indicator + legend swatch on the 12-Week Consistency Heatmap, rest-day sick marking, and a **`🤒 SICK DAY`** protected recovery card in Today's Run Brief when today is marked sick.
+
 ## [2026-12-05] — Training Analytics & Planning Suite (`ca49d3a`)
 
 ### Added
