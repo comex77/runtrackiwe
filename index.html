@@ -396,8 +396,9 @@
 
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
       box-shadow: var(--shadow);
+      transition: border-color 0.14s ease;
     }
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 11px; }
     .card-title {
@@ -1066,6 +1067,59 @@
     .pace-zone-name { font-size: 0.74rem; font-weight: 900; color: var(--text); }
     .pace-zone-desc { font-size: 0.65rem; color: var(--muted); margin-top: 1px; }
     .pace-zone-val { font-size: 0.8rem; font-weight: 900; color: var(--text); white-space: nowrap; }
+
+    /* Minimalist 1-Row Overview Readiness Strip (taps to Recovery tab) */
+    .readiness-strip {
+      display: block; width: 100%; text-align: left; font-family: inherit;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 11px 13px; margin-bottom: 14px;
+      box-shadow: var(--shadow); cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.14s ease, transform 0.08s ease, background 0.14s ease;
+    }
+    .readiness-strip:hover { border-color: var(--te-orange); background: var(--elevated-hi); }
+    .readiness-strip:active { transform: translateY(1px); }
+    .readiness-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .readiness-kicker {
+      font-size: 0.64rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted);
+    }
+    .readiness-meta {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.64rem; font-weight: 800; color: var(--muted);
+    }
+    .readiness-chev { color: var(--te-orange); font-weight: 900; font-size: 0.82rem; line-height: 1; }
+    .readiness-row {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
+    }
+    @media (max-width: 360px) { .readiness-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .readiness-cell {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      box-shadow: var(--recess); padding: 7px 6px; text-align: center; min-width: 0;
+    }
+    .readiness-lbl {
+      font-size: 0.57rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+    }
+    .readiness-val {
+      font-size: 0.92rem; font-weight: 900; color: var(--text); margin-top: 2px; line-height: 1.15;
+    }
+
+    /* Integrated Stability Micro-Footer inside Fixed-HR Card */
+    .stab-foot {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+    }
+    .stab-cell {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      box-shadow: var(--recess); padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0;
+    }
+    .stab-lbl { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .stab-sub { font-size: 0.62rem; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stab-val { font-size: 0.94rem; font-weight: 900; color: var(--text); white-space: nowrap; }
+    .race-head-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
   </style>
 </head>
 <body>
@@ -1223,37 +1277,23 @@
         </div>
       </section>
 
-      <!-- 5-Tile Recovery Snapshot Grid right on Overview -->
-      <section class="card" aria-label="Recovery Snapshot">
-        <div class="card-head">
-          <span class="card-title">Today's Recovery Snapshot</span>
-          <span id="ovRecDatePill" class="pill pill-cyan tabular">--</span>
+      <!-- Minimalist 1-Row Readiness Strip (taps straight to Recovery tab) -->
+      <button id="ovReadinessStrip" type="button" class="readiness-strip tabular" aria-label="Today's Readiness — tap for full Recovery details">
+        <div class="readiness-top">
+          <span class="readiness-kicker">Today's Readiness</span>
+          <span class="readiness-meta">
+            <span id="ovRecDatePill">--</span>
+            <span class="readiness-chev" aria-hidden="true">›</span>
+          </span>
         </div>
-        <div id="ovRecGrid" class="rec-grid-5 tabular"></div>
-      </section>
+        <div id="ovReadinessRow" class="readiness-row"></div>
+      </button>
 
-      <!-- Block Progress & Performance Rings (UPGRADE 1: Kaiju Rank XP Bar & Badges) -->
+      <!-- Block Progress & Performance Rings -->
       <section class="card" aria-label="Block Progress and Performance Rings">
         <div class="card-head">
-          <span class="card-title">Block Progress &amp; Rings</span>
-          <span id="kaijuRankPill" class="pill pill-emerald">🥚 Hatchling · Tier 1</span>
-        </div>
-
-        <div class="kaiju-xp-wrap tabular">
-          <div class="kaiju-xp-top">
-            <span id="kaijuTierPath" class="kaiju-tier-path">Hatchling → Strider</span>
-            <span id="kaijuXpText">0 / 350 XP · 35.0 km left</span>
-          </div>
-          <div class="kaiju-xp-track" role="progressbar" aria-label="Kaiju Rank XP Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="kaijuXpTrack">
-            <div id="kaijuXpFill" class="kaiju-xp-fill" style="width:0%;"></div>
-          </div>
-          <div id="kaijuTierSteps" class="kaiju-tier-steps">
-            <span class="current">Hatchling</span>
-            <span>Strider</span>
-            <span>Stalker</span>
-            <span>Titan</span>
-            <span>Alpha</span>
-          </div>
+          <span class="card-title">Block Progress</span>
+          <span id="ringsBlockPill" class="pill pill-emerald tabular">Week 1 of 12</span>
         </div>
 
         <div class="rings-grid tabular">
@@ -1302,159 +1342,16 @@
             <div id="ringBlockSub" class="ring-sub">0 / 414 km</div>
           </div>
         </div>
-
-        <div id="kaijuBadges" class="kaiju-badges tabular" aria-label="Kaiju Discipline Badges"></div>
-      </section>
-
-      <!-- Core KPI Cards -->
-      <section class="card" aria-label="Core Aerobic KPIs">
-        <div class="card-head">
-          <span class="card-title">Aerobic Base KPIs</span>
-          <span id="prExcludePill" class="pill pill-purple hidden">0 Speedwork Excluded</span>
-        </div>
-        <div class="grid-2 tabular">
-          <div class="kpi">
-            <div class="kpi-lbl">Rolling Easy Pace</div>
-            <div id="kpiPace" class="kpi-val c-emerald">--:-- /km</div>
-            <div id="kpiPaceSub" class="kpi-sub">Goal: 8:00 → 6:00/km</div>
-            <div class="prog-bar"><div id="paceGoalBar" class="seg-green" style="width:0%;"></div></div>
-          </div>
-
-          <div class="kpi">
-            <div class="kpi-lbl">Garmin VO2 Max</div>
-            <div class="kpi-val c-emerald">
-              <span id="kpiVo2Dec">46.6</span>
-              <span id="kpiVo2Round" class="pill pill-emerald" style="font-size:0.64rem;">47</span>
-            </div>
-            <div id="kpiVo2Sub" class="kpi-sub">Precise decimal trend</div>
-          </div>
-
-          <div class="kpi">
-            <div class="kpi-lbl">Banded Z2 (Base)</div>
-            <div id="kpiBanded" class="kpi-val">--%</div>
-            <div id="kpiBandedSub" class="kpi-sub">Target / Drift / Hard</div>
-            <div class="prog-bar">
-              <div id="bSegGreen" class="seg-green" style="width:0%;"></div>
-              <div id="bSegAmber" class="seg-amber" style="width:0%;"></div>
-              <div id="bSegRose" class="seg-rose" style="width:0%;"></div>
-            </div>
-          </div>
-
-          <div class="kpi">
-            <div class="kpi-lbl">Active Week Volume</div>
-            <div id="kpiWkVol" class="kpi-val c-cyan">0.0 km</div>
-            <div id="kpiWkSub" class="kpi-sub">0 runs logged this week</div>
-          </div>
-        </div>
       </section>
 
     </main>
 
     <!-- =====================================================================
-         TAB 2: CHARTS
+         TAB 2: CHARTS (4 HIGH-SIGNAL HERO CARDS)
          ===================================================================== -->
     <section id="tab-charts" class="tab-panel hidden" role="tabpanel">
 
-      <!-- Pace vs. Avg HR Interactive Tap-to-Pin Chart -->
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Pace vs. Avg HR</div>
-            <div id="paceHrMeta" style="font-size:0.7rem; color:var(--muted); margin-top:2px;">Tap any dot to pin readout</div>
-          </div>
-          <div class="seg-toggle">
-            <button id="chartBaseBtn" type="button" class="seg-btn active">Base Only</button>
-            <button id="chartAllBtn" type="button" class="seg-btn">Show Speedwork</button>
-          </div>
-        </div>
-        <div id="paceHrPin" class="pin-banner tabular"><span>Tap a run point to inspect Pace, Avg HR, EF &amp; Drift.</span></div>
-        <div class="chart-box">
-          <div class="legend">
-            <div class="legend-grp">
-              <span><i class="dot-sw" style="background:var(--emerald);"></i>Pace (Faster ↑)</span>
-              <span><i class="dot-sw" style="background:var(--cyan);"></i>Avg HR</span>
-            </div>
-            <span class="tabular c-amber">Z2 Cap <strong id="chartZ2Cap">146</strong></span>
-          </div>
-          <div id="paceHrSvgWrap"></div>
-        </div>
-      </section>
-
-      <!-- UPGRADE 3: Pace at Fixed HR (145 bpm) Trend Chart -->
-      <section id="fixedHrCard" class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Pace at Fixed HR (145 bpm)</div>
-            <div id="fixedHrMeta" class="tabular" style="font-size:0.7rem; color:var(--muted); margin-top:2px;">Normalized aerobic base pace toward 6:00/km goal</div>
-          </div>
-          <span id="fixedHrGoalPill" class="pill pill-emerald tabular">Goal 6:00/km</span>
-        </div>
-        <div id="fixedHrPin" class="pin-banner tabular"><span>Tap a base run point to inspect 145 bpm normalized pace.</span></div>
-        <div class="chart-box">
-          <div class="legend">
-            <div class="legend-grp">
-              <span><i class="dot-sw" style="background:var(--te-orange);"></i>Pace @ 145 bpm (Faster ↑)</span>
-              <span><i class="dot-sw" style="background:var(--cyan);"></i>Trend</span>
-            </div>
-            <span class="tabular c-emerald">Goal <strong>6:00/km</strong></span>
-          </div>
-          <div id="fixedHrSvgWrap"></div>
-        </div>
-      </section>
-
-      <!-- UPGRADE 4: Side-by-Side Run Comparator -->
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Side-by-Side Run Comparator</div>
-            <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">Compare Pace, Avg HR, EF &amp; Cardiac Drift</div>
-          </div>
-          <span id="cmpVerdictPill" class="pill pill-cyan tabular">Select 2 runs</span>
-        </div>
-        <div id="cmpWrap">
-          <div class="cmp-pickers">
-            <div class="cmp-field">
-              <label for="cmpSelectA">Run A (Baseline)</label>
-              <select id="cmpSelectA" class="cmp-select"></select>
-            </div>
-            <button id="cmpSwapBtn" type="button" class="cmp-swap-btn" title="Swap Run A and Run B" aria-label="Swap runs">⇄</button>
-            <div class="cmp-field">
-              <label for="cmpSelectB">Run B (Compare)</label>
-              <select id="cmpSelectB" class="cmp-select"></select>
-            </div>
-          </div>
-          <div id="cmpBody"></div>
-        </div>
-      </section>
-
-      <!-- UPGRADE 5: Running Form Card -->
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Running Form</div>
-            <div id="formMeta" style="font-size:0.7rem; color:var(--muted); margin-top:2px;">Recent averages &amp; ranges from Garmin dynamics</div>
-          </div>
-          <span id="formSamplePill" class="pill pill-cyan tabular">0 runs</span>
-        </div>
-        <div id="formGrid" class="form-grid tabular"></div>
-      </section>
-
-      <!-- VO2 Max Decimal Trend Chart -->
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">VO2 Max Trend (Precise)</div>
-            <div id="vo2TrendMeta" class="tabular c-emerald" style="font-size:0.72rem; font-weight:700; margin-top:2px;">46.6 mL/kg/min</div>
-          </div>
-          <span id="vo2PtsPill" class="pill pill-emerald">0 pts</span>
-        </div>
-        <div id="vo2Pin" class="pin-banner tabular"><span>Tap a point to inspect exact decimal VO2 Max.</span></div>
-        <div class="chart-box">
-          <div id="vo2SvgWrap"></div>
-        </div>
-      </section>
-
-      <!-- 12-Week Mileage Bar Chart with 80/20 Base vs. Speedwork Split & Active Focus / All 12 Weeks Zoom -->
+      <!-- 1. 12-Week Mileage + 80/20 Base vs. Speedwork Split -->
       <section class="card">
         <div class="card-head">
           <div>
@@ -1495,27 +1392,45 @@
         </div>
       </section>
 
-      <!-- Aerobic Stability Stat Card (True Cardiac Drift with smart EF fallback — never dead N/A) -->
-      <section class="card">
+      <!-- 2. Pace at Fixed HR (145 bpm) + Integrated Drift & Avg EF Footer -->
+      <section id="fixedHrCard" class="card">
         <div class="card-head">
-          <span class="card-title">Aerobic Stability &amp; Efficiency</span>
-          <span id="stabBadge" class="pill pill-emerald">Auto Metric</span>
-        </div>
-        <div class="grid-2 tabular">
-          <div class="kpi">
-            <div id="stabPrimaryLbl" class="kpi-lbl">True Cardiac Drift</div>
-            <div id="stabPrimaryVal" class="kpi-val c-emerald">--</div>
-            <div id="stabPrimarySub" class="kpi-sub">1st vs 2nd half split EF</div>
+          <div>
+            <div class="card-title">Pace at Fixed HR (145 bpm)</div>
+            <div id="fixedHrMeta" class="tabular" style="font-size:0.7rem; color:var(--muted); margin-top:2px;">Normalized aerobic base pace toward 6:00/km goal</div>
           </div>
-          <div class="kpi">
-            <div class="kpi-lbl">Avg Efficiency Factor</div>
-            <div id="stabEfVal" class="kpi-val c-cyan">--</div>
-            <div id="stabEfSub" class="kpi-sub">Speed (m/min) ÷ Avg HR</div>
+          <span id="fixedHrGoalPill" class="pill pill-emerald tabular">Goal 6:00/km</span>
+        </div>
+        <div id="fixedHrPin" class="pin-banner tabular"><span>Tap a base run point to inspect 145 bpm normalized pace.</span></div>
+        <div class="chart-box">
+          <div class="legend">
+            <div class="legend-grp">
+              <span><i class="dot-sw" style="background:var(--te-orange);"></i>Pace @ 145 bpm (Faster ↑)</span>
+              <span><i class="dot-sw" style="background:var(--cyan);"></i>Trend</span>
+            </div>
+            <span class="tabular c-emerald">Goal <strong>6:00/km</strong></span>
+          </div>
+          <div id="fixedHrSvgWrap"></div>
+        </div>
+        <div class="stab-foot tabular">
+          <div class="stab-cell">
+            <div style="min-width:0;">
+              <div id="stabPrimaryLbl" class="stab-lbl">Cardiac Drift</div>
+              <div id="stabPrimarySub" class="stab-sub">1st vs 2nd half EF</div>
+            </div>
+            <div id="stabPrimaryVal" class="stab-val c-emerald">--</div>
+          </div>
+          <div class="stab-cell">
+            <div style="min-width:0;">
+              <div class="stab-lbl">Avg Efficiency</div>
+              <div id="stabEfSub" class="stab-sub">Speed ÷ Avg HR</div>
+            </div>
+            <div id="stabEfVal" class="stab-val c-cyan">--</div>
           </div>
         </div>
       </section>
 
-      <!-- MAJOR UPGRADE 1: Fitness, Fatigue & Form Engine (CTL / ATL / TSB) -->
+      <!-- 3. Fitness, Fatigue & Form Engine (CTL / ATL / TSB) -->
       <section id="pmcCard" class="card" aria-label="Fitness, Fatigue and Form">
         <div class="card-head">
           <div>
@@ -1560,12 +1475,15 @@
         </div>
       </section>
 
-      <!-- Race Time & Speedwork Paces Predictor (Jack Daniels VDOT Engine) -->
+      <!-- 4. Race Time & Speedwork Paces Predictor (Jack Daniels VDOT Engine) -->
       <section id="racePredCard" class="card" aria-label="Race Time and Speedwork Paces Predictor">
         <div class="card-head">
           <div>
             <div class="card-title">Race Time &amp; Speedwork Paces</div>
-            <div id="racePredMeta" class="tabular" style="font-size:0.7rem; color:var(--muted); margin-top:2px;">Jack Daniels VDOT projections</div>
+            <div class="race-head-meta tabular">
+              <span id="raceVo2Pill" class="pill pill-emerald">VO2 46.6</span>
+              <span id="racePredMeta" style="font-size:0.69rem; color:var(--muted);">Jack Daniels VDOT projections</span>
+            </div>
           </div>
           <div class="seg-toggle">
             <button id="predVo2Btn" type="button" class="seg-btn active">Garmin VO2</button>
@@ -1609,7 +1527,7 @@
         </div>
       </div>
 
-      <!-- UPGRADE 6: 12-Week Consistency Heatmap -->
+      <!-- 12-Week Consistency Heatmap -->
       <section class="card" aria-label="12-Week Consistency Heatmap">
         <div class="card-head" style="margin-bottom:9px;">
           <div>
@@ -1635,29 +1553,6 @@
         </div>
       </section>
 
-      <!-- MAJOR UPGRADE 4: Block Trajectory & Goal ETA Simulator -->
-      <section id="trajCard" class="card" aria-label="Block Trajectory Simulator">
-        <div class="card-head" style="margin-bottom:9px;">
-          <div>
-            <div class="card-title">Block Trajectory &amp; Goal ETA</div>
-            <div id="trajMeta" class="tabular" style="font-size:0.68rem; color:var(--muted); margin-top:1px;">Live pace &amp; mileage projection from completed runs</div>
-          </div>
-          <span id="trajStatusPill" class="pill pill-cyan tabular">Simulating</span>
-        </div>
-        <div class="traj-grid tabular">
-          <div class="kpi">
-            <div class="kpi-lbl">Projected Block Finish</div>
-            <div id="trajKmVal" class="kpi-val c-emerald">-- km</div>
-            <div id="trajKmSub" class="kpi-sub">Based on current compliance</div>
-          </div>
-          <div class="kpi">
-            <div id="trajEtaLbl" class="kpi-lbl">6:00/km Easy ETA</div>
-            <div id="trajEtaVal" class="kpi-val c-cyan">--</div>
-            <div id="trajEtaSub" class="kpi-sub">From Pace @ 145 bpm slope</div>
-          </div>
-        </div>
-      </section>
-
       <div class="sched-filter-bar" role="group" aria-label="Filter runs by type">
         <div class="sched-chips">
           <button id="schedFilterAll" type="button" class="sched-chip active" data-sf="all">All</button>
@@ -1671,47 +1566,6 @@
       </div>
 
       <div id="scheduleList"></div>
-
-      <!-- MAJOR UPGRADE 8: Multi-Block Season Archive & Comparison -->
-      <section id="archiveCard" class="card" aria-label="Multi-Block Season Archive">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Season Archive &amp; Block Manager</div>
-            <div id="archMeta" style="font-size:0.68rem; color:var(--muted); margin-top:1px;">Archive completed blocks &amp; compare across seasons</div>
-          </div>
-          <button id="archToggleFormBtn" type="button" class="btn btn-sm">+ New Block</button>
-        </div>
-
-        <div id="archNewForm" class="arch-form hidden">
-          <div class="field">
-            <label for="archNameIn">New Block Name</label>
-            <input id="archNameIn" type="text" placeholder="Block 2 — Sub-25 5K Build" />
-          </div>
-          <div class="field">
-            <label for="archStartIn">Start Monday</label>
-            <input id="archStartIn" type="date" />
-          </div>
-          <div class="field">
-            <label for="archBaseKmIn">Week 1 Target (km)</label>
-            <input id="archBaseKmIn" type="number" min="15" max="120" value="35" />
-          </div>
-          <div class="field">
-            <label for="archGoalPaceIn">Goal Easy Pace (m:ss)</label>
-            <input id="archGoalPaceIn" type="text" value="5:45" placeholder="5:45" />
-          </div>
-          <div class="arch-actions">
-            <button id="archCreateBtn" type="button" class="btn btn-sm btn-primary">✓ Archive Current &amp; Start Block</button>
-            <button id="archCancelBtn" type="button" class="btn btn-sm">Cancel</button>
-          </div>
-        </div>
-
-        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-          <button id="archSnapBtn" type="button" class="btn btn-sm">📦 Snapshot Current Block</button>
-          <button id="archRestoreDefBtn" type="button" class="btn btn-sm hidden">↺ Restore Default Block 1</button>
-        </div>
-
-        <div id="archTableWrap"></div>
-      </section>
     </section>
 
     <!-- =====================================================================
@@ -1729,19 +1583,6 @@
         <div id="recHrvBandNote" style="margin-top:10px; font-size:0.72rem; color:var(--muted);">
           Personal HRV Baseline &amp; 7-Day RHR Guard active — unworn nights excluded from averages.
         </div>
-      </section>
-
-      <!-- MAJOR UPGRADE 2: Recovery -> Performance Correlation Lab -->
-      <section id="corrCard" class="card" aria-label="Recovery to Performance Correlation Lab">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Recovery → Performance Lab</div>
-            <div id="corrMeta" style="font-size:0.68rem; color:var(--muted); margin-top:1px;">Cross-referencing overnight Garmin recovery with Base run EF &amp; pace</div>
-          </div>
-          <span id="corrSamplePill" class="pill pill-cyan tabular">0 pairs</span>
-        </div>
-        <div id="corrCallout" class="corr-callout">Sync runs &amp; recovery logs to uncover how Sleep, Body Battery, HRV, and RHR affect your easy pace and cardiac drift.</div>
-        <div id="corrGrid" class="corr-grid tabular"></div>
       </section>
 
       <!-- 14-Day Scrollable Recovery Log -->
@@ -2070,13 +1911,6 @@
 
       const SETTINGS_LOCK_KEY = "ab_settings_unlocked";
       const FIXED_HR_REF = 145;
-      const KAIJU_TIERS = [
-        { name: "Hatchling",   short: "Hatchling", minKm: 0,   icon: "🥚" },
-        { name: "Strider",     short: "Strider",   minKm: 35,  icon: "🦎" },
-        { name: "Stalker",     short: "Stalker",   minKm: 110, icon: "🦖" },
-        { name: "Titan",       short: "Titan",     minKm: 220, icon: "⚡" },
-        { name: "Alpha Kaiju", short: "Alpha",     minKm: 340, icon: "👑" }
-      ];
 
       /* =======================================================================
          APP STATE
@@ -2084,22 +1918,16 @@
       let activeTab = "overview";
       let schedFilter = "all";
       let editPlanMode = false;
-      let archFormOpen = false;
       let sickPickerIso = null;
       let selectedHmIso = null;
       let isSyncing = false;
-      let chartShowPr = false;
       let mileageZoom = "focus";
       let racePredMode = "vo2";
-      let pinnedPaceIdx = null;
       let pinnedFixedHrIdx = null;
-      let pinnedVo2Idx = null;
       let pinnedPmcIdx = null;
       let preRunOpen = false;
       let preRunCustomKm = null;
       let preRunClimate = "humid";
-      let cmpKeyA = null;
-      let cmpKeyB = null;
       let simLowRec = false;
       let activeRunKey = null;
       let toastTimer = null;
@@ -2837,22 +2665,6 @@
         return { key: "hard", label: "Too Hard", cls: "pill-rose" };
       }
 
-      function getKaijuProgress(blockKm) {
-        let idx = 0;
-        for (let i = 0; i < KAIJU_TIERS.length; i++) {
-          if (blockKm >= KAIJU_TIERS[i].minKm) idx = i;
-        }
-        const cur = KAIJU_TIERS[idx];
-        const next = KAIJU_TIERS[idx + 1] || null;
-        const xp = Math.round(blockKm * 10);
-        const nextXp = next ? next.minKm * 10 : cur.minKm * 10;
-        const pct = next
-          ? clamp(((blockKm - cur.minKm) / (next.minKm - cur.minKm)) * 100, 0, 100)
-          : 100;
-        const kmLeft = next ? Math.max(0, next.minKm - blockKm) : 0;
-        return { idx, cur, next, xp, nextXp, pct, kmLeft };
-      }
-
       function calcPaceAtFixedHr(paceSec, avgHr, refHr) {
         const ref = refHr || FIXED_HR_REF;
         if (!paceSec || !avgHr || paceSec <= 0 || avgHr <= 0) return null;
@@ -2893,36 +2705,6 @@
 
       function getBlockName() {
         return (state.activeBlock && state.activeBlock.name) || "12-Week Aerobic Base Plan";
-      }
-
-      function parsePaceInput(str) {
-        if (!str) return null;
-        const m = String(str).trim().match(/^(\d{1,2}):(\d{2})$/);
-        if (!m) return null;
-        const sec = Number(m[1]) * 60 + Number(m[2]);
-        return sec >= 180 && sec <= 600 ? sec : null;
-      }
-
-      function generateCustom12Weeks(startIso, week1Km) {
-        const baseKm = clamp(Number(week1Km) || 32, 15, 120);
-        // Progressive 12-week curve with recovery drop weeks on W4, W8, W12
-        const mults = [1.0, 1.07, 1.13, 0.96, 1.17, 1.21, 1.27, 1.05, 1.30, 1.28, 1.34, 0.96];
-        const weeks = [];
-        for (let i = 0; i < 12; i++) {
-          const wStart = addDays(startIso, i * 7);
-          const wEnd = addDays(wStart, 6);
-          const targetKm = Math.round(baseKm * mults[i]);
-          const isFiveDay = i % 2 === 0;
-          const offsets = isFiveDay ? [0, 1, 2, 4, 5] : [0, 1, 4, 5];
-          const weights = isFiveDay ? [0.20, 0.20, 0.16, 0.20, 0.24] : [0.22, 0.23, 0.25, 0.30];
-          const runs = offsets.map((off, idx) => {
-            const d = addDays(wStart, off);
-            return [d, dowShort(d), Math.max(3, Math.round(targetKm * weights[idx]))];
-          });
-          const kmSum = runs.reduce((s, r) => s + r[2], 0);
-          weeks.push({ w: i + 1, start: wStart, end: wEnd, km: kmSum, runs });
-        }
-        return weeks;
       }
 
       function getActiveWeekNum(todayIso) {
@@ -3286,225 +3068,11 @@
           : `${rateMlHr} ml/hr cool`;
       }
 
-      /* =======================================================================
-         UPGRADE 1: KAIJU RANK XP BAR & DISCIPLINE BADGES
-         ======================================================================= */
-      function renderKaijuXpAndBadges(blockKm, baseRuns, planRuns, z2Cap) {
-        const kp = getKaijuProgress(blockKm);
-        const pill = document.getElementById("kaijuRankPill");
-        pill.textContent = `${kp.cur.icon} ${kp.cur.name} · Tier ${kp.idx + 1}/${KAIJU_TIERS.length}`;
-
-        document.getElementById("kaijuTierPath").textContent = kp.next
-          ? `${kp.cur.name} → ${kp.next.name}`
-          : `${kp.cur.name} · MAX TIER`;
-        document.getElementById("kaijuXpText").textContent = kp.next
-          ? `${kp.xp} / ${kp.nextXp} XP · ${kp.kmLeft.toFixed(1)} km left`
-          : `${kp.xp} XP · ${blockKm.toFixed(1)} km logged`;
-        document.getElementById("kaijuXpFill").style.width = `${kp.pct.toFixed(1)}%`;
-        document.getElementById("kaijuXpTrack").setAttribute("aria-valuenow", String(Math.round(kp.pct)));
-
-        document.getElementById("kaijuTierSteps").innerHTML = KAIJU_TIERS.map((t, i) => {
-          const cls = i === kp.idx ? "current" : i < kp.idx ? "reached" : "";
-          return `<span class="${cls}">${t.short}</span>`;
-        }).join("");
-
-        // Discipline Badges
-        // 1) Sub-5% Drift: any base run with drift != null && drift <= 5.0
-        const driftRuns = baseRuns.filter((r) => r.drift != null);
-        const bestDrift = driftRuns.length ? Math.min(...driftRuns.map((r) => r.drift)) : null;
-        const bDriftOk = bestDrift !== null && bestDrift <= 5.0;
-
-        // 2) Z2 Streak: >= 3 consecutive base runs on-target (avgHr > 0 && avgHr <= z2Cap)
-        let curStreak = 0, maxStreak = 0;
-        baseRuns.filter((r) => r.avgHr > 0).forEach((r) => {
-          if (r.avgHr <= z2Cap) {
-            curStreak += 1;
-            if (curStreak > maxStreak) maxStreak = curStreak;
-          } else {
-            curStreak = 0;
-          }
-        });
-        const bStreakOk = maxStreak >= 3;
-
-        // 3) Full Week Cleared: at least 1 plan week (W1-W12) reaching >= 100% planned km
-        let clearedWks = 0, bestWkPct = 0;
-        getEffectivePlanWeeks().forEach((w) => {
-          const wKm = planRuns.filter((r) => r.date >= w.start && r.date <= w.end).reduce((s, r) => s + r.distKm, 0);
-          const pct = (wKm / w.km) * 100;
-          if (pct > bestWkPct) bestWkPct = pct;
-          if (wKm >= w.km - 0.05) clearedWks += 1;
-        });
-        const bWeekOk = clearedWks >= 1;
-
-        // 4) 100 km: total block distance >= 100 km
-        const b100Ok = blockKm >= 100;
-
-        const badges = [
-          {
-            name: "Sub-5% Drift",
-            ico: bDriftOk ? "🛡️" : "📉",
-            ok: bDriftOk,
-            sub: bestDrift != null ? `Best ${bestDrift >= 0 ? "+" : ""}${bestDrift.toFixed(1)}%` : "Need ≤5% drift"
-          },
-          {
-            name: "Z2 Streak",
-            ico: bStreakOk ? "🔥" : "🎯",
-            ok: bStreakOk,
-            sub: bStreakOk ? `Best ${maxStreak} in a row` : `${curStreak}/3 Z2 runs`
-          },
-          {
-            name: "Full Week Cleared",
-            ico: bWeekOk ? "🏆" : "📅",
-            ok: bWeekOk,
-            sub: bWeekOk ? `${clearedWks} wk${clearedWks > 1 ? "s" : ""} cleared` : `Best ${Math.round(bestWkPct)}% wk`
-          },
-          {
-            name: "100 km",
-            ico: b100Ok ? "🦖" : "🛣️",
-            ok: b100Ok,
-            sub: b100Ok ? `${blockKm.toFixed(0)} km logged` : `${blockKm.toFixed(1)}/100 km`
-          }
-        ];
-
-        document.getElementById("kaijuBadges").innerHTML = badges.map((b) => `
-          <div class="k-badge ${b.ok ? "unlocked" : ""}" title="${esc(b.name)}: ${esc(b.sub)}">
-            <span class="k-badge-ico">${b.ico}</span>
-            <div class="k-badge-txt">
-              <span class="k-badge-name">${esc(b.name)}</span>
-              <span class="k-badge-sub">${b.ok ? "✓ " : ""}${esc(b.sub)}</span>
-            </div>
-          </div>
-        `).join("");
-      }
-
       function renderCharts(runs, baseRuns, planRuns, z2Cap, maxHr, activeWk, valid7dRhr, todayIso) {
-        document.getElementById("chartZ2Cap").textContent = z2Cap;
-        document.getElementById("chartBaseBtn").classList.toggle("active", !chartShowPr);
-        document.getElementById("chartAllBtn").classList.toggle("active", chartShowPr);
         document.getElementById("zoomFocusBtn").classList.toggle("active", mileageZoom === "focus");
         document.getElementById("zoomAllBtn").classList.toggle("active", mileageZoom === "all");
 
-        // 1. Pace vs. Avg HR Interactive Tap-to-Pin Chart
-        const validAll = runs.filter((r) => r.paceSec > 0 && r.avgHr > 0);
-        const validBase = validAll.filter((r) => !isPrExcluded(r, maxHr));
-        const pts = chartShowPr ? validAll : (validBase.length ? validBase : validAll);
-        document.getElementById("paceHrMeta").textContent = `${validBase.length} Base · ${validAll.length - validBase.length} Speedwork`;
-
-        const phWrap = document.getElementById("paceHrSvgWrap");
-        const phPin = document.getElementById("paceHrPin");
-
-        if (!pts.length) {
-          phPin.innerHTML = `<span>Sync Garmin or load Demo Data to chart Pace vs. Avg HR.</span>`;
-          phWrap.innerHTML = `<div class="chart-empty">No runs with Pace &amp; HR yet.</div>`;
-        } else {
-          if (pinnedPaceIdx === null || pinnedPaceIdx >= pts.length) pinnedPaceIdx = pts.length - 1;
-          const p = pts[pinnedPaceIdx];
-          const band = getZoneBand(p, z2Cap, isPrExcluded(p, maxHr));
-          phPin.innerHTML = `
-            <div>
-              <strong>${fmtDate(p.date)}</strong> · ${esc(p.name)} <span class="pill ${band.cls}">${band.label}</span><br/>
-              Pace <strong class="c-emerald">${fmtPace(p.paceSec)}/km</strong> · HR <strong class="c-cyan">${p.avgHr} bpm</strong>
-              ${p.ef ? ` · EF <strong>${p.ef.toFixed(2)}</strong>` : ""}${p.drift != null ? ` · Drift <strong>${p.drift.toFixed(1)}%</strong>` : ""}
-            </div>
-            <button type="button" class="btn btn-sm" id="pinOpenRun">Details</button>
-          `;
-          document.getElementById("pinOpenRun").onclick = () => openRunModal(p.key);
-
-          const W = 580, H = 215, L = 44, R = 36, T = 26, B = 28, pW = W - L - R, pH = H - T - B;
-          const minP = Math.min(...pts.map((r) => r.paceSec), 390) - 12;
-          const maxP = Math.max(...pts.map((r) => r.paceSec), 465) + 12;
-          const minH = Math.min(...pts.map((r) => r.avgHr), z2Cap) - 6;
-          const maxH = Math.max(...pts.map((r) => r.avgHr), z2Cap) + 6;
-          const xAt = (i) => pts.length === 1 ? L + pW / 2 : L + (i / (pts.length - 1)) * pW;
-          const yP = (s) => T + ((s - minP) / (maxP - minP || 1)) * pH;
-          const yH = (h) => T + (1 - (h - minH) / (maxH - minH || 1)) * pH;
-
-          let bestIdx = 0;
-          pts.forEach((r, i) => { if (r.paceSec < pts[bestIdx].paceSec) bestIdx = i; });
-          const perm = new Set([0, bestIdx, pts.length - 1]);
-
-          const pLine = pts.map((r, i) => `${i ? "L" : "M"} ${xAt(i).toFixed(1)} ${yP(r.paceSec).toFixed(1)}`).join(" ");
-          const hLine = pts.map((r, i) => `${i ? "L" : "M"} ${xAt(i).toFixed(1)} ${yH(r.avgHr).toFixed(1)}`).join(" ");
-          const z2Y = yH(z2Cap);
-
-          phWrap.innerHTML = `
-            <svg class="chart-svg" viewBox="0 0 ${W} ${H}">
-              ${[0, 0.5, 1].map((t) => {
-                const y = T + t * pH;
-                return `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W - R}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 4"/>
-                  <text x="${L - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="var(--emerald)" font-size="10" font-weight="800">${fmtPace(minP + t * (maxP - minP))}</text>
-                  <text x="${W - R + 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="start" fill="var(--cyan)" font-size="10" font-weight="800">${Math.round(maxH - t * (maxH - minH))}</text>`;
-              }).join("")}
-              <line x1="${L}" y1="${z2Y.toFixed(1)}" x2="${W - R}" y2="${z2Y.toFixed(1)}" stroke="var(--amber)" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.9"/>
-              <path d="${hLine}" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round"/>
-              <path d="${pLine}" fill="none" stroke="var(--emerald)" stroke-width="2.6" stroke-linecap="round"/>
-              ${pts.map((r, i) => {
-                const x = xAt(i), yp = yP(r.paceSec), yh = yH(r.avgHr), isPin = i === pinnedPaceIdx;
-                const excl = isPrExcluded(r, maxHr);
-                return `<g class="tap-g" data-pp="${i}">
-                  ${isPin ? `<line x1="${x.toFixed(1)}" y1="${T}" x2="${x.toFixed(1)}" y2="${T + pH}" stroke="var(--pin-line)" stroke-dasharray="2 3"/>` : ""}
-                  <circle cx="${x.toFixed(1)}" cy="${yh.toFixed(1)}" r="${isPin ? 5 : 3.5}" fill="${excl ? "var(--rose)" : "var(--cyan)"}" stroke="var(--surface)" stroke-width="1.6"/>
-                  <circle cx="${x.toFixed(1)}" cy="${yp.toFixed(1)}" r="${isPin ? 6 : 4.4}" fill="${excl ? "var(--rose)" : isPin ? "var(--te-orange)" : "var(--emerald)"}" stroke="${isPin ? "var(--text)" : "var(--surface)"}" stroke-width="2"/>
-                  ${(perm.has(i) || isPin) ? `<text x="${x.toFixed(1)}" y="${(yp - 10).toFixed(1)}" text-anchor="middle" fill="${isPin ? "var(--text)" : "var(--emerald-hi)"}" font-size="10" font-weight="800">${fmtPace(r.paceSec)}</text>` : ""}
-                  ${(i === 0 || i === pts.length - 1 || isPin || pts.length <= 6) ? `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${isPin ? "var(--text)" : "var(--muted)"}" font-size="9.5" font-weight="700">${fmtDate(r.date)}</text>` : ""}
-                  <rect x="${(x - 18).toFixed(1)}" y="${T}" width="36" height="${pH}" fill="transparent"/>
-                </g>`;
-              }).join("")}
-            </svg>`;
-          phWrap.querySelectorAll("[data-pp]").forEach((g) => {
-            g.onclick = () => { pinnedPaceIdx = Number(g.dataset.pp); renderAll(); };
-          });
-        }
-
-        // 2. VO2 Max Decimal Trend Chart
-        const vList = state.vo2.length ? state.vo2 : SEED_VO2;
-        const vLatest = vList[vList.length - 1];
-        document.getElementById("vo2TrendMeta").textContent = `${vLatest.precise.toFixed(1)} mL/kg/min · Rounded ${vLatest.vo2max}`;
-        document.getElementById("vo2PtsPill").textContent = `${vList.length} pts`;
-
-        if (pinnedVo2Idx === null || pinnedVo2Idx >= vList.length) pinnedVo2Idx = vList.length - 1;
-        const vp = vList[pinnedVo2Idx];
-        const vPrev = pinnedVo2Idx > 0 ? vList[pinnedVo2Idx - 1] : null;
-        const vDiff = vPrev ? (vp.precise - vPrev.precise) : 0;
-        document.getElementById("vo2Pin").innerHTML = `
-          <div>
-            <strong>${vp.date}</strong> · Precise <strong class="c-emerald">${vp.precise.toFixed(1)}</strong> (Rounded ${vp.vo2max})
-            ${vPrev ? ` · Delta <strong class="${vDiff >= 0 ? "c-emerald" : "c-amber"}">${vDiff >= 0 ? "+" : ""}${vDiff.toFixed(1)}</strong>` : " · Baseline"}
-          </div>`;
-
-        const vW = 580, vH = 165, vL = 40, vR = 20, vT = 24, vB = 26, vpW = vW - vL - vR, vpH = vH - vT - vB;
-        const vVals = vList.map((d) => d.precise);
-        const vMin = Math.min(...vVals) - 0.25, vMax = Math.max(...vVals) + 0.25;
-        const vx = (i) => vList.length === 1 ? vL + vpW / 2 : vL + (i / (vList.length - 1)) * vpW;
-        const vy = (v) => vT + (1 - (v - vMin) / (vMax - vMin || 1)) * vpH;
-        let vBest = 0;
-        vList.forEach((d, i) => { if (d.precise >= vList[vBest].precise) vBest = i; });
-        const vPerm = new Set([0, vBest, vList.length - 1]);
-        const vPath = vList.map((d, i) => `${i ? "L" : "M"} ${vx(i).toFixed(1)} ${vy(d.precise).toFixed(1)}`).join(" ");
-        const vWrap = document.getElementById("vo2SvgWrap");
-        vWrap.innerHTML = `
-          <svg class="chart-svg" viewBox="0 0 ${vW} ${vH}">
-            ${[0, 0.5, 1].map((t) => {
-              const y = vT + t * vpH;
-              return `<line x1="${vL}" y1="${y.toFixed(1)}" x2="${vW - vR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 4"/>
-                <text x="${vL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10" font-weight="700">${(vMax - t * (vMax - vMin)).toFixed(1)}</text>`;
-            }).join("")}
-            <path d="${vPath}" fill="none" stroke="var(--emerald)" stroke-width="2.5" stroke-linecap="round"/>
-            ${vList.map((d, i) => {
-              const x = vx(i), y = vy(d.precise), isPin = i === pinnedVo2Idx;
-              return `<g class="tap-g" data-vp="${i}">
-                <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isPin ? 6 : 4.2}" fill="${isPin ? "var(--te-orange)" : "var(--emerald)"}" stroke="${isPin ? "var(--text)" : "var(--surface)"}" stroke-width="2"/>
-                ${(vPerm.has(i) || isPin) ? `<text x="${x.toFixed(1)}" y="${(y - 10).toFixed(1)}" text-anchor="middle" fill="${isPin ? "var(--text)" : "var(--emerald-hi)"}" font-size="10.5" font-weight="800">${d.precise.toFixed(1)}</text>` : ""}
-                ${(i === 0 || i === vList.length - 1 || isPin) ? `<text x="${x.toFixed(1)}" y="${vH - 5}" text-anchor="middle" fill="${isPin ? "var(--text)" : "var(--muted)"}" font-size="9.5" font-weight="700">${fmtDate(d.date)}</text>` : ""}
-                <rect x="${(x - 16).toFixed(1)}" y="${vT}" width="32" height="${vpH}" fill="transparent"/>
-              </g>`;
-            }).join("")}
-          </svg>`;
-        vWrap.querySelectorAll("[data-vp]").forEach((g) => {
-          g.onclick = () => { pinnedVo2Idx = Number(g.dataset.vp); renderAll(); };
-        });
-
-        // 3. 12-Week Mileage Bar Chart (with 80/20 Base vs. Speedwork Split & Stacked Bars)
+        // 1. 12-Week Mileage Bar Chart (with 80/20 Base vs. Speedwork Split & Stacked Bars)
         const blockKm = planRuns.reduce((s, r) => s + r.distKm, 0);
         const effWeeks = getEffectivePlanWeeks();
         const blockTargetKm = getBlockTargetKm();
@@ -3580,7 +3148,7 @@
             }).join("")}
           </svg>`;
 
-        // 4. Aerobic Stability Card (True Cardiac Drift OR 7-Day Aerobic Efficiency Delta fallback — never dead N/A)
+        // 2. Integrated Stability Micro-Footer inside Pace @ 145 bpm Card (Cardiac Drift / EF Δ + Avg EF)
         const drifts = baseRuns.filter((r) => r.drift != null);
         const efs = baseRuns.filter((r) => r.ef != null);
         const avgEf = efs.length ? efs.reduce((s, r) => s + r.ef, 0) / efs.length : null;
@@ -3589,40 +3157,30 @@
         const pLbl = document.getElementById("stabPrimaryLbl");
         const pVal = document.getElementById("stabPrimaryVal");
         const pSub = document.getElementById("stabPrimarySub");
-        const badge = document.getElementById("stabBadge");
 
         if (drifts.length) {
           const avgD = drifts.reduce((s, r) => s + r.drift, 0) / drifts.length;
-          pLbl.textContent = "True Cardiac Drift";
+          pLbl.textContent = "Cardiac Drift";
           pVal.textContent = `${avgD >= 0 ? "+" : ""}${avgD.toFixed(1)}%`;
-          pVal.className = `kpi-val ${avgD <= 5 ? "c-emerald" : avgD <= 8 ? "c-amber" : "c-rose"}`;
-          pSub.textContent = `From ${drifts.length} run${drifts.length > 1 ? "s" : ""} with km splits (<5% ideal)`;
-          badge.className = `pill ${avgD <= 5 ? "pill-emerald" : "pill-amber"}`;
-          badge.textContent = avgD <= 5 ? "Strong Base" : "Building";
+          pVal.className = `stab-val ${avgD <= 5 ? "c-emerald" : avgD <= 8 ? "c-amber" : "c-rose"}`;
+          pSub.textContent = `${drifts.length} split run${drifts.length > 1 ? "s" : ""} (<5% ideal)`;
         } else if (efs.length >= 2) {
           const latestEf = efs[efs.length - 1].ef;
           const firstEf = efs[0].ef;
           const deltaPct = ((latestEf - firstEf) / firstEf) * 100;
-          pLbl.textContent = "7d Aerobic Efficiency Δ";
+          pLbl.textContent = "7d EF Trend";
           pVal.textContent = `${deltaPct >= 0 ? "+" : ""}${deltaPct.toFixed(1)}%`;
-          pVal.className = `kpi-val ${deltaPct >= 0 ? "c-emerald" : "c-amber"}`;
-          pSub.textContent = `EF trend (${firstEf.toFixed(2)} → ${latestEf.toFixed(2)})`;
-          badge.className = "pill pill-cyan";
-          badge.textContent = "EF Fallback";
+          pVal.className = `stab-val ${deltaPct >= 0 ? "c-emerald" : "c-amber"}`;
+          pSub.textContent = `${firstEf.toFixed(2)} → ${latestEf.toFixed(2)} EF`;
         } else {
-          const gcts = baseRuns.filter((r) => r.gct > 0);
-          pLbl.textContent = gcts.length ? "Avg Ground Contact" : "Aerobic Base Status";
-          pVal.textContent = gcts.length ? `${Math.round(gcts.reduce((s, r) => s + r.gct, 0) / gcts.length)} ms` : (avgEf ? `${avgEf.toFixed(2)} EF` : "Ready");
-          pVal.className = "kpi-val c-cyan";
-          pSub.textContent = "Add splits in Worker for cardiac drift";
-          badge.className = "pill pill-cyan";
-          badge.textContent = "Baseline";
+          pLbl.textContent = "Cardiac Drift";
+          pVal.textContent = avgEf ? `${avgEf.toFixed(2)} EF` : "Ready";
+          pVal.className = "stab-val c-cyan";
+          pSub.textContent = "Sync km splits for drift";
         }
 
-        // UPGRADES 3, 4, 5, PMC Load Engine & Race Time / Speedwork Paces Predictor
+        // Fixed-HR Goal Chart, PMC Load Engine & VDOT Race / Speedwork Paces Predictor
         renderFixedHrChart(baseRuns, z2Cap);
-        renderComparator(runs, baseRuns, z2Cap, maxHr);
-        renderRunningForm(runs, baseRuns);
         renderPmcChart(runs, maxHr, valid7dRhr, todayIso);
         renderRacePredictor(baseRuns, maxHr, valid7dRhr);
       }
@@ -3680,12 +3238,24 @@
         vo2Btn.classList.toggle("active", racePredMode === "vo2");
         baseBtn.classList.toggle("active", racePredMode === "base");
 
-        // Resolve Garmin VO2 Max (latest entry)
+        // Resolve Garmin VO2 Max (latest entry + delta vs earliest entry)
         const vArr = (state.vo2 && state.vo2.length ? state.vo2 : SEED_VO2)
           .slice()
           .sort((a, b) => b.date.localeCompare(a.date));
         const latestVo2Entry = vArr[0] || { precise: 46.6, vo2max: 47, date: "" };
         const garminVo2 = Number(latestVo2Entry.precise || latestVo2Entry.vo2max || 46.6);
+        const vo2PillEl = document.getElementById("raceVo2Pill");
+        if (vo2PillEl) {
+          const oldest = vArr[vArr.length - 1];
+          const delta = (vArr.length >= 2 && oldest && Number.isFinite(oldest.precise))
+            ? (garminVo2 - oldest.precise)
+            : null;
+          const deltaStr = delta != null && Math.abs(delta) >= 0.05
+            ? ` (${delta >= 0 ? "+" : ""}${delta.toFixed(1)})`
+            : "";
+          vo2PillEl.textContent = `VO2 ${garminVo2.toFixed(1)}${deltaStr}`;
+          vo2PillEl.className = `pill ${delta != null && delta < -0.2 ? "pill-amber" : "pill-emerald"}`;
+        }
 
         // Resolve Live Base VDOT from recent Pace @ 145 bpm + Karvonen %HRR
         const fixedPool = baseRuns
@@ -4024,227 +3594,6 @@
         wrap.querySelectorAll("[data-fhr]").forEach((g) => {
           g.onclick = () => { pinnedFixedHrIdx = Number(g.dataset.fhr); renderAll(); };
         });
-      }
-
-      /* =======================================================================
-         UPGRADE 4: SIDE-BY-SIDE RUN COMPARATOR
-         ======================================================================= */
-      function renderComparator(runs, baseRuns, z2Cap, maxHr) {
-        const selA = document.getElementById("cmpSelectA");
-        const selB = document.getElementById("cmpSelectB");
-        const body = document.getElementById("cmpBody");
-        const pill = document.getElementById("cmpVerdictPill");
-
-        if (runs.length < 2) {
-          selA.innerHTML = `<option value="">Need 2+ runs</option>`;
-          selB.innerHTML = `<option value="">Need 2+ runs</option>`;
-          selA.disabled = true;
-          selB.disabled = true;
-          pill.className = "pill pill-cyan tabular";
-          pill.textContent = "Need 2+ runs";
-          body.innerHTML = `<div class="chart-empty">Sync at least 2 runs (or load Demo Data) to compare side by side.</div>`;
-          return;
-        }
-
-        selA.disabled = false;
-        selB.disabled = false;
-
-        // Default to earliest vs latest aerobic base run (falling back to all runs)
-        const defPool = baseRuns.length >= 2 ? baseRuns : runs;
-        if (!cmpKeyA || !runs.some((r) => r.key === cmpKeyA)) cmpKeyA = defPool[0].key;
-        if (!cmpKeyB || !runs.some((r) => r.key === cmpKeyB)) cmpKeyB = defPool[defPool.length - 1].key;
-        if (cmpKeyA === cmpKeyB && runs.length >= 2) {
-          cmpKeyA = defPool[0].key;
-          cmpKeyB = defPool[defPool.length - 1].key;
-        }
-
-        const descRuns = [...runs].reverse();
-        const optsHtml = descRuns.map((r) => {
-          const excl = isPrExcluded(r, maxHr);
-          const label = `${fmtDate(r.date)} · ${r.distKm.toFixed(1)}k${excl ? " [Speedwork]" : ""} · ${r.name}`;
-          return `<option value="${esc(r.key)}">${esc(label)}</option>`;
-        }).join("");
-
-        selA.innerHTML = optsHtml;
-        selB.innerHTML = optsHtml;
-        selA.value = cmpKeyA;
-        selB.value = cmpKeyB;
-
-        const rA = runs.find((r) => r.key === cmpKeyA) || runs[0];
-        const rB = runs.find((r) => r.key === cmpKeyB) || runs[runs.length - 1];
-        const bandA = getZoneBand(rA, z2Cap, isPrExcluded(rA, maxHr));
-        const bandB = getZoneBand(rB, z2Cap, isPrExcluded(rB, maxHr));
-
-        let wins = 0, compared = 0;
-
-        // Pace (lower is faster/better)
-        let paceDeltaTxt = "—", paceCls = "";
-        if (rA.paceSec > 0 && rB.paceSec > 0) {
-          compared++;
-          const d = rB.paceSec - rA.paceSec;
-          if (d < 0) { wins++; paceCls = "c-emerald"; paceDeltaTxt = `−${Math.abs(d)}s faster`; }
-          else if (d > 0) { paceCls = "c-rose"; paceDeltaTxt = `+${d}s slower`; }
-          else { paceDeltaTxt = "Even"; }
-        }
-
-        // Avg HR (lower is better for aerobic base)
-        let hrDeltaTxt = "—", hrCls = "";
-        if (rA.avgHr > 0 && rB.avgHr > 0) {
-          compared++;
-          const d = rB.avgHr - rA.avgHr;
-          if (d < 0) { wins++; hrCls = "c-emerald"; hrDeltaTxt = `${d} bpm`; }
-          else if (d > 0) { hrCls = d <= 3 ? "c-amber" : "c-rose"; hrDeltaTxt = `+${d} bpm`; }
-          else { hrDeltaTxt = "0 bpm"; }
-        }
-
-        // Efficiency Factor (higher is better)
-        let efDeltaTxt = "—", efCls = "";
-        if (rA.ef != null && rB.ef != null) {
-          compared++;
-          const d = rB.ef - rA.ef;
-          const pct = rA.ef > 0 ? (d / rA.ef) * 100 : 0;
-          if (d > 0.004) { wins++; efCls = "c-emerald"; efDeltaTxt = `+${d.toFixed(2)} (+${pct.toFixed(1)}%)`; }
-          else if (d < -0.004) { efCls = "c-rose"; efDeltaTxt = `${d.toFixed(2)} (${pct.toFixed(1)}%)`; }
-          else { efDeltaTxt = "0.00"; }
-        }
-
-        // Cardiac Drift (lower is better)
-        let driftDeltaTxt = "—", driftCls = "";
-        if (rA.drift != null && rB.drift != null) {
-          compared++;
-          const d = Number((rB.drift - rA.drift).toFixed(1));
-          if (d < 0) { wins++; driftCls = "c-emerald"; driftDeltaTxt = `${d.toFixed(1)}% better`; }
-          else if (d > 0) { driftCls = d <= 1.5 ? "c-amber" : "c-rose"; driftDeltaTxt = `+${d.toFixed(1)}%`; }
-          else { driftDeltaTxt = "0.0%"; }
-        }
-
-        pill.className = `pill ${wins >= Math.ceil(compared / 2) && wins > 0 ? "pill-emerald" : "pill-cyan"} tabular`;
-        pill.textContent = compared ? `B improves ${wins}/${compared}` : "Compare";
-
-        body.innerHTML = `
-          <div class="cmp-meta-row tabular">
-            <div class="cmp-run-chip" data-open-cmp="${esc(rA.key)}">
-              <div style="display:flex; justify-content:space-between; gap:4px; align-items:center;">
-                <strong style="color:var(--text);">A · ${fmtDate(rA.date)}</strong>
-                <span class="pill ${bandA.cls}" style="font-size:0.58rem; padding:1px 5px;">${bandA.label}</span>
-              </div>
-              <div style="margin-top:2px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${rA.distKm.toFixed(2)} km · ${esc(rA.name)}</div>
-            </div>
-            <div class="cmp-run-chip" data-open-cmp="${esc(rB.key)}">
-              <div style="display:flex; justify-content:space-between; gap:4px; align-items:center;">
-                <strong style="color:var(--text);">B · ${fmtDate(rB.date)}</strong>
-                <span class="pill ${bandB.cls}" style="font-size:0.58rem; padding:1px 5px;">${bandB.label}</span>
-              </div>
-              <div style="margin-top:2px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${rB.distKm.toFixed(2)} km · ${esc(rB.name)}</div>
-            </div>
-          </div>
-
-          <div class="cmp-matrix tabular">
-            <div class="cmp-head-row">
-              <span>Metric</span>
-              <span style="text-align:right;">Run A</span>
-              <span style="text-align:right;">Run B</span>
-              <span style="text-align:right;">Delta (B−A)</span>
-            </div>
-            <div class="cmp-row">
-              <span class="cmp-metric">Pace</span>
-              <span class="cmp-val">${fmtPace(rA.paceSec)}</span>
-              <span class="cmp-val">${fmtPace(rB.paceSec)}</span>
-              <span class="cmp-delta ${paceCls}">${paceDeltaTxt}</span>
-            </div>
-            <div class="cmp-row">
-              <span class="cmp-metric">Avg HR</span>
-              <span class="cmp-val">${rA.avgHr ? `${rA.avgHr}` : "—"}</span>
-              <span class="cmp-val">${rB.avgHr ? `${rB.avgHr}` : "—"}</span>
-              <span class="cmp-delta ${hrCls}">${hrDeltaTxt}</span>
-            </div>
-            <div class="cmp-row">
-              <span class="cmp-metric">Efficiency (EF)</span>
-              <span class="cmp-val">${rA.ef != null ? rA.ef.toFixed(2) : "—"}</span>
-              <span class="cmp-val">${rB.ef != null ? rB.ef.toFixed(2) : "—"}</span>
-              <span class="cmp-delta ${efCls}">${efDeltaTxt}</span>
-            </div>
-            <div class="cmp-row">
-              <span class="cmp-metric">Cardiac Drift</span>
-              <span class="cmp-val">${rA.drift != null ? `${rA.drift >= 0 ? "+" : ""}${rA.drift.toFixed(1)}%` : "—"}</span>
-              <span class="cmp-val">${rB.drift != null ? `${rB.drift >= 0 ? "+" : ""}${rB.drift.toFixed(1)}%` : "—"}</span>
-              <span class="cmp-delta ${driftCls}">${driftDeltaTxt}</span>
-            </div>
-          </div>
-        `;
-
-        body.querySelectorAll("[data-open-cmp]").forEach((el) => {
-          el.onclick = () => openRunModal(el.dataset.openCmp);
-        });
-      }
-
-      /* =======================================================================
-         UPGRADE 5: RUNNING FORM CARD (CADENCE, STRIDE LENGTH, GCT)
-         ======================================================================= */
-      function renderRunningForm(runs, baseRuns) {
-        const pool = (baseRuns.length ? baseRuns : runs).slice(-8);
-        const fallbackPool = runs.slice(-8);
-
-        const pickVals = (getter) => {
-          const vBase = pool.map(getter).filter((v) => v != null && v > 0);
-          if (vBase.length) return vBase;
-          return fallbackPool.map(getter).filter((v) => v != null && v > 0);
-        };
-
-        const cads = pickVals((r) => r.cadence);
-        const strides = pickVals((r) => r.strideM);
-        const gcts = pickVals((r) => r.gct);
-
-        const sampleCount = Math.max(cads.length, strides.length, gcts.length);
-        document.getElementById("formSamplePill").textContent = sampleCount
-          ? `Last ${sampleCount} ${baseRuns.length ? "base" : "runs"}`
-          : "No data";
-        document.getElementById("formMeta").textContent = sampleCount
-          ? "Averages & min–max ranges from Garmin running dynamics"
-          : "Sync Garmin runs with cadence, stride_length_cm & ground_contact_ms";
-
-        const avg = (arr) => arr.reduce((s, v) => s + v, 0) / arr.length;
-
-        const cadAvg = cads.length ? Math.round(avg(cads)) : null;
-        const cadMin = cads.length ? Math.min(...cads) : null;
-        const cadMax = cads.length ? Math.max(...cads) : null;
-        const cadPct = cadAvg ? clamp(((cadAvg - 150) / (185 - 150)) * 100, 8, 100) : 0;
-        const cadCol = !cadAvg ? "var(--border-hi)" : cadAvg >= 170 ? "var(--emerald)" : cadAvg >= 164 ? "var(--cyan)" : "var(--amber)";
-
-        const strAvg = strides.length ? avg(strides) : null;
-        const strMin = strides.length ? Math.min(...strides) : null;
-        const strMax = strides.length ? Math.max(...strides) : null;
-        const strPct = strAvg ? clamp(((strAvg - 0.60) / (1.20 - 0.60)) * 100, 8, 100) : 0;
-
-        const gctAvg = gcts.length ? Math.round(avg(gcts)) : null;
-        const gctMin = gcts.length ? Math.min(...gcts) : null;
-        const gctMax = gcts.length ? Math.max(...gcts) : null;
-        const gctPct = gctAvg ? clamp(((310 - gctAvg) / (310 - 210)) * 100, 8, 100) : 0;
-        const gctCol = !gctAvg ? "var(--border-hi)" : gctAvg <= 255 ? "var(--emerald)" : gctAvg <= 275 ? "var(--cyan)" : "var(--amber)";
-
-        document.getElementById("formGrid").innerHTML = `
-          <div class="form-tile">
-            <span class="form-lbl">Cadence</span>
-            <span class="form-val ${cadAvg >= 170 ? "c-emerald" : cadAvg ? "c-cyan" : ""}">${cadAvg != null ? `${cadAvg} spm` : "—"}</span>
-            <span class="form-range">${cads.length ? `${cadMin}–${cadMax} spm` : "No data"}</span>
-            <div class="form-bar"><div class="form-bar-fill" style="width:${cadPct.toFixed(0)}%; background:${cadCol};"></div></div>
-            <span class="form-sub">Goal 170–180</span>
-          </div>
-          <div class="form-tile">
-            <span class="form-lbl">Stride Len</span>
-            <span class="form-val ${strAvg ? "c-cyan" : ""}">${strAvg != null ? `${strAvg.toFixed(2)} m` : "—"}</span>
-            <span class="form-range">${strides.length ? `${strMin.toFixed(2)}–${strMax.toFixed(2)} m` : "No data"}</span>
-            <div class="form-bar"><div class="form-bar-fill" style="width:${strPct.toFixed(0)}%; background:var(--cyan);"></div></div>
-            <span class="form-sub">Easy economy</span>
-          </div>
-          <div class="form-tile">
-            <span class="form-lbl">GCT</span>
-            <span class="form-val ${gctAvg && gctAvg <= 255 ? "c-emerald" : gctAvg && gctAvg <= 275 ? "c-cyan" : gctAvg ? "c-amber" : ""}">${gctAvg != null ? `${gctAvg} ms` : "—"}</span>
-            <span class="form-range">${gcts.length ? `${gctMin}–${gctMax} ms` : "No data"}</span>
-            <div class="form-bar"><div class="form-bar-fill" style="width:${gctPct.toFixed(0)}%; background:${gctCol};"></div></div>
-            <span class="form-sub">&lt;260 ms crisp</span>
-          </div>
-        `;
       }
 
       /* =======================================================================
@@ -4603,101 +3952,6 @@
         });
       }
 
-      /* =======================================================================
-         MAJOR UPGRADE 4: BLOCK TRAJECTORY SIMULATOR & ADAPTIVE SCHEDULE EDITOR
-         ======================================================================= */
-      function renderBlockTrajectory(planRuns, baseRuns, effWeeks, blockTargetKm, activeWk, todayIso) {
-        const goalSec = getGoalPaceSec();
-        const goalLbl = fmtPace(goalSec);
-        const doneKm = planRuns.reduce((s, r) => s + r.distKm, 0);
-
-        let elapsedPlanKm = 0;
-        let remainingPlanKm = 0;
-        effWeeks.forEach((wk) => {
-          wk.runs.forEach(([d, , km]) => {
-            if (d <= todayIso) elapsedPlanKm += km;
-            else remainingPlanKm += km;
-          });
-        });
-
-        const hasElapsed = elapsedPlanKm > 0 && doneKm > 0;
-        const compliance = hasElapsed ? clamp(doneKm / elapsedPlanKm, 0.45, 1.35) : 1;
-        const projFinishKm = hasElapsed ? doneKm + remainingPlanKm * compliance : blockTargetKm;
-        const projPct = Math.round((projFinishKm / (blockTargetKm || 1)) * 100);
-
-        const kmEl = document.getElementById("trajKmVal");
-        const kmSub = document.getElementById("trajKmSub");
-        if (kmEl && kmSub) {
-          kmEl.textContent = hasElapsed ? `~${projFinishKm.toFixed(0)} km` : `${blockTargetKm} km`;
-          kmEl.className = `kpi-val ${projPct >= 95 ? "c-emerald" : projPct >= 80 ? "c-cyan" : "c-amber"}`;
-          kmSub.textContent = hasElapsed
-            ? `${Math.round(compliance * 100)}% compliance · ${remainingPlanKm.toFixed(0)} km left in plan`
-            : `Target ${blockTargetKm} km across 12 weeks`;
-        }
-
-        // Goal Pace ETA from Pace @ 145 bpm linear regression over time
-        const etaLbl = document.getElementById("trajEtaLbl");
-        const etaVal = document.getElementById("trajEtaVal");
-        const etaSub = document.getElementById("trajEtaSub");
-        const statusPill = document.getElementById("trajStatusPill");
-        const meta = document.getElementById("trajMeta");
-        if (etaLbl) etaLbl.textContent = `${goalLbl}/km Easy ETA`;
-
-        const pts = baseRuns
-          .map((r) => ({ date: r.date, pace145: calcPaceAtFixedHr(r.paceSec, r.avgHr, FIXED_HR_REF) }))
-          .filter((p) => p.pace145 !== null);
-
-        if (!pts.length) {
-          if (etaVal) { etaVal.textContent = "Need Data"; etaVal.className = "kpi-val"; }
-          if (etaSub) etaSub.textContent = "Log 3+ Aerobic Base runs for ETA";
-          if (statusPill) { statusPill.className = "pill"; statusPill.textContent = "Waiting"; }
-          return;
-        }
-
-        const latest = pts[pts.length - 1];
-        if (latest.pace145 <= goalSec) {
-          if (etaVal) { etaVal.textContent = "Achieved!"; etaVal.className = "kpi-val c-emerald"; }
-          if (etaSub) etaSub.textContent = `Latest @145: ${fmtPace(latest.pace145)}/km (target ${goalLbl})`;
-          if (statusPill) { statusPill.className = "pill pill-emerald tabular"; statusPill.textContent = "On Goal"; }
-          if (meta) meta.textContent = `${projPct}% projected block finish · Goal pace reached`;
-          return;
-        }
-
-        if (pts.length < 3) {
-          if (etaVal) { etaVal.textContent = `-${latest.pace145 - goalSec}s to go`; etaVal.className = "kpi-val c-cyan"; }
-          if (etaSub) etaSub.textContent = `Need ${3 - pts.length} more base run${3 - pts.length === 1 ? "" : "s"} for trend ETA`;
-          if (statusPill) { statusPill.className = "pill pill-cyan tabular"; statusPill.textContent = `${projPct}% Pace`; }
-          return;
-        }
-
-        const t0 = pts[0].date;
-        const xs = pts.map((p) => Math.max(0, diffDays(p.date, t0)));
-        const ys = pts.map((p) => p.pace145);
-        const n = xs.length;
-        const sumX = xs.reduce((s, v) => s + v, 0);
-        const sumY = ys.reduce((s, v) => s + v, 0);
-        const sumXY = xs.reduce((s, v, i) => s + v * ys[i], 0);
-        const sumX2 = xs.reduce((s, v) => s + v * v, 0);
-        const denom = n * sumX2 - sumX * sumX;
-        const slopePerDay = denom > 0 ? (n * sumXY - sumX * sumY) / denom : 0;
-
-        if (slopePerDay < -0.04) {
-          const daysNeeded = Math.ceil((latest.pace145 - goalSec) / Math.abs(slopePerDay));
-          const cappedDays = clamp(daysNeeded, 1, 365);
-          const etaDate = addDays(latest.date, cappedDays);
-          const wksNeeded = Math.max(1, Math.round(cappedDays / 7));
-          if (etaVal) { etaVal.textContent = daysNeeded > 365 ? ">1 yr" : fmtDate(etaDate); etaVal.className = "kpi-val c-emerald"; }
-          if (etaSub) etaSub.textContent = `~${wksNeeded} wk${wksNeeded === 1 ? "" : "s"} · improving ${Math.abs(slopePerDay * 7).toFixed(1)}s/wk`;
-          if (statusPill) { statusPill.className = "pill pill-emerald tabular"; statusPill.textContent = "Trending Fast"; }
-          if (meta) meta.textContent = `${projPct}% projected volume · ${latest.pace145 - goalSec}s/km left to ${goalLbl}`;
-        } else {
-          if (etaVal) { etaVal.textContent = `-${latest.pace145 - goalSec}s/km`; etaVal.className = "kpi-val c-amber"; }
-          if (etaSub) etaSub.textContent = `Trend flat/building (${pts.length} base runs) — stay Z2`;
-          if (statusPill) { statusPill.className = "pill pill-amber tabular"; statusPill.textContent = "Building Base"; }
-          if (meta) meta.textContent = `${projPct}% projected volume · consistency drives speed`;
-        }
-      }
-
       function cloneWeekRuns(weekNum) {
         const eff = getEffectivePlanWeeks().find((w) => w.w === weekNum);
         return eff ? eff.runs.map((r) => [...r]) : [];
@@ -4708,113 +3962,6 @@
         state.planOverrides[String(weekNum)] = runsArr;
         saveState();
         renderAll();
-      }
-
-      /* =======================================================================
-         MAJOR UPGRADE 8: MULTI-BLOCK SEASON ARCHIVE & COMPARISON
-         ======================================================================= */
-      function buildCurrentBlockSnapshot(runs, baseRuns, planRuns, z2Cap, maxHr) {
-        const effWeeks = getEffectivePlanWeeks();
-        const start = effWeeks[0].start;
-        const end = effWeeks[effWeeks.length - 1].end;
-        const targetKm = getBlockTargetKm();
-        const totalKm = Number(planRuns.reduce((s, r) => s + r.distKm, 0).toFixed(1));
-        const blockBase = planRuns.filter((r) => !isPrExcluded(r, maxHr));
-        const speedCount = planRuns.length - blockBase.length;
-        const withHr = blockBase.filter((r) => r.avgHr > 0);
-        const onTarget = withHr.filter((r) => r.avgHr <= z2Cap).length;
-        const z2Pct = withHr.length ? Math.round((onTarget / withHr.length) * 100) : null;
-        const paced = blockBase.filter((r) => r.paceSec > 0);
-        const avgEasySec = paced.length ? Math.round(paced.reduce((s, r) => s + r.paceSec, 0) / paced.length) : null;
-        const p145List = blockBase.map((r) => calcPaceAtFixedHr(r.paceSec, r.avgHr, FIXED_HR_REF)).filter((v) => v !== null);
-        const bestPace145 = p145List.length ? Math.min(...p145List) : null;
-        const vList = state.vo2.length ? state.vo2 : SEED_VO2;
-        const vo2Start = vList.length ? vList[0].precise : null;
-        const vo2End = vList.length ? vList[vList.length - 1].precise : null;
-
-        return {
-          id: `blk-${Date.now()}`,
-          name: getBlockName(),
-          start,
-          end,
-          archivedAt: getTodayMyt(),
-          totalKm,
-          targetKm,
-          runCount: planRuns.length,
-          speedCount,
-          z2Pct,
-          avgEasySec,
-          bestPace145,
-          vo2Start,
-          vo2End,
-          goalPaceSec: getGoalPaceSec()
-        };
-      }
-
-      function renderSeasonArchive(runs, baseRuns, planRuns, z2Cap, maxHr) {
-        const wrap = document.getElementById("archTableWrap");
-        const meta = document.getElementById("archMeta");
-        const restoreBtn = document.getElementById("archRestoreDefBtn");
-        const form = document.getElementById("archNewForm");
-        if (!wrap) return;
-
-        if (form) form.classList.toggle("hidden", !archFormOpen);
-        if (restoreBtn) restoreBtn.classList.toggle("hidden", !state.activeBlock);
-
-        const currentSnap = buildCurrentBlockSnapshot(runs, baseRuns, planRuns, z2Cap, maxHr);
-        const archives = Array.isArray(state.blockArchives) ? state.blockArchives : [];
-        if (meta) {
-          meta.textContent = `Active: ${currentSnap.name} · ${archives.length} archived snapshot${archives.length === 1 ? "" : "s"}`;
-        }
-
-        const rows = [
-          { ...currentSnap, isCurrent: true },
-          ...archives.map((a) => ({ ...a, isCurrent: false }))
-        ];
-
-        wrap.innerHTML = `
-          <div class="table-wrap table-bordered">
-            <table class="tabular">
-              <thead>
-                <tr>
-                  <th>Block</th>
-                  <th>Volume</th>
-                  <th>Z2 %</th>
-                  <th>Easy</th>
-                  <th>Best @145</th>
-                  <th>VO2 Δ</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rows.map((b) => {
-                  const vo2Delta = (b.vo2Start != null && b.vo2End != null) ? (b.vo2End - b.vo2Start) : null;
-                  return `<tr>
-                    <td>
-                      <strong style="color:var(--text);">${esc(b.name)}</strong>
-                      ${b.isCurrent ? `<span class="pill pill-emerald" style="font-size:0.56rem; padding:1px 5px; margin-left:4px;">LIVE</span>` : ""}
-                      <div style="font-size:0.62rem; color:var(--muted);">${fmtDate(b.start)} – ${fmtDate(b.end)}</div>
-                    </td>
-                    <td><strong class="c-emerald">${Number(b.totalKm || 0).toFixed(1)}</strong> / ${b.targetKm || 414} km</td>
-                    <td>${b.z2Pct != null ? `${b.z2Pct}%` : "—"}</td>
-                    <td>${b.avgEasySec ? fmtPace(b.avgEasySec) : "—"}</td>
-                    <td style="font-weight:800; color:var(--te-orange);">${b.bestPace145 ? fmtPace(b.bestPace145) : "—"}</td>
-                    <td>${vo2Delta != null ? `<span class="${vo2Delta >= 0 ? "c-emerald" : "c-amber"}">${vo2Delta >= 0 ? "+" : ""}${vo2Delta.toFixed(1)}</span>` : "—"}</td>
-                    <td>${b.isCurrent ? "" : `<button type="button" class="btn btn-sm btn-danger" data-del-arch="${esc(b.id)}" aria-label="Delete archive">✕</button>`}</td>
-                  </tr>`;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>`;
-
-        wrap.querySelectorAll("[data-del-arch]").forEach((btn) => {
-          btn.onclick = () => {
-            state.blockArchives = (state.blockArchives || []).filter((a) => a.id !== btn.dataset.delArch);
-            saveState();
-            renderAll();
-            showToast("Archived block removed");
-          };
-        });
       }
 
       function renderSchedule(runs, planRuns, z2Cap, maxHr, activeWk, todayIso) {
@@ -4841,7 +3988,6 @@
         }
 
         renderConsistencyHeatmap(runs, z2Cap, maxHr, activeWk, todayIso);
-        renderBlockTrajectory(planRuns, baseRuns, effWeeks, blockTargetKm, activeWk, todayIso);
 
         // Update Quick Filter Chips (All / Base / Speedwork)
         const baseCount = baseRuns.length;
@@ -5111,131 +4257,11 @@
             showToast(`Week ${wNum} restored to default`);
           };
         });
-
-        renderSeasonArchive(runs, baseRuns, planRuns, z2Cap, maxHr);
       }
 
-      /* =======================================================================
-         MAJOR UPGRADE 2: RECOVERY -> PERFORMANCE CORRELATION LAB
-         ======================================================================= */
-      function renderCorrelationLab(baseRuns, recs, valid7dRhr) {
-        const pill = document.getElementById("corrSamplePill");
-        const callout = document.getElementById("corrCallout");
-        const grid = document.getElementById("corrGrid");
-        if (!pill || !callout || !grid) return;
-
-        const recByDate = new Map();
-        recs.forEach((d) => { if (d.date && !d.partial_wear) recByDate.set(d.date, d); });
-
-        const pairs = [];
-        baseRuns.forEach((run) => {
-          if (!run.date || !(run.paceSec > 0) || !(run.avgHr > 0)) return;
-          const rec = recByDate.get(run.date) || recByDate.get(addDays(run.date, -1));
-          if (rec) pairs.push({ run, rec });
-        });
-
-        pill.textContent = `${pairs.length} pair${pairs.length === 1 ? "" : "s"}`;
-        if (!pairs.length) {
-          callout.innerHTML = `Sync Garmin runs &amp; overnight recovery logs (or load Demo Data) to see how <strong>Sleep</strong>, <strong>Body Battery</strong>, <strong>HRV</strong>, and <strong>RHR</strong> impact your easy pace and Efficiency Factor.`;
-          grid.innerHTML = "";
-          return;
-        }
-
-        const avgOf = (arr, fn) => arr.length ? arr.reduce((s, x) => s + fn(x), 0) / arr.length : null;
-        const hrvVals = pairs.map((p) => p.rec.hrv).filter((v) => v > 0).sort((a, b) => a - b);
-        const hrvMed = hrvVals.length ? hrvVals[Math.floor(hrvVals.length / 2)] : 60;
-
-        const factors = [
-          {
-            title: "Sleep Score",
-            hiLbl: "≥ 75", loLbl: "< 75",
-            hi: pairs.filter((p) => p.rec.sleep_score != null && p.rec.sleep_score >= 75),
-            lo: pairs.filter((p) => p.rec.sleep_score != null && p.rec.sleep_score < 75)
-          },
-          {
-            title: "Body Battery",
-            hiLbl: "≥ 70", loLbl: "< 70",
-            hi: pairs.filter((p) => p.rec.body_battery != null && !p.rec.bb_is_delta && p.rec.body_battery >= 70),
-            lo: pairs.filter((p) => p.rec.body_battery != null && !p.rec.bb_is_delta && p.rec.body_battery < 70)
-          },
-          {
-            title: "HRV Readiness",
-            hiLbl: `≥ ${hrvMed} ms`, loLbl: `< ${hrvMed} ms`,
-            hi: pairs.filter((p) => p.rec.hrv != null && p.rec.hrv >= hrvMed),
-            lo: pairs.filter((p) => p.rec.hrv != null && p.rec.hrv < hrvMed)
-          },
-          {
-            title: "RHR Guard",
-            hiLbl: `≤ ${valid7dRhr} bpm`, loLbl: `> ${valid7dRhr} bpm`,
-            hi: pairs.filter((p) => p.rec.resting_hr != null && p.rec.resting_hr <= valid7dRhr),
-            lo: pairs.filter((p) => p.rec.resting_hr != null && p.rec.resting_hr > valid7dRhr)
-          }
-        ];
-
-        let bestInsight = null;
-        const cardsHtml = factors.map((f) => {
-          const hiPace = avgOf(f.hi, (p) => p.run.paceSec);
-          const loPace = avgOf(f.lo, (p) => p.run.paceSec);
-          const hiEf = avgOf(f.hi, (p) => p.run.ef || 0);
-          const loEf = avgOf(f.lo, (p) => p.run.ef || 0);
-          const both = f.hi.length > 0 && f.lo.length > 0;
-          const paceDiff = both ? Math.round(loPace - hiPace) : null; // positive => hi recovery is faster
-          const efDiff = both && hiEf && loEf ? (hiEf - loEf) : null;
-
-          if (both && paceDiff != null) {
-            const score = Math.abs(paceDiff) + (efDiff ? Math.abs(efDiff) * 80 : 0);
-            if (!bestInsight || score > bestInsight.score) {
-              bestInsight = { title: f.title, hiLbl: f.hiLbl, paceDiff, efDiff, score };
-            }
-          }
-
-          let deltaHtml = `<span style="color:var(--muted);">Need runs in both buckets</span>`;
-          if (both) {
-            const fasterTxt = paceDiff > 0 ? `${paceDiff}s/km faster` : paceDiff < 0 ? `${Math.abs(paceDiff)}s/km slower` : "Even pace";
-            const efTxt = efDiff != null ? ` · EF ${efDiff >= 0 ? "+" : ""}${efDiff.toFixed(2)}` : "";
-            const cls = paceDiff >= 0 ? "c-emerald" : "c-amber";
-            deltaHtml = `<span class="${cls}">${f.hiLbl}: ${fasterTxt}${efTxt}</span>`;
-          }
-
-          return `
-            <div class="corr-tile">
-              <div class="corr-head">
-                <span>${f.title}</span>
-                <span style="font-size:0.62rem; color:var(--muted);">${f.hi.length + f.lo.length} runs</span>
-              </div>
-              <div class="corr-row">
-                <span class="c-emerald" style="font-weight:800;">${f.hiLbl} (${f.hi.length})</span>
-                <strong>${hiPace ? `${fmtPace(hiPace)} · EF ${hiEf ? hiEf.toFixed(2) : "—"}` : "—"}</strong>
-              </div>
-              <div class="corr-row">
-                <span class="c-amber" style="font-weight:800;">${f.loLbl} (${f.lo.length})</span>
-                <strong>${loPace ? `${fmtPace(loPace)} · EF ${loEf ? loEf.toFixed(2) : "—"}` : "—"}</strong>
-              </div>
-              <div class="corr-delta">${deltaHtml}</div>
-            </div>`;
-        }).join("");
-
-        if (bestInsight) {
-          const pDir = bestInsight.paceDiff > 0
-            ? `<strong class="c-emerald">${bestInsight.paceDiff}s/km faster</strong>`
-            : bestInsight.paceDiff < 0
-              ? `<strong class="c-amber">${Math.abs(bestInsight.paceDiff)}s/km slower</strong>`
-              : `<strong>nearly identical pace</strong>`;
-          const efClause = bestInsight.efDiff != null
-            ? ` with <strong>${bestInsight.efDiff >= 0 ? "+" : ""}${bestInsight.efDiff.toFixed(2)} EF</strong>`
-            : "";
-          callout.innerHTML = `<strong>Top Signal (${bestInsight.title}):</strong> On mornings with <strong>${bestInsight.title} ${bestInsight.hiLbl}</strong>, your Aerobic Base runs average ${pDir}${efClause} across ${pairs.length} paired sessions.`;
-        } else {
-          callout.innerHTML = `Matched <strong>${pairs.length}</strong> Aerobic Base run${pairs.length === 1 ? "" : "s"} to overnight recovery logs. Keep syncing across high &amp; low recovery days to unlock side-by-side deltas.`;
-        }
-
-        grid.innerHTML = cardsHtml;
-      }
-
-      function renderRecoveryTab(recs, todayIso, valid7dRhr, baseRuns) {
+      function renderRecoveryTab(recs, todayIso, valid7dRhr) {
         document.getElementById("recBaselinePill").textContent = `7d Valid RHR: ${valid7dRhr} bpm`;
         document.getElementById("recDetailGrid").innerHTML = buildRecoveryTilesHtml(recs, todayIso, valid7dRhr, true);
-        renderCorrelationLab(baseRuns || [], recs, valid7dRhr);
 
         const hrvBandRec = recs.find((r) => r.hrv_baseline_low && r.hrv_baseline_high);
         document.getElementById("recHrvBandNote").textContent = hrvBandRec
@@ -5316,6 +4342,46 @@
         if (ft && !isSyncing) ft.textContent = txt;
       }
 
+      function renderReadinessStrip(recs, todayIso, valid7dRhr) {
+        const dateEl = document.getElementById("ovRecDatePill");
+        const rowEl = document.getElementById("ovReadinessRow");
+        if (!rowEl) return;
+        if (dateEl) dateEl.textContent = recs[0] ? fmtDate(recs[0].date) : "Awaiting Sync";
+
+        const mScore = resolveMetric(recs, todayIso, (r) => r.sleep_score);
+        const mBb    = resolveMetric(recs, todayIso, (r) => r.body_battery);
+        const mRhr   = resolveMetric(recs, todayIso, (r) => r.resting_hr);
+        const mHrv   = resolveMetric(recs, todayIso, (r) => r.hrv);
+
+        const slCls = mScore.val == null ? "" : mScore.val >= 75 ? "c-emerald" : mScore.val >= 55 ? "c-amber" : "c-rose";
+        const bbIsDelta = Boolean(mBb.row && mBb.row.bb_is_delta);
+        const bbTxt = mBb.val == null ? "—" : bbIsDelta ? `+${mBb.val}` : String(mBb.val);
+        const bbCls = mBb.val == null ? "" : (bbIsDelta || mBb.val >= 70) ? "c-emerald" : mBb.val >= 45 ? "c-amber" : "c-rose";
+        const rhrDelta = (mRhr.val != null && valid7dRhr > 0 && !(mRhr.row && mRhr.row.partial_wear)) ? Math.round(mRhr.val - valid7dRhr) : null;
+        const rhrCls = rhrDelta != null && rhrDelta >= 3 ? "c-amber" : "";
+        const hrvStatus = mHrv.row && mHrv.row.hrv_status ? String(mHrv.row.hrv_status).toUpperCase() : "";
+        const hrvCls = hrvStatus === "BALANCED" ? "c-emerald" : hrvStatus === "LOW" ? "c-rose" : hrvStatus === "UNBALANCED" ? "c-amber" : (mHrv.val >= 57 ? "c-emerald" : "");
+
+        rowEl.innerHTML = `
+          <div class="readiness-cell">
+            <div class="readiness-lbl">Sleep</div>
+            <div class="readiness-val ${slCls}">${mScore.val != null ? mScore.val : "—"}</div>
+          </div>
+          <div class="readiness-cell">
+            <div class="readiness-lbl">Body Batt</div>
+            <div class="readiness-val ${bbCls}">${bbTxt}</div>
+          </div>
+          <div class="readiness-cell">
+            <div class="readiness-lbl">RHR</div>
+            <div class="readiness-val ${rhrCls}">${mRhr.val != null ? `${mRhr.val}` : "—"}</div>
+          </div>
+          <div class="readiness-cell">
+            <div class="readiness-lbl">HRV</div>
+            <div class="readiness-val ${hrvCls}">${mHrv.val != null ? `${mHrv.val}` : "—"}</div>
+          </div>
+        `;
+      }
+
       function renderAll() {
         const todayIso = getTodayMyt();
         const effWeeks = getEffectivePlanWeeks();
@@ -5332,18 +4398,16 @@
         const runs = state.runs;
         const planRuns = runs.filter((r) => r.date >= blockStartIso && r.date <= blockEndIso);
         const baseRuns = runs.filter((r) => !isPrExcluded(r, maxHr));
-        const prCount = runs.length - baseRuns.length;
 
         // Countdown Pill, Header Sync Meta & Settings Preview
         document.getElementById("countdownText").textContent = `Week ${activeWk} of 12 · Goal: ${goalLbl}/km Easy · Z2 ≤ ${z2Cap} bpm`;
         document.getElementById("setZ2Preview").textContent = `Z2 Cap ≤ ${z2Cap} bpm (Max ${maxHr} / RHR ${valid7dRhr})`;
         updateSyncFreshnessUI();
 
-        // Tab 1: Overview — Brief, Pre-Run Calc, 5-Tile Recovery, Rings + Kaiju XP/Badges, KPIs
+        // Tab 1: Overview — Brief, Pre-Run Calc, 1-Row Readiness Strip & 3 Performance Rings
         const briefCtx = renderBrief(runs, baseRuns, state.recovery, z2Cap, todayIso, valid7dRhr);
         renderPreRunCalc(briefCtx);
-        document.getElementById("ovRecDatePill").textContent = state.recovery[0] ? fmtDate(state.recovery[0].date) : "Awaiting Sync";
-        document.getElementById("ovRecGrid").innerHTML = buildRecoveryTilesHtml(state.recovery, todayIso, valid7dRhr, false);
+        renderReadinessStrip(state.recovery, todayIso, valid7dRhr);
 
         const wkObj = effWeeks.find((w) => w.w === activeWk) || effWeeks[0];
         const wkRuns = planRuns.filter((r) => r.date >= wkObj.start && r.date <= wkObj.end);
@@ -5352,9 +4416,10 @@
 
         const baseWithHr = baseRuns.filter((r) => r.avgHr > 0);
         const nTarget = baseWithHr.filter((r) => r.avgHr <= z2Cap).length;
-        const nDrift  = baseWithHr.filter((r) => r.avgHr > z2Cap && r.avgHr <= z2Cap + 7).length;
-        const nHard   = baseWithHr.filter((r) => r.avgHr > z2Cap + 7).length;
         const z2Pct   = baseWithHr.length ? Math.round((nTarget / baseWithHr.length) * 100) : 0;
+
+        const blockPill = document.getElementById("ringsBlockPill");
+        if (blockPill) blockPill.textContent = `Week ${activeWk} of 12`;
 
         setRing("ringWeekArc", wkObj.km > 0 ? (wkKm / wkObj.km) * 100 : 0, "var(--te-orange)");
         document.getElementById("ringWeekVal").textContent = wkKm.toFixed(1);
@@ -5370,43 +4435,11 @@
         document.getElementById("ringBlockVal").textContent = blockKm.toFixed(0);
         document.getElementById("ringBlockPct").textContent = `${Math.round(clamp((blockKm / blockTargetKm) * 100, 0, 100))}%`;
         document.getElementById("ringBlockSub").textContent = `${blockKm.toFixed(1)} / ${blockTargetKm} km`;
-        renderKaijuXpAndBadges(blockKm, baseRuns, planRuns, z2Cap);
-
-        // KPI Cards
-        const prPill = document.getElementById("prExcludePill");
-        prPill.classList.toggle("hidden", prCount === 0);
-        prPill.textContent = `${prCount} Speedwork Excluded`;
-
-        const paceBase = baseRuns.filter((r) => r.paceSec > 0).slice(-5);
-        const avgEasy = paceBase.length ? paceBase.reduce((s, r) => s + r.paceSec, 0) / paceBase.length : null;
-        document.getElementById("kpiPace").textContent = avgEasy ? `${fmtPace(avgEasy)} /km` : "--:-- /km";
-        const paceStart = Math.max(480, goalSec + 120);
-        const paceProg = avgEasy ? clamp(((paceStart - avgEasy) / (paceStart - goalSec)) * 100, 0, 100) : 0;
-        document.getElementById("paceGoalBar").style.width = `${paceProg.toFixed(1)}%`;
-        document.getElementById("kpiPaceSub").textContent = avgEasy ? `${Math.round(paceProg)}% toward ${goalLbl}/km goal` : `Goal: 8:00 → ${goalLbl}/km`;
-
-        const vList = state.vo2.length ? state.vo2 : SEED_VO2;
-        const vLast = vList[vList.length - 1];
-        const vFirst = vList[0];
-        const vNet = vLast.precise - vFirst.precise;
-        document.getElementById("kpiVo2Dec").textContent = vLast.precise.toFixed(1);
-        document.getElementById("kpiVo2Round").textContent = String(vLast.vo2max);
-        document.getElementById("kpiVo2Sub").textContent = `${vNet >= 0 ? "+" : ""}${vNet.toFixed(1)} vs ${fmtDate(vFirst.date)}`;
-
-        document.getElementById("kpiBanded").textContent = baseWithHr.length ? `${z2Pct}%` : "--%";
-        document.getElementById("kpiBandedSub").textContent = baseWithHr.length ? `${nTarget} Target · ${nDrift} Drift · ${nHard} Hard` : "Waiting for base runs";
-        const denom = baseWithHr.length || 1;
-        document.getElementById("bSegGreen").style.width = `${(nTarget / denom) * 100}%`;
-        document.getElementById("bSegAmber").style.width = `${(nDrift / denom) * 100}%`;
-        document.getElementById("bSegRose").style.width  = `${(nHard / denom) * 100}%`;
-
-        document.getElementById("kpiWkVol").textContent = `${wkKm.toFixed(1)} km`;
-        document.getElementById("kpiWkSub").textContent = `${wkRuns.length} run${wkRuns.length === 1 ? "" : "s"} · target ${wkObj.km} km`;
 
         // Tabs 2, 3, 4 & Inspector
         renderCharts(runs, baseRuns, planRuns, z2Cap, maxHr, activeWk, valid7dRhr, todayIso);
         renderSchedule(runs, planRuns, z2Cap, maxHr, activeWk, todayIso);
-        renderRecoveryTab(state.recovery, todayIso, valid7dRhr, baseRuns);
+        renderRecoveryTab(state.recovery, todayIso, valid7dRhr);
         renderInspector();
       }
 
@@ -5726,9 +4759,7 @@
           state.isDemo = false;
           simLowRec = false;
           state.lastSyncTs = Date.now();
-          pinnedPaceIdx = null;
           pinnedFixedHrIdx = null;
-          pinnedVo2Idx = null;
           pinnedPmcIdx = null;
           preRunCustomKm = null;
           saveState();
@@ -5756,13 +4787,9 @@
         state.inspector = norm.inspector;
         state.isDemo = true;
         simLowRec = false;
-        pinnedPaceIdx = null;
         pinnedFixedHrIdx = null;
-        pinnedVo2Idx = null;
         pinnedPmcIdx = null;
         preRunCustomKm = null;
-        cmpKeyA = null;
-        cmpKeyB = null;
         document.getElementById("offlineBanner").classList.add("hidden");
         saveState();
         renderAll();
@@ -5836,6 +4863,11 @@
           b.addEventListener("click", () => switchTab(b.dataset.tab));
         });
 
+        const ovStrip = document.getElementById("ovReadinessStrip");
+        if (ovStrip) {
+          ovStrip.onclick = () => switchTab("recovery");
+        }
+
         const countdownBtn = document.getElementById("countdownBtn");
         if (countdownBtn) {
           countdownBtn.onclick = () => switchTab("charts", { scrollToId: "fixedHrCard", flash: true });
@@ -5867,92 +4899,6 @@
             saveState();
             renderAll();
             showToast("All weeks & sick days restored to default plan");
-          };
-        }
-
-        // Multi-Block Season Archive & New Block controls
-        const archToggleFormBtn = document.getElementById("archToggleFormBtn");
-        if (archToggleFormBtn) {
-          archToggleFormBtn.onclick = () => {
-            archFormOpen = !archFormOpen;
-            if (archFormOpen) {
-              const eff = getEffectivePlanWeeks();
-              const nextStart = addDays(eff[eff.length - 1].end, 1);
-              const startIn = document.getElementById("archStartIn");
-              if (startIn && !startIn.value) startIn.value = nextStart;
-              const nameIn = document.getElementById("archNameIn");
-              if (nameIn && !nameIn.value) nameIn.value = `Block ${(state.blockArchives ? state.blockArchives.length : 0) + 2} — Next 12-Week Build`;
-            }
-            renderAll();
-          };
-        }
-        const archCancelBtn = document.getElementById("archCancelBtn");
-        if (archCancelBtn) {
-          archCancelBtn.onclick = () => { archFormOpen = false; renderAll(); };
-        }
-        const archSnapBtn = document.getElementById("archSnapBtn");
-        if (archSnapBtn) {
-          archSnapBtn.onclick = () => {
-            const maxHr = getEffectiveMaxHr();
-            const z2Cap = getZ2Cap(maxHr, getValid7dRhr(state.recovery));
-            const eff = getEffectivePlanWeeks();
-            const planRuns = state.runs.filter((r) => r.date >= eff[0].start && r.date <= eff[eff.length - 1].end);
-            const baseRuns = state.runs.filter((r) => !isPrExcluded(r, maxHr));
-            const snap = buildCurrentBlockSnapshot(state.runs, baseRuns, planRuns, z2Cap, maxHr);
-            if (!Array.isArray(state.blockArchives)) state.blockArchives = [];
-            state.blockArchives.unshift(snap);
-            saveState();
-            renderAll();
-            showToast(`Archived snapshot: ${snap.name}`);
-          };
-        }
-        const archCreateBtn = document.getElementById("archCreateBtn");
-        if (archCreateBtn) {
-          archCreateBtn.onclick = () => {
-            const name = (document.getElementById("archNameIn").value || "").trim() || `Block ${(state.blockArchives ? state.blockArchives.length : 0) + 2}`;
-            const startIso = (document.getElementById("archStartIn").value || "").trim();
-            const wk1Km = Number(document.getElementById("archBaseKmIn").value) || 35;
-            const goalPaceSec = parsePaceInput(document.getElementById("archGoalPaceIn").value) || 345;
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(startIso)) {
-              showToast("Please pick a valid start date");
-              return;
-            }
-            // Archive current block first
-            const maxHr = getEffectiveMaxHr();
-            const z2Cap = getZ2Cap(maxHr, getValid7dRhr(state.recovery));
-            const eff = getEffectivePlanWeeks();
-            const planRuns = state.runs.filter((r) => r.date >= eff[0].start && r.date <= eff[eff.length - 1].end);
-            const baseRuns = state.runs.filter((r) => !isPrExcluded(r, maxHr));
-            const snap = buildCurrentBlockSnapshot(state.runs, baseRuns, planRuns, z2Cap, maxHr);
-            if (!Array.isArray(state.blockArchives)) state.blockArchives = [];
-            state.blockArchives.unshift(snap);
-
-            state.activeBlock = {
-              name,
-              start: startIso,
-              goalPaceSec,
-              weeks: generateCustom12Weeks(startIso, wk1Km)
-            };
-            state.planOverrides = {};
-            state.sickDays = {};
-            sickPickerIso = null;
-            archFormOpen = false;
-            saveState();
-            renderAll();
-            showToast(`Started ${name} (${getBlockTargetKm()} km target)`);
-          };
-        }
-        const archRestoreDefBtn = document.getElementById("archRestoreDefBtn");
-        if (archRestoreDefBtn) {
-          archRestoreDefBtn.onclick = () => {
-            state.activeBlock = null;
-            state.planOverrides = {};
-            state.sickDays = {};
-            sickPickerIso = null;
-            archFormOpen = false;
-            saveState();
-            renderAll();
-            showToast("Restored default Block 1 (12-Week Aerobic Base)");
           };
         }
 
@@ -5997,8 +4943,7 @@
           localStorage.removeItem(STORAGE_KEY);
           state.runs = []; state.recovery = []; state.vo2 = [...SEED_VO2];
           state.inspector = null; state.lastSyncTs = null; state.isDemo = false; state.prOverrides = {};
-          pinnedPaceIdx = null; pinnedFixedHrIdx = null; pinnedVo2Idx = null; pinnedPmcIdx = null;
-          preRunCustomKm = null; cmpKeyA = null; cmpKeyB = null;
+          pinnedFixedHrIdx = null; pinnedPmcIdx = null; preRunCustomKm = null;
           renderAll();
           showToast("Local cache cleared");
         };
@@ -6047,22 +4992,11 @@
         document.getElementById("preRunHumidBtn").onclick = () => { preRunClimate = "humid"; renderAll(); };
         document.getElementById("preRunCoolBtn").onclick  = () => { preRunClimate = "cool";  renderAll(); };
 
-        // Chart & Comparator Controls
-        document.getElementById("chartBaseBtn").onclick = () => { chartShowPr = false; pinnedPaceIdx = null; renderAll(); };
-        document.getElementById("chartAllBtn").onclick  = () => { chartShowPr = true;  pinnedPaceIdx = null; renderAll(); };
+        // Chart Controls
         document.getElementById("zoomFocusBtn").onclick = () => { mileageZoom = "focus"; renderAll(); };
         document.getElementById("zoomAllBtn").onclick   = () => { mileageZoom = "all";   renderAll(); };
         document.getElementById("predVo2Btn").onclick   = () => { racePredMode = "vo2";  renderAll(); };
         document.getElementById("predBaseBtn").onclick  = () => { racePredMode = "base"; renderAll(); };
-
-        document.getElementById("cmpSelectA").onchange = (e) => { cmpKeyA = e.target.value; renderAll(); };
-        document.getElementById("cmpSelectB").onchange = (e) => { cmpKeyB = e.target.value; renderAll(); };
-        document.getElementById("cmpSwapBtn").onclick = () => {
-          const tmp = cmpKeyA;
-          cmpKeyA = cmpKeyB;
-          cmpKeyB = tmp;
-          renderAll();
-        };
 
         document.getElementById("closeRunModal").onclick = () => document.getElementById("runModal").classList.add("hidden");
         document.getElementById("runModal").onclick = (e) => { if (e.target.id === "runModal") e.target.classList.add("hidden"); };
