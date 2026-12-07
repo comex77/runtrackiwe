@@ -2,6 +2,13 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-07] — Overview Micro-Modules: 7-Day Strip, Goal Pace Sparkline & Last Run Bar (`abef7d4`)
+
+### Added
+- **This Week 7-Day Strip (`index.html` — Overview tab)**: Compact `Mon`–`Sun` hardware tile row showing logged km color-coded by HR zone/Speedwork, dashed upcoming planned km, cyan `×` sick days, rest days, and a TE orange outline on **Today**. Tap any logged day to open its Run Details modal directly, or tap any unlogged day to jump to Schedule.
+- **Goal Pace Mini-Bar (`Pace @ 145 bpm`, `index.html` — Overview tab)**: Sleek 1-row clickable strip displaying latest normalized **Pace @ 145 bpm**, improvement delta (`▼ Xs faster` / `✓ Goal Hit`), a live inline SVG sparkline with dashed goal reference line, and a hairline progress bar toward `6:00/km`. Tapping jumps straight to the Fixed-HR chart in Charts.
+- **Last Run 1-Line Bar (`index.html` — Overview tab)**: Single-row bar surfacing the most recent synced run (`date · distance · pace · avg HR` + zone badge pill) that opens the full Run Details modal (splits, decoupling, HR zones, Speedwork toggle) in 1 tap from Overview.
+
 ## [2026-12-07] — Minimalist Cut & Aesthetic Polish (`15d2fdd`)
 
 ### Changed
