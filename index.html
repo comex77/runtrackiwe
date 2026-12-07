@@ -1013,6 +1013,59 @@
     @media (max-width: 440px) { .arch-form { grid-template-columns: 1fr; } }
     .arch-form .field { margin-bottom: 0; }
     .arch-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; grid-column: 1 / -1; margin-top: 2px; }
+
+    /* 80/20 Base vs. Speedwork Split Strip */
+    .split8020-wrap {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      box-shadow: var(--recess); padding: 9px 10px; margin-bottom: 10px;
+    }
+    .split8020-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .split8020-title {
+      font-size: 0.65rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+    }
+    .split8020-bar {
+      position: relative; height: 11px; border-radius: 999px; overflow: hidden;
+      background: var(--bar-ghost); border: 1px solid var(--border-hi);
+      display: flex;
+    }
+    .split8020-seg-base { height: 100%; background: var(--emerald); transition: width 0.35s ease; }
+    .split8020-seg-speed { height: 100%; background: var(--purple); transition: width 0.35s ease; }
+    .split8020-notch {
+      position: absolute; top: -2px; bottom: -2px; left: 80%; width: 2px;
+      background: var(--te-orange); box-shadow: 0 0 0 1px var(--bg); pointer-events: none;
+    }
+    .split8020-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 5px; font-size: 0.66rem; font-weight: 800; color: var(--text-soft);
+    }
+
+    /* Race Time & Speedwork Paces Predictor Card */
+    .race-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 390px) { .race-grid { grid-template-columns: 1fr; } }
+    .race-tile {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      box-shadow: var(--recess); padding: 10px 8px; text-align: center; min-width: 0;
+    }
+    .race-dist {
+      font-size: 0.61rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted);
+    }
+    .race-time {
+      font-size: 1.15rem; font-weight: 900; color: var(--text); margin-top: 3px; letter-spacing: -0.02em;
+    }
+    .race-pace { font-size: 0.66rem; font-weight: 800; color: var(--te-orange); margin-top: 2px; }
+    .pace-zones-list { display: flex; flex-direction: column; gap: 6px; }
+    .pace-zone-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--emerald);
+      border-radius: var(--radius-sm); padding: 7px 10px;
+    }
+    .pace-zone-info { min-width: 0; }
+    .pace-zone-name { font-size: 0.74rem; font-weight: 900; color: var(--text); }
+    .pace-zone-desc { font-size: 0.65rem; color: var(--muted); margin-top: 1px; }
+    .pace-zone-val { font-size: 0.8rem; font-weight: 900; color: var(--text); white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -1401,7 +1454,7 @@
         </div>
       </section>
 
-      <!-- 12-Week Mileage Bar Chart with Active Focus / All 12 Weeks Zoom -->
+      <!-- 12-Week Mileage Bar Chart with 80/20 Base vs. Speedwork Split & Active Focus / All 12 Weeks Zoom -->
       <section class="card">
         <div class="card-head">
           <div>
@@ -1413,7 +1466,31 @@
             <button id="zoomAllBtn" type="button" class="seg-btn">All 12 Weeks</button>
           </div>
         </div>
+        <div class="split8020-wrap tabular">
+          <div class="split8020-top">
+            <span class="split8020-title">80/20 Intensity Split</span>
+            <span id="split8020Pill" class="pill pill-emerald">On Target (80/20)</span>
+          </div>
+          <div class="split8020-bar" aria-label="Base vs Speedwork mileage ratio">
+            <div id="split8020BaseBar" class="split8020-seg-base" style="width:100%;"></div>
+            <div id="split8020SpeedBar" class="split8020-seg-speed" style="width:0%;"></div>
+            <div class="split8020-notch" title="80% Aerobic Base Target"></div>
+          </div>
+          <div class="split8020-foot">
+            <span id="split8020BaseLbl" class="c-emerald">Base 0.0 km (0%)</span>
+            <span style="color:var(--te-orange); font-size:0.61rem;">▲ 80% Target</span>
+            <span id="split8020SpeedLbl" style="color:var(--purple);">Speed 0.0 km (0%)</span>
+          </div>
+        </div>
         <div class="chart-box">
+          <div class="legend">
+            <div class="legend-grp">
+              <span><i class="dot-sw" style="background:var(--emerald);"></i>Base</span>
+              <span><i class="dot-sw" style="background:var(--purple);"></i>Speedwork</span>
+              <span><i class="dot-sw" style="background:transparent; border:1.5px dashed var(--te-orange);"></i>Active Target</span>
+            </div>
+            <span class="tabular" style="color:var(--muted);">Stacked km</span>
+          </div>
           <div id="mileageSvgWrap"></div>
         </div>
       </section>
@@ -1481,6 +1558,38 @@
           </div>
           <div id="pmcSvgWrap"></div>
         </div>
+      </section>
+
+      <!-- Race Time & Speedwork Paces Predictor (Jack Daniels VDOT Engine) -->
+      <section id="racePredCard" class="card" aria-label="Race Time and Speedwork Paces Predictor">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Race Time &amp; Speedwork Paces</div>
+            <div id="racePredMeta" class="tabular" style="font-size:0.7rem; color:var(--muted); margin-top:2px;">Jack Daniels VDOT projections</div>
+          </div>
+          <div class="seg-toggle">
+            <button id="predVo2Btn" type="button" class="seg-btn active">Garmin VO2</button>
+            <button id="predBaseBtn" type="button" class="seg-btn">Live Base</button>
+          </div>
+        </div>
+        <div class="race-grid tabular">
+          <div class="race-tile">
+            <div class="race-dist">5K Race</div>
+            <div id="pred5kVal" class="race-time">--:--</div>
+            <div id="pred5kSub" class="race-pace">--:--/km</div>
+          </div>
+          <div class="race-tile">
+            <div class="race-dist">10K Race</div>
+            <div id="pred10kVal" class="race-time">--:--</div>
+            <div id="pred10kSub" class="race-pace">--:--/km</div>
+          </div>
+          <div class="race-tile">
+            <div class="race-dist">Half Marathon</div>
+            <div id="predHmVal" class="race-time">--:--</div>
+            <div id="predHmSub" class="race-pace">--:--/km</div>
+          </div>
+        </div>
+        <div id="predPacesList" class="pace-zones-list tabular"></div>
       </section>
 
     </section>
@@ -1981,6 +2090,7 @@
       let isSyncing = false;
       let chartShowPr = false;
       let mileageZoom = "focus";
+      let racePredMode = "vo2";
       let pinnedPaceIdx = null;
       let pinnedFixedHrIdx = null;
       let pinnedVo2Idx = null;
@@ -2968,7 +3078,7 @@
         `;
       }
 
-      function renderBrief(runs, baseRuns, recs, z2Cap, todayIso) {
+      function renderBrief(runs, baseRuns, recs, z2Cap, todayIso, valid7dRhr) {
         const card = document.getElementById("briefCard");
         const kicker = document.getElementById("briefKicker");
         const fresh = document.getElementById("freshTag");
@@ -3060,6 +3170,40 @@
             ? `Severe sleep deficit (${fmtDurMin(slMin)}, score ${slScore ?? "—"}) overrides green HRV (${rec.hrv} ms) — drop cap -10 bpm or rest.`
             : `Very short sleep (${fmtDurMin(slMin)}) — keep HR strictly ≤ ${cap} bpm or take a recovery day.`;
           return { km, easyPace, status: "red", planLabel: makeup ? "Makeup" : "Today" };
+        }
+
+        // Post-Sick Return-to-Run Guard: gentler -5 bpm cap + shakeout scaling for first 1–2 runs / 1–3 days post-sick (or elevated RHR within 5d)
+        const priorSickDates = isObj(state.sickDays)
+          ? Object.keys(state.sickDays).filter((d) => d < todayIso).sort((a, b) => b.localeCompare(a))
+          : [];
+        const lastSickIso = priorSickDates.length ? priorSickDates[0] : null;
+        if (lastSickIso) {
+          const daysSinceSick = diffDays(todayIso, lastSickIso);
+          const runsSinceSick = runs.filter((r) => r.date > lastSickIso && r.date < todayIso).length;
+          const latestRhr = (rec && !rec.partial_wear && rec.resting_hr > 0) ? rec.resting_hr : null;
+          const rhrDelta = (latestRhr != null && valid7dRhr > 0) ? Math.round(latestRhr - valid7dRhr) : null;
+          const rhrElevated = rhrDelta != null && rhrDelta >= 3;
+          const guardActive = (daysSinceSick >= 1 && daysSinceSick <= 3 && runsSinceSick < 2)
+            || (daysSinceSick >= 1 && daysSinceSick <= 5 && rhrElevated);
+
+          if (guardActive) {
+            const cap = Math.max(120, z2Cap - 5);
+            const returnKm = km > 4 ? Number(Math.max(3, Math.round(km * 0.75 * 2) / 2).toFixed(1)) : km;
+            const estReturnMin = Math.round((returnKm * easyPace) / 60);
+            estEl.textContent = ` (~${estReturnMin} min)`;
+            card.className = "brief-card st-amber";
+            stEl.className = "pill pill-amber"; stEl.textContent = "🛡️ RETURN-TO-RUN";
+            wkEl.textContent = returnKm < km
+              ? `${km.toFixed(1)} km → ${returnKm.toFixed(1)} km Shakeout`
+              : `${km.toFixed(1)} km Easy Return`;
+            capEl.className = "pill pill-amber tabular"; capEl.textContent = `Cap HR ≤ ${cap} bpm`;
+            const reasons = [`Day ${daysSinceSick} post-sick (${fmtDate(lastSickIso)})`];
+            if (runsSinceSick < 2) reasons.push(`ease-in run ${runsSinceSick + 1}/2`);
+            if (rhrElevated) reasons.push(`RHR +${rhrDelta} bpm (${latestRhr} vs ${valid7dRhr})`);
+            if (isAmber) reasons.push("short sleep");
+            cueEl.textContent = `${reasons.join(" · ")} — apply -5 bpm HR cap, skip speedwork, and keep cadence relaxed.`;
+            return { km: returnKm, easyPace, status: "amber", planLabel: "Return" };
+          }
         }
 
         if (isAmber) {
@@ -3360,22 +3504,53 @@
           g.onclick = () => { pinnedVo2Idx = Number(g.dataset.vp); renderAll(); };
         });
 
-        // 3. 12-Week Mileage Bar Chart
+        // 3. 12-Week Mileage Bar Chart (with 80/20 Base vs. Speedwork Split & Stacked Bars)
         const blockKm = planRuns.reduce((s, r) => s + r.distKm, 0);
         const effWeeks = getEffectivePlanWeeks();
         const blockTargetKm = getBlockTargetKm();
         document.getElementById("mileageMeta").textContent = `${blockKm.toFixed(1)} / ${blockTargetKm} km`;
-        const allWks = effWeeks.map((w) => ({
-          w: w.w, plan: w.km,
-          actual: Number(planRuns.filter((r) => r.date >= w.start && r.date <= w.end).reduce((s, r) => s + r.distKm, 0).toFixed(1)),
-          curr: w.w === activeWk
-        }));
+
+        // Live 80/20 intensity distribution across active block (falling back to all runs if block has 0 runs yet)
+        const splitSrc = planRuns.length ? planRuns : runs;
+        const totBaseKm = splitSrc.filter((r) => !isPrExcluded(r, maxHr)).reduce((s, r) => s + r.distKm, 0);
+        const totSpeedKm = splitSrc.filter((r) => isPrExcluded(r, maxHr)).reduce((s, r) => s + r.distKm, 0);
+        const totSplitKm = totBaseKm + totSpeedKm;
+        const basePct = totSplitKm > 0 ? Math.round((totBaseKm / totSplitKm) * 100) : 0;
+        const speedPct = totSplitKm > 0 ? Math.max(0, 100 - basePct) : 0;
+
+        document.getElementById("split8020BaseBar").style.width = `${totSplitKm > 0 ? basePct : 0}%`;
+        document.getElementById("split8020SpeedBar").style.width = `${totSplitKm > 0 ? speedPct : 0}%`;
+        document.getElementById("split8020BaseLbl").textContent = `Base ${totBaseKm.toFixed(1)} km (${basePct}%)`;
+        document.getElementById("split8020SpeedLbl").textContent = `Speed ${totSpeedKm.toFixed(1)} km (${speedPct}%)`;
+        const splitPill = document.getElementById("split8020Pill");
+        if (totSplitKm <= 0) {
+          splitPill.className = "pill pill-cyan";
+          splitPill.textContent = "Awaiting Runs";
+        } else if (basePct >= 78) {
+          splitPill.className = "pill pill-emerald";
+          splitPill.textContent = "On Target (80/20)";
+        } else if (basePct >= 70) {
+          splitPill.className = "pill pill-amber";
+          splitPill.textContent = "Slightly Hard";
+        } else {
+          splitPill.className = "pill pill-rose";
+          splitPill.textContent = "High Intensity";
+        }
+
+        const allWks = effWeeks.map((w) => {
+          const wRuns = planRuns.filter((r) => r.date >= w.start && r.date <= w.end);
+          const baseKm = Number(wRuns.filter((r) => !isPrExcluded(r, maxHr)).reduce((s, r) => s + r.distKm, 0).toFixed(1));
+          const speedKm = Number(wRuns.filter((r) => isPrExcluded(r, maxHr)).reduce((s, r) => s + r.distKm, 0).toFixed(1));
+          const actual = Number((baseKm + speedKm).toFixed(1));
+          return { w: w.w, plan: w.km, baseKm, speedKm, actual, curr: w.w === activeWk };
+        });
         const lastDone = allWks.reduce((mx, d) => d.actual > 0 ? Math.max(mx, d.w) : mx, 0);
         const showWks = mileageZoom === "focus" ? allWks.slice(0, clamp(Math.max(activeWk + 1, lastDone + 1, 3), 3, 12)) : allWks;
         const mW = 580, mH = 180, mL = 28, mR = 12, mT = 20, mB = 26, mpW = mW - mL - mR, mpH = mH - mT - mB;
         const maxKm = Math.max(42, ...showWks.map((d) => Math.max(d.plan, d.actual)));
         const colW = mpW / showWks.length, barW = Math.min(46, colW * 0.62);
         const ym = (k) => mT + (1 - k / maxKm) * mpH;
+        const baseY = mT + mpH;
 
         document.getElementById("mileageSvgWrap").innerHTML = `
           <svg class="chart-svg" viewBox="0 0 ${mW} ${mH}">
@@ -3383,13 +3558,22 @@
               <text x="${mL - 5}" y="${(ym(v) + 3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10" font-weight="700">${v}</text>`).join("")}
             ${showWks.map((d, i) => {
               const cx = mL + i * colW + colW / 2, x = cx - barW / 2;
-              const py = ym(d.plan), ph = mT + mpH - py;
-              const ay = ym(d.actual), ah = Math.max(0, mT + mpH - ay);
+              const py = ym(d.plan), ph = baseY - py;
+              const ay = ym(d.actual);
+              const by = ym(d.baseKm), bh = Math.max(0, baseY - by);
+              const sh = Math.max(0, by - ay);
+              const innerX = (x + 2).toFixed(1);
+              const innerW = (barW - 4).toFixed(1);
               return `<g>
-                <rect x="${x.toFixed(1)}" y="${py.toFixed(1)}" width="${barW.toFixed(1)}" height="${ph.toFixed(1)}" rx="4" fill="var(--bar-ghost)" stroke="${d.curr ? "var(--te-orange)" : "var(--border-hi)"}" stroke-dasharray="3 3"/>
+                <rect x="${x.toFixed(1)}" y="${py.toFixed(1)}" width="${barW.toFixed(1)}" height="${ph.toFixed(1)}" rx="4" fill="var(--bar-ghost)" stroke="${d.curr ? "var(--te-orange)" : "var(--border-hi)"}" stroke-width="${d.curr ? "1.6" : "1"}" stroke-dasharray="3 3"/>
+                ${d.baseKm > 0
+                  ? `<rect x="${innerX}" y="${by.toFixed(1)}" width="${innerW}" height="${bh.toFixed(1)}" rx="2.5" fill="var(--emerald)"/>`
+                  : ""}
+                ${d.speedKm > 0
+                  ? `<rect x="${innerX}" y="${ay.toFixed(1)}" width="${innerW}" height="${Math.max(2, sh).toFixed(1)}" rx="2.5" fill="var(--purple)"/>`
+                  : ""}
                 ${d.actual > 0
-                  ? `<rect x="${(x + 2).toFixed(1)}" y="${ay.toFixed(1)}" width="${(barW - 4).toFixed(1)}" height="${ah.toFixed(1)}" rx="3" fill="${d.curr ? "var(--te-orange)" : "var(--emerald)"}"/>
-                     <text x="${cx.toFixed(1)}" y="${(ay - 5).toFixed(1)}" text-anchor="middle" fill="${d.curr ? "var(--te-orange)" : "var(--emerald-hi)"}" font-size="10" font-weight="800">${d.actual}</text>`
+                  ? `<text x="${cx.toFixed(1)}" y="${(ay - 5).toFixed(1)}" text-anchor="middle" fill="${d.curr ? "var(--te-orange)" : "var(--emerald-hi)"}" font-size="10" font-weight="800">${d.actual}</text>`
                   : `<text x="${cx.toFixed(1)}" y="${(py - 5).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="9" font-weight="700">${d.plan}</text>`}
                 <text x="${cx.toFixed(1)}" y="${mH - 5}" text-anchor="middle" fill="${d.curr ? "var(--te-orange)" : "var(--muted)"}" font-size="10" font-weight="800">W${d.w}</text>
               </g>`;
@@ -3435,11 +3619,163 @@
           badge.textContent = "Baseline";
         }
 
-        // UPGRADES 3, 4, 5 & MAJOR UPGRADE 1 (PMC Load Engine)
+        // UPGRADES 3, 4, 5, PMC Load Engine & Race Time / Speedwork Paces Predictor
         renderFixedHrChart(baseRuns, z2Cap);
         renderComparator(runs, baseRuns, z2Cap, maxHr);
         renderRunningForm(runs, baseRuns);
         renderPmcChart(runs, maxHr, valid7dRhr, todayIso);
+        renderRacePredictor(baseRuns, maxHr, valid7dRhr);
+      }
+
+      /* =======================================================================
+         RACE TIME & SPEEDWORK PACES PREDICTOR (JACK DANIELS VDOT ENGINE)
+         ======================================================================= */
+      function vo2AtVelocity(v) {
+        return -4.60 + 0.182258 * v + 0.000104 * v * v;
+      }
+
+      function pctVo2MaxAtTime(tMin) {
+        return 0.8 + 0.1894393 * Math.exp(-0.012778 * tMin) + 0.2989558 * Math.exp(-0.1932605 * tMin);
+      }
+
+      function solveRaceTimeMin(vdot, distM) {
+        let lo = 2, hi = 420;
+        for (let i = 0; i < 45; i++) {
+          const mid = (lo + hi) / 2;
+          const v = distM / mid;
+          const estVdot = vo2AtVelocity(v) / pctVo2MaxAtTime(mid);
+          if (estVdot > vdot) lo = mid;
+          else hi = mid;
+        }
+        return (lo + hi) / 2;
+      }
+
+      function solvePaceForPctVo2(vdot, pct) {
+        const targetVo2 = vdot * pct;
+        const a = 0.000104, b = 0.182258, c = -(4.60 + targetVo2);
+        const disc = b * b - 4 * a * c;
+        if (disc <= 0) return null;
+        const v = (-b + Math.sqrt(disc)) / (2 * a); // meters per minute
+        if (v <= 0) return null;
+        return Math.round((1000 / v) * 60); // sec per km
+      }
+
+      function fmtRaceTime(totalSec) {
+        if (!Number.isFinite(totalSec) || totalSec <= 0) return "--:--";
+        const s = Math.round(totalSec);
+        const hrs = Math.floor(s / 3600);
+        const mins = Math.floor((s % 3600) / 60);
+        const secs = s % 60;
+        if (hrs > 0) return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        return `${mins}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function renderRacePredictor(baseRuns, maxHr, valid7dRhr) {
+        const vo2Btn = document.getElementById("predVo2Btn");
+        const baseBtn = document.getElementById("predBaseBtn");
+        const metaEl = document.getElementById("racePredMeta");
+        const listEl = document.getElementById("predPacesList");
+        if (!vo2Btn || !baseBtn || !metaEl || !listEl) return;
+
+        vo2Btn.classList.toggle("active", racePredMode === "vo2");
+        baseBtn.classList.toggle("active", racePredMode === "base");
+
+        // Resolve Garmin VO2 Max (latest entry)
+        const vArr = (state.vo2 && state.vo2.length ? state.vo2 : SEED_VO2)
+          .slice()
+          .sort((a, b) => b.date.localeCompare(a.date));
+        const latestVo2Entry = vArr[0] || { precise: 46.6, vo2max: 47, date: "" };
+        const garminVo2 = Number(latestVo2Entry.precise || latestVo2Entry.vo2max || 46.6);
+
+        // Resolve Live Base VDOT from recent Pace @ 145 bpm + Karvonen %HRR
+        const fixedPool = baseRuns
+          .map((r) => calcPaceAtFixedHr(r.paceSec, r.avgHr, FIXED_HR_REF))
+          .filter((p) => p != null && p > 180 && p < 900)
+          .slice(-5);
+        const avgFixedPace = fixedPool.length
+          ? Math.round(fixedPool.reduce((s, p) => s + p, 0) / fixedPool.length)
+          : null;
+
+        let liveBaseVdot = null;
+        if (avgFixedPace && maxHr > valid7dRhr + 20) {
+          const hrrFrac = clamp((FIXED_HR_REF - valid7dRhr) / (maxHr - valid7dRhr), 0.50, 0.85);
+          const v = 1000 / (avgFixedPace / 60);
+          const runVo2 = vo2AtVelocity(v);
+          liveBaseVdot = clamp(3.5 + (runVo2 - 3.5) / hrrFrac, 26, 75);
+        }
+
+        const useBase = racePredMode === "base" && liveBaseVdot != null;
+        const activeVdot = useBase ? liveBaseVdot : clamp(garminVo2, 26, 80);
+
+        if (racePredMode === "base" && liveBaseVdot == null) {
+          metaEl.textContent = `No base HR runs yet — showing Garmin VO2 ${garminVo2.toFixed(1)}`;
+        } else if (useBase) {
+          metaEl.textContent = `Conservative VDOT ${activeVdot.toFixed(1)} · anchored to ${fmtPace(avgFixedPace)}/km @ ${FIXED_HR_REF} bpm`;
+        } else {
+          metaEl.textContent = `VDOT ${activeVdot.toFixed(1)} · Garmin VO2 Max${latestVo2Entry.date ? ` (${fmtDate(latestVo2Entry.date)})` : ""}`;
+        }
+
+        const t5k = solveRaceTimeMin(activeVdot, 5000) * 60;
+        const t10k = solveRaceTimeMin(activeVdot, 10000) * 60;
+        const tHm = solveRaceTimeMin(activeVdot, 21097.5) * 60;
+
+        document.getElementById("pred5kVal").textContent = fmtRaceTime(t5k);
+        document.getElementById("pred5kSub").textContent = `${fmtPace(t5k / 5)}/km`;
+        document.getElementById("pred10kVal").textContent = fmtRaceTime(t10k);
+        document.getElementById("pred10kSub").textContent = `${fmtPace(t10k / 10)}/km`;
+        document.getElementById("predHmVal").textContent = fmtRaceTime(tHm);
+        document.getElementById("predHmSub").textContent = `${fmtPace(tHm / 21.0975)}/km`;
+
+        const zones = [
+          {
+            name: "Easy (E)",
+            desc: "Aerobic base & recovery runs (65–74% VO2)",
+            color: "var(--emerald)",
+            lo: solvePaceForPctVo2(activeVdot, 0.74),
+            hi: solvePaceForPctVo2(activeVdot, 0.65)
+          },
+          {
+            name: "Marathon / Steady (M)",
+            desc: "Controlled aerobic cruise (79–82% VO2)",
+            color: "var(--cyan)",
+            lo: solvePaceForPctVo2(activeVdot, 0.82),
+            hi: solvePaceForPctVo2(activeVdot, 0.79)
+          },
+          {
+            name: "Threshold (T)",
+            desc: "Tempo & cruise intervals · 20–40 min effort",
+            color: "var(--amber)",
+            lo: solvePaceForPctVo2(activeVdot, 0.88),
+            hi: solvePaceForPctVo2(activeVdot, 0.86)
+          },
+          {
+            name: "Interval (I)",
+            desc: "VO2max repeats · 3–5 min hard w/ jog rest",
+            color: "var(--te-orange)",
+            lo: solvePaceForPctVo2(activeVdot, 1.00),
+            hi: solvePaceForPctVo2(activeVdot, 0.97)
+          },
+          {
+            name: "Repetition (R)",
+            desc: "Speed economy & strides · 200–400m fast",
+            color: "var(--purple)",
+            lo: solvePaceForPctVo2(activeVdot, 1.08),
+            hi: solvePaceForPctVo2(activeVdot, 1.05)
+          }
+        ];
+
+        listEl.innerHTML = zones.map((z) => {
+          const paceRange = (z.lo && z.hi) ? `${fmtPace(z.lo)} – ${fmtPace(z.hi)}/km` : "—";
+          return `
+            <div class="pace-zone-row" style="border-left-color:${z.color};">
+              <div class="pace-zone-info">
+                <div class="pace-zone-name">${z.name}</div>
+                <div class="pace-zone-desc">${z.desc}</div>
+              </div>
+              <div class="pace-zone-val">${paceRange}</div>
+            </div>
+          `;
+        }).join("");
       }
 
       /* =======================================================================
@@ -5004,7 +5340,7 @@
         updateSyncFreshnessUI();
 
         // Tab 1: Overview — Brief, Pre-Run Calc, 5-Tile Recovery, Rings + Kaiju XP/Badges, KPIs
-        const briefCtx = renderBrief(runs, baseRuns, state.recovery, z2Cap, todayIso);
+        const briefCtx = renderBrief(runs, baseRuns, state.recovery, z2Cap, todayIso, valid7dRhr);
         renderPreRunCalc(briefCtx);
         document.getElementById("ovRecDatePill").textContent = state.recovery[0] ? fmtDate(state.recovery[0].date) : "Awaiting Sync";
         document.getElementById("ovRecGrid").innerHTML = buildRecoveryTilesHtml(state.recovery, todayIso, valid7dRhr, false);
@@ -5716,6 +6052,8 @@
         document.getElementById("chartAllBtn").onclick  = () => { chartShowPr = true;  pinnedPaceIdx = null; renderAll(); };
         document.getElementById("zoomFocusBtn").onclick = () => { mileageZoom = "focus"; renderAll(); };
         document.getElementById("zoomAllBtn").onclick   = () => { mileageZoom = "all";   renderAll(); };
+        document.getElementById("predVo2Btn").onclick   = () => { racePredMode = "vo2";  renderAll(); };
+        document.getElementById("predBaseBtn").onclick  = () => { racePredMode = "base"; renderAll(); };
 
         document.getElementById("cmpSelectA").onchange = (e) => { cmpKeyA = e.target.value; renderAll(); };
         document.getElementById("cmpSelectB").onchange = (e) => { cmpKeyB = e.target.value; renderAll(); };
