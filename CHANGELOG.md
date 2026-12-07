@@ -2,6 +2,13 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-06] — Return-to-Run Guard, 80/20 Split & VDOT Race Predictor (`c6b99d6`)
+
+### Added
+- **Post-Sick Return-to-Run Guard (`index.html` — Overview Run Brief)**: Automatically connects to `state.sickDays` in `renderBrief` to protect the first 1–2 runs within 1–3 days after any `🤒 Sick` day (or within 5 days if resting HR stays elevated `≥ +3 bpm` above the 7-day valid baseline). Applies a gentler **`-5 bpm` HR cap**, scales planned sessions (`> 4 km`) to a ~75% easy shakeout (also synced into the Pre-Run Calculator), and surfaces a **`🛡️ RETURN-TO-RUN`** badge while letting severe Red sleep deficits (`-10 bpm`) take precedence when both apply.
+- **80/20 Base vs. Speedwork Split + Stacked Weekly Mileage Bars (`index.html` — Charts tab)**: Upgraded the **12-Week Mileage** card with a live **80/20 Intensity Split** recessed bar (Aerobic Base km vs. Speedwork km), an `80%` TE orange target notch, and dynamic readiness pills (`On Target (80/20)` at `≥ 78%` Base, `Slightly Hard`, or `High Intensity`). Weekly bars now stack **Base** (`var(--emerald)`) and **Speedwork** (`var(--purple)`) cleanly with an active-week TE orange dashed target outline and legend.
+- **Race Time & Speedwork Paces Predictor (`index.html` — Charts tab)**: Added a Jack Daniels **VDOT** prediction card projecting **5K**, **10K**, and **Half Marathon (21.1K)** finish times + race paces along with 5 training pace zones (**Easy**, **Marathon/Steady**, **Threshold**, **Interval**, and **Repetition**). Includes a segmented **`Garmin VO2` / `Live Base`** toggle to switch between latest Garmin VO2 Max potential and a conservative estimate anchored to recent **Pace @ 145 bpm** and Karvonen `%HRR`.
+
 ## [2026-12-05] — Sick Day Auto-Rescheduler (`d365ceb`)
 
 ### Added
