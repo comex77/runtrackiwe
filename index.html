@@ -1120,6 +1120,100 @@
     .stab-sub { font-size: 0.62rem; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stab-val { font-size: 0.94rem; font-weight: 900; color: var(--text); white-space: nowrap; }
     .race-head-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+
+    /* This Week 7-Day Tactile Strip (Overview) */
+    .wk-strip-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 11px 13px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .wk-strip-row {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px;
+    }
+    .wk-day-cell {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      padding: 6px 2px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border); box-shadow: var(--recess);
+      font-family: inherit; cursor: pointer; min-width: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .wk-day-cell:active { transform: translateY(1px); }
+    .wk-day-lbl {
+      font-size: 0.56rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+    }
+    .wk-day-val {
+      font-size: 0.72rem; font-weight: 900; color: var(--muted); line-height: 1.1;
+    }
+    .wk-day-cell.wk-z2    { background: var(--emerald-bg); border-color: var(--emerald-bd); }
+    .wk-day-cell.wk-z2 .wk-day-val    { color: var(--emerald-hi); }
+    .wk-day-cell.wk-drift { background: var(--amber-bg);   border-color: var(--amber-bd); }
+    .wk-day-cell.wk-drift .wk-day-val { color: var(--amber); }
+    .wk-day-cell.wk-hard  { background: var(--rose-bg);    border-color: var(--rose-bd); }
+    .wk-day-cell.wk-hard .wk-day-val  { color: var(--rose); }
+    .wk-day-cell.wk-speed { background: var(--purple-bg);  border-color: var(--purple-bd); }
+    .wk-day-cell.wk-speed .wk-day-val { color: var(--purple); }
+    .wk-day-cell.wk-sick  { background: var(--cyan-bg);    border: 1px dashed var(--cyan); }
+    .wk-day-cell.wk-sick .wk-day-val  { color: var(--cyan); }
+    .wk-day-cell.wk-plan  { border: 1px dashed var(--border-hi); }
+    .wk-day-cell.wk-plan .wk-day-val  { color: var(--text-soft); }
+    .wk-day-cell.wk-past  { opacity: 0.58; }
+    .wk-day-cell.is-today {
+      border: 1.8px solid var(--te-orange) !important;
+      box-shadow: 0 0 0 1px var(--te-orange-bg), var(--recess);
+    }
+    .wk-day-cell.is-today .wk-day-lbl { color: var(--te-orange); }
+
+    /* Goal Pace @ 145 bpm Mini-Bar + Inline Sparkline */
+    .goal-strip {
+      display: block; width: 100%; text-align: left; font-family: inherit;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 11px 13px; margin-bottom: 14px;
+      box-shadow: var(--shadow); cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.14s ease, transform 0.08s ease, background 0.14s ease;
+    }
+    .goal-strip:hover { border-color: var(--te-orange); background: var(--elevated-hi); }
+    .goal-strip:active { transform: translateY(1px); }
+    .goal-strip-main {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .goal-val-row { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; margin-top: 2px; }
+    .goal-val { font-size: 1.04rem; font-weight: 900; color: var(--text); letter-spacing: -0.02em; }
+    .goal-delta { font-size: 0.67rem; font-weight: 800; color: var(--muted); }
+    .goal-target { font-size: 0.63rem; font-weight: 700; color: var(--muted); margin-top: 1px; }
+    .goal-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .goal-spark {
+      padding: 4px 6px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border); box-shadow: var(--recess);
+    }
+    .goal-prog {
+      height: 4px; border-radius: 999px; background: var(--bar-ghost);
+      border: 1px solid var(--border); overflow: hidden; margin-top: 9px;
+    }
+    .goal-prog-fill {
+      height: 100%; background: var(--te-orange); border-radius: 999px; transition: width 0.35s ease;
+    }
+
+    /* Last Run 1-Line Hardware Bar */
+    .lastrun-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; text-align: left; font-family: inherit;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 11px 13px; margin-bottom: 14px;
+      box-shadow: var(--shadow); cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.14s ease, transform 0.08s ease, background 0.14s ease;
+    }
+    .lastrun-strip:hover:not(:disabled) { border-color: var(--te-orange); background: var(--elevated-hi); }
+    .lastrun-strip:active:not(:disabled) { transform: translateY(1px); }
+    .lastrun-strip:disabled { cursor: default; opacity: 0.72; }
+    .lastrun-stats {
+      font-size: 0.8rem; font-weight: 700; color: var(--text-soft); margin-top: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .lastrun-stats strong { color: var(--text); font-weight: 900; }
+    .lastrun-right { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -1289,6 +1383,15 @@
         <div id="ovReadinessRow" class="readiness-row"></div>
       </button>
 
+      <!-- This Week 7-Day Strip (Mon–Sun at a glance) -->
+      <section class="wk-strip-card tabular" aria-label="This Week's Runs">
+        <div class="readiness-top">
+          <span class="readiness-kicker">This Week</span>
+          <span id="ovWeekMeta" class="readiness-meta">W1 · 0.0 / 30 km</span>
+        </div>
+        <div id="ovWeekRow" class="wk-strip-row"></div>
+      </section>
+
       <!-- Block Progress & Performance Rings -->
       <section class="card" aria-label="Block Progress and Performance Rings">
         <div class="card-head">
@@ -1343,6 +1446,37 @@
           </div>
         </div>
       </section>
+
+      <!-- Goal Pace Mini-Bar (Pace @ 145 bpm + inline sparkline, taps to Fixed-HR chart) -->
+      <button id="ovGoalStrip" type="button" class="goal-strip tabular" aria-label="Goal Pace at 145 bpm — tap to open chart">
+        <div class="goal-strip-main">
+          <div style="min-width:0;">
+            <div class="readiness-kicker">Pace @ 145 bpm</div>
+            <div class="goal-val-row">
+              <span id="ovGoalVal" class="goal-val">--:--/km</span>
+              <span id="ovGoalDelta" class="goal-delta">--</span>
+            </div>
+            <div id="ovGoalTarget" class="goal-target">Goal 6:00/km</div>
+          </div>
+          <div class="goal-right">
+            <div id="ovGoalSpark" class="goal-spark"></div>
+            <span class="readiness-chev" aria-hidden="true">›</span>
+          </div>
+        </div>
+        <div class="goal-prog"><div id="ovGoalBar" class="goal-prog-fill" style="width:0%;"></div></div>
+      </button>
+
+      <!-- Last Run 1-Line Bar (taps straight into Run Details modal) -->
+      <button id="ovLastRunStrip" type="button" class="lastrun-strip tabular" aria-label="Last Run — tap for splits and details">
+        <div style="min-width:0;">
+          <div id="ovLastRunDate" class="readiness-kicker">Last Run</div>
+          <div id="ovLastRunStats" class="lastrun-stats">Sync Garmin or load Demo Data to inspect runs</div>
+        </div>
+        <div class="lastrun-right">
+          <span id="ovLastRunPill" class="pill">—</span>
+          <span class="readiness-chev" aria-hidden="true">›</span>
+        </div>
+      </button>
 
     </main>
 
@@ -4382,6 +4516,164 @@
         `;
       }
 
+      function renderWeekStrip(wkObj, runs, z2Cap, maxHr, todayIso) {
+        const metaEl = document.getElementById("ovWeekMeta");
+        const rowEl = document.getElementById("ovWeekRow");
+        if (!wkObj || !rowEl) return;
+
+        const wkRuns = runs.filter((r) => r.date >= wkObj.start && r.date <= wkObj.end);
+        const wkKm = wkRuns.reduce((s, r) => s + r.distKm, 0);
+        if (metaEl) metaEl.textContent = `W${wkObj.w} · ${wkKm.toFixed(1)} / ${wkObj.km} km`;
+
+        const dayLetters = ["M", "T", "W", "T", "F", "S", "S"];
+        const cells = [];
+        for (let i = 0; i < 7; i++) {
+          const iso = addDays(wkObj.start, i);
+          const dayRuns = wkRuns.filter((r) => r.date === iso);
+          const primaryRun = dayRuns.length ? dayRuns[dayRuns.length - 1] : null;
+          const sick = isObj(state.sickDays) ? state.sickDays[iso] : null;
+          const planned = wkObj.runs.find(([d]) => d === iso);
+          const isToday = iso === todayIso;
+
+          let cls = "wk-rest";
+          let val = "·";
+          let title = `${dowShort(iso)} ${fmtDate(iso)} · Rest`;
+
+          if (primaryRun) {
+            const sumKm = dayRuns.reduce((s, r) => s + r.distKm, 0);
+            const excl = isPrExcluded(primaryRun, maxHr);
+            const band = getZoneBand(primaryRun, z2Cap, excl);
+            cls = excl ? "wk-speed" : band.key === "target" ? "wk-z2" : band.key === "drift" ? "wk-drift" : "wk-hard";
+            val = `${sumKm >= 10 ? sumKm.toFixed(0) : sumKm.toFixed(1)}k`;
+            title = `${dowShort(iso)} ${fmtDate(iso)} · ${sumKm.toFixed(2)} km logged (${band.label}) — tap for details`;
+          } else if (sick) {
+            cls = "wk-sick";
+            val = "×";
+            title = `${dowShort(iso)} ${fmtDate(iso)} · Sick day`;
+          } else if (planned) {
+            cls = iso < todayIso ? "wk-plan wk-past" : "wk-plan";
+            val = `${Number(planned[2])}k`;
+            title = `${dowShort(iso)} ${fmtDate(iso)} · Planned ${planned[2]} km`;
+          }
+
+          cells.push({ iso, letter: dayLetters[i], cls, val, isToday, runKey: primaryRun ? primaryRun.key : null, title });
+        }
+
+        rowEl.innerHTML = cells.map((c, idx) => `
+          <button type="button" class="wk-day-cell ${c.cls} ${c.isToday ? "is-today" : ""}" data-wkd="${idx}" title="${esc(c.title)}">
+            <span class="wk-day-lbl">${c.letter}</span>
+            <span class="wk-day-val">${c.val}</span>
+          </button>
+        `).join("");
+
+        rowEl.querySelectorAll("[data-wkd]").forEach((btn) => {
+          const c = cells[Number(btn.dataset.wkd)];
+          btn.onclick = () => {
+            if (c && c.runKey) openRunModal(c.runKey);
+            else switchTab("schedule");
+          };
+        });
+      }
+
+      function renderGoalPaceStrip(baseRuns, goalSec, goalLbl) {
+        const valEl = document.getElementById("ovGoalVal");
+        const deltaEl = document.getElementById("ovGoalDelta");
+        const targetEl = document.getElementById("ovGoalTarget");
+        const sparkEl = document.getElementById("ovGoalSpark");
+        const barEl = document.getElementById("ovGoalBar");
+        if (!valEl || !sparkEl) return;
+
+        if (targetEl) targetEl.textContent = `Goal ${goalLbl}/km`;
+
+        const pts = baseRuns
+          .map((r) => ({ date: r.date, p145: calcPaceAtFixedHr(r.paceSec, r.avgHr, FIXED_HR_REF) }))
+          .filter((x) => x.p145 != null);
+
+        if (!pts.length) {
+          valEl.textContent = "--:--/km";
+          if (deltaEl) { deltaEl.textContent = "Awaiting base runs"; deltaEl.className = "goal-delta"; }
+          if (barEl) barEl.style.width = "0%";
+          sparkEl.innerHTML = "";
+          return;
+        }
+
+        const latest = pts[pts.length - 1].p145;
+        const first = pts[0].p145;
+        const diffSec = latest - first;
+        const gapSec = latest - goalSec;
+        const paceStart = Math.max(480, goalSec + 120);
+        const prog = clamp(((paceStart - latest) / (paceStart - goalSec)) * 100, 0, 100);
+
+        valEl.textContent = `${fmtPace(latest)}/km`;
+        if (barEl) barEl.style.width = `${prog.toFixed(1)}%`;
+
+        if (deltaEl) {
+          if (gapSec <= 0) {
+            deltaEl.textContent = "✓ Goal Hit";
+            deltaEl.className = "goal-delta c-emerald";
+          } else if (pts.length >= 2 && diffSec !== 0) {
+            deltaEl.textContent = diffSec < 0 ? `▼ ${Math.abs(diffSec)}s faster` : `▲ ${diffSec}s slower`;
+            deltaEl.className = `goal-delta ${diffSec < 0 ? "c-emerald" : "c-amber"}`;
+          } else {
+            deltaEl.textContent = `${gapSec}s to goal`;
+            deltaEl.className = "goal-delta c-cyan";
+          }
+        }
+
+        // Tiny crisp inline SVG sparkline (last 12 base runs, faster pace higher)
+        const recent = pts.slice(-12);
+        const w = 96, h = 28, padX = 4, padY = 4;
+        const vals = recent.map((p) => p.p145);
+        const minP = Math.min(...vals, goalSec) - 6;
+        const maxP = Math.max(...vals, goalSec + 20) + 6;
+        const xAt = (i) => recent.length === 1 ? w - padX : padX + (i / (recent.length - 1)) * (w - padX * 2);
+        const yAt = (s) => padY + ((s - minP) / (maxP - minP || 1)) * (h - padY * 2);
+        const goalY = yAt(goalSec);
+        const path = recent.map((p, i) => `${i ? "L" : "M"} ${xAt(i).toFixed(1)} ${yAt(p.p145).toFixed(1)}`).join(" ");
+        const lx = xAt(recent.length - 1);
+        const ly = yAt(latest);
+
+        sparkEl.innerHTML = `
+          <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="display:block; overflow:visible;">
+            <line x1="0" y1="${goalY.toFixed(1)}" x2="${w}" y2="${goalY.toFixed(1)}" stroke="var(--emerald)" stroke-width="1" stroke-dasharray="2.5 2.5" opacity="0.75"/>
+            ${recent.length > 1 ? `<path d="${path}" fill="none" stroke="var(--te-orange)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+            <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3.2" fill="var(--te-orange)" stroke="var(--surface)" stroke-width="1.4"/>
+          </svg>
+        `;
+      }
+
+      function renderLastRunStrip(runs, z2Cap, maxHr) {
+        const strip = document.getElementById("ovLastRunStrip");
+        const dateEl = document.getElementById("ovLastRunDate");
+        const statsEl = document.getElementById("ovLastRunStats");
+        const pillEl = document.getElementById("ovLastRunPill");
+        if (!strip || !statsEl) return;
+
+        const latest = runs.length
+          ? runs.slice().sort((a, b) => b.date.localeCompare(a.date))[0]
+          : null;
+
+        if (!latest) {
+          if (dateEl) dateEl.textContent = "Last Run";
+          statsEl.textContent = "Sync Garmin or load Demo Data to inspect runs";
+          if (pillEl) { pillEl.className = "pill"; pillEl.textContent = "—"; }
+          strip.onclick = null;
+          strip.disabled = true;
+          return;
+        }
+
+        const excl = isPrExcluded(latest, maxHr);
+        const band = getZoneBand(latest, z2Cap, excl);
+        if (dateEl) dateEl.textContent = `Last Run · ${dowShort(latest.date)} ${fmtDate(latest.date)}`;
+        statsEl.innerHTML = `<strong>${latest.distKm.toFixed(2)} km</strong> · ${fmtPace(latest.paceSec)}/km${latest.avgHr ? ` · ${latest.avgHr} bpm` : ""}`;
+        if (pillEl) {
+          pillEl.className = `pill ${band.cls}`;
+          pillEl.textContent = band.label;
+        }
+        strip.disabled = false;
+        strip.onclick = () => openRunModal(latest.key);
+      }
+
       function renderAll() {
         const todayIso = getTodayMyt();
         const effWeeks = getEffectivePlanWeeks();
@@ -4404,12 +4696,13 @@
         document.getElementById("setZ2Preview").textContent = `Z2 Cap ≤ ${z2Cap} bpm (Max ${maxHr} / RHR ${valid7dRhr})`;
         updateSyncFreshnessUI();
 
-        // Tab 1: Overview — Brief, Pre-Run Calc, 1-Row Readiness Strip & 3 Performance Rings
+        // Tab 1: Overview — Brief, Pre-Run Calc, Readiness Strip, 7-Day Week Strip, 3 Rings, Goal Pace Bar & Last Run Bar
         const briefCtx = renderBrief(runs, baseRuns, state.recovery, z2Cap, todayIso, valid7dRhr);
         renderPreRunCalc(briefCtx);
         renderReadinessStrip(state.recovery, todayIso, valid7dRhr);
 
         const wkObj = effWeeks.find((w) => w.w === activeWk) || effWeeks[0];
+        renderWeekStrip(wkObj, runs, z2Cap, maxHr, todayIso);
         const wkRuns = planRuns.filter((r) => r.date >= wkObj.start && r.date <= wkObj.end);
         const wkKm = wkRuns.reduce((s, r) => s + r.distKm, 0);
         const blockKm = planRuns.reduce((s, r) => s + r.distKm, 0);
@@ -4435,6 +4728,9 @@
         document.getElementById("ringBlockVal").textContent = blockKm.toFixed(0);
         document.getElementById("ringBlockPct").textContent = `${Math.round(clamp((blockKm / blockTargetKm) * 100, 0, 100))}%`;
         document.getElementById("ringBlockSub").textContent = `${blockKm.toFixed(1)} / ${blockTargetKm} km`;
+
+        renderGoalPaceStrip(baseRuns, goalSec, goalLbl);
+        renderLastRunStrip(runs, z2Cap, maxHr);
 
         // Tabs 2, 3, 4 & Inspector
         renderCharts(runs, baseRuns, planRuns, z2Cap, maxHr, activeWk, valid7dRhr, todayIso);
@@ -4866,6 +5162,11 @@
         const ovStrip = document.getElementById("ovReadinessStrip");
         if (ovStrip) {
           ovStrip.onclick = () => switchTab("recovery");
+        }
+
+        const ovGoalStrip = document.getElementById("ovGoalStrip");
+        if (ovGoalStrip) {
+          ovGoalStrip.onclick = () => switchTab("charts", { scrollToId: "fixedHrCard", flash: true });
         }
 
         const countdownBtn = document.getElementById("countdownBtn");
