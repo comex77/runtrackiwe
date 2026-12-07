@@ -2,6 +2,16 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-07] — Minimalist Cut & Aesthetic Polish (`15d2fdd`)
+
+### Changed
+- **1-Screen Overview (`index.html` — Overview tab)**: Replaced the duplicate 5-tile Recovery block with a sleek clickable **1-Row Readiness Strip** (`Sleep · Body Batt · RHR · HRV`, tapping jumps directly to the Recovery tab) and refined **Block Progress** around the 3 circular performance rings (`Week km · Zone 2 % · Block km`) with calmer card spacing (`16px` padding / `14px` rhythm).
+- **4 Hero Charts (`index.html` — Charts tab)**: Streamlined Charts to 4 high-signal cards in priority order: **12-Week Mileage + 80/20 Split**, **Pace at Fixed HR (145 bpm)** with an integrated 2-stat **Cardiac Drift & Avg Efficiency** micro-footer, **Fitness, Fatigue & Form (CTL/ATL/TSB)**, and **Race Time & Speedwork Paces** with a live **Garmin VO2 Max + delta pill** in the header.
+- **Focused Schedule & Recovery Tabs (`index.html`)**: Kept Schedule strictly to the **12-Week Consistency Heatmap** and **Weekly Plan & Run Log** (`All / Base / Speedwork` filter, `✎ Edit Plan`, `🤒 Sick` Auto-Rescheduler, and Run Details split modal), and Recovery strictly to **Today's Recovery Detail** and the **14-Day Recovery Log**.
+
+### Removed
+- Removed 9 redundant/low-use cards and ~1,066 lines of clutter: **Kaiju XP & Badges**, **Aerobic Base KPIs**, **Pace vs. Avg HR**, **Side-by-Side Run Comparator**, **Running Form card** (dynamics remain inside each Run Details modal), standalone **VO2 Max Trend**, standalone **Aerobic Stability & Efficiency**, **Block Trajectory & Goal ETA**, **Season Archive & Block Manager**, and **Recovery → Performance Lab**.
+
 ## [2026-12-06] — Return-to-Run Guard, 80/20 Split & VDOT Race Predictor (`c6b99d6`)
 
 ### Added
