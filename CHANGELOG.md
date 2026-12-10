@@ -2,6 +2,11 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-10] — OP-1 Dot-Matrix Runner App Icon (`a383f70`)
+
+### Changed
+- **App Icon (`icon.jpg`, `index.html`, `manifest.json`)**: Replaced the app icon with the minimalist **OP-1 Dot-Matrix Runner** (`512×512`, `32.6 KB` optimized progressive JPEG) featuring a matte OLED black background, off-white LED dot-matrix runner, and TE orange head/motion trail, plus `?v=2` cache-busting on header, favicon, Apple touch icon, and PWA manifest entries.
+
 ## [2026-12-10] — Minimalist UI Polish: Floating Dock, SF Mono & iOS Bottom Sheets (`b5684ea`)
 
 ### Changed
