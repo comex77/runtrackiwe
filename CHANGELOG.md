@@ -2,6 +2,15 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-10] — Minimalist UI Polish: Floating Dock, SF Mono & iOS Bottom Sheets (`b5684ea`)
+
+### Changed
+- **Floating Hardware Dock (`index.html`)**: Replaced the full-width bottom bar with a frosted floating rounded dock (`18px` radius, `max-width: 460px`), recessed active pill, and glowing TE orange LED indicator dot under the active tab.
+- **Decluttered Header (`index.html`)**: Removed the redundant top countdown banner (~44px reclaimed on every screen) and merged live `W#/12 · Z2 ≤ ###` directly into `#headerSyncMeta` alongside sync freshness.
+- **Native `SF Mono` Instrument Readouts (`index.html`)**: Added `--font-mono` (`ui-monospace` / `SF Mono`) across all numeric readouts, paces, HR ceilings, pills, kickers, chart ticks, and tables while preserving clean system sans-serif for readable prose.
+- **Monochrome 1.8px SVG Chrome Icons (`index.html`)**: Replaced header, Pre-Run Calc, and modal chrome emojis (`⚙️`, `🌙`, `☀`, `◐`, `⚡`, `🔒`, `🔓`, `✕`) with crisp monochrome SVG line icons across Light Chassis and OP-1 OLED Night modes.
+- **Fluid Motion & iOS Bottom-Sheet Modals (`index.html`)**: Added a subtle `170ms` fade-lift transition (`@keyframes tabReveal`) when switching tabs, plus iOS-style bottom-sheet slide-up modals with grab handles on mobile (`prefers-reduced-motion` aware).
+
 ## [2026-12-07] — Overview Micro-Modules: 7-Day Strip, Goal Pace Sparkline & Last Run Bar (`abef7d4`)
 
 ### Added
