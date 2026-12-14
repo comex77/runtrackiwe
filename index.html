@@ -22,6 +22,10 @@
         var resolved = mode === "auto" ? (sysDark ? "night" : "light") : mode;
         document.documentElement.dataset.themeMode = mode;
         document.documentElement.dataset.theme = resolved;
+        var accent = localStorage.getItem("runtrackiwe_accent") || "orange";
+        if (accent === "yellow" || accent === "green" || accent === "cyan") {
+          document.documentElement.dataset.accent = accent;
+        }
         var tc = document.getElementById("metaThemeColor");
         if (tc) tc.setAttribute("content", resolved === "night" ? "#121210" : "#eceae2");
         var sb = document.getElementById("metaAppleStatusBar");
@@ -1278,6 +1282,104 @@
     @media (prefers-reduced-motion: reduce) {
       .tab-panel:not(.hidden), .modal-bg, .modal-box { animation: none !important; }
     }
+
+    /* =========================================================================
+       HARDWARE ACCENT FINISHES (LIGHT CHASSIS & OP-1 OLED NIGHT)
+       ========================================================================= */
+    html[data-accent="yellow"] {
+      --te-orange: #ca8a04;
+      --te-orange-hi: #a16207;
+      --te-orange-bg: rgba(202, 138, 4, 0.13);
+      --te-orange-bd: rgba(161, 98, 7, 0.45);
+    }
+    html[data-theme="night"][data-accent="yellow"] {
+      --te-orange: #facc15;
+      --te-orange-hi: #eab308;
+      --te-orange-bg: rgba(250, 204, 21, 0.16);
+      --te-orange-bd: rgba(250, 204, 21, 0.5);
+    }
+    html[data-theme="night"][data-accent="yellow"] .btn-primary { color: #141412; }
+
+    html[data-accent="green"] {
+      --te-orange: #15803d;
+      --te-orange-hi: #166534;
+      --te-orange-bg: rgba(21, 128, 61, 0.12);
+      --te-orange-bd: rgba(21, 128, 61, 0.45);
+    }
+    html[data-theme="night"][data-accent="green"] {
+      --te-orange: #4ade80;
+      --te-orange-hi: #22c55e;
+      --te-orange-bg: rgba(74, 222, 128, 0.15);
+      --te-orange-bd: rgba(74, 222, 128, 0.5);
+    }
+    html[data-theme="night"][data-accent="green"] .btn-primary { color: #101812; }
+
+    html[data-accent="cyan"] {
+      --te-orange: #0284c7;
+      --te-orange-hi: #0369a1;
+      --te-orange-bg: rgba(2, 132, 199, 0.12);
+      --te-orange-bd: rgba(2, 132, 199, 0.45);
+    }
+    html[data-theme="night"][data-accent="cyan"] {
+      --te-orange: #38bdf8;
+      --te-orange-hi: #0ea5e9;
+      --te-orange-bg: rgba(56, 189, 248, 0.16);
+      --te-orange-bd: rgba(56, 189, 248, 0.5);
+    }
+    html[data-theme="night"][data-accent="cyan"] .btn-primary { color: #0c1720; }
+    html[data-accent] .btn-primary { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+
+    .accent-swatches { display: flex; align-items: center; gap: 10px; }
+    .accent-swatch {
+      position: relative; width: 32px; height: 32px; border-radius: 50%;
+      background: var(--sw, #ff4d00); border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1.5px var(--border-hi), inset 0 2px 3px rgba(255, 255, 255, 0.26);
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease, box-shadow 0.14s ease;
+    }
+    .accent-swatch:active { transform: scale(0.92); }
+    .accent-swatch.active {
+      box-shadow: 0 0 0 2.5px var(--text), 0 0 10px var(--te-orange-bd), inset 0 2px 3px rgba(255, 255, 255, 0.28);
+      transform: scale(1.06);
+    }
+
+    /* Run Feel Selector & 1-Line Note (Inside Run Details Sheet) */
+    .feel-box {
+      margin-top: 12px; padding: 10px 11px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border); box-shadow: var(--recess);
+    }
+    .feel-kicker {
+      font-family: var(--font-mono); font-size: 0.63rem; font-weight: 900;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+    }
+    .feel-saved {
+      font-family: var(--font-mono); font-size: 0.62rem; font-weight: 800; color: var(--emerald-hi);
+    }
+    .feel-pills {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px;
+    }
+    @media (max-width: 390px) { .feel-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .feel-pill {
+      padding: 6px 5px; border-radius: 6px; border: 1px solid var(--border-hi);
+      background: var(--surface); color: var(--text-soft);
+      font-family: var(--font-mono); font-size: 0.65rem; font-weight: 800;
+      cursor: pointer; text-align: center; white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.08s;
+    }
+    .feel-pill:active { transform: translateY(1px); }
+    .feel-pill.f-fresh.active  { background: var(--emerald-bg); border-color: var(--emerald-bd); color: var(--emerald-hi); }
+    .feel-pill.f-smooth.active { background: var(--cyan-bg);    border-color: var(--cyan-bd);    color: var(--cyan); }
+    .feel-pill.f-heavy.active  { background: var(--rose-bg);    border-color: var(--rose-bd);    color: var(--rose); }
+    .feel-pill.f-humid.active  { background: var(--amber-bg);   border-color: var(--amber-bd);   color: var(--amber); }
+    .note-input {
+      width: 100%; padding: 7px 9px; border-radius: 6px;
+      background: var(--surface); border: 1px solid var(--border-hi);
+      color: var(--text); font-family: inherit; font-size: 0.76rem; font-weight: 600; outline: none;
+      transition: border-color 0.12s ease;
+    }
+    .note-input:focus { border-color: var(--te-orange); }
+    .note-input::placeholder { color: var(--muted); font-weight: 500; }
   </style>
 </head>
 <body>
@@ -1572,6 +1674,7 @@
             <span id="split8020SpeedLbl" style="color:var(--purple);">Speed 0.0 km (0%)</span>
           </div>
         </div>
+        <div id="mileagePin" class="pin-banner tabular"><span>Tap any week bar to inspect Base vs. Speedwork mileage.</span></div>
         <div class="chart-box">
           <div class="legend">
             <div class="legend-grp">
@@ -1858,6 +1961,7 @@
       </button>
 
       <div id="rmStats" class="grid-2 tabular"></div>
+      <div id="rmFeelBox" class="feel-box"></div>
       <div id="rmZones" style="margin-top:12px;"></div>
       <div id="rmSplits" style="margin-top:12px;"></div>
     </div>
@@ -1956,6 +2060,23 @@
           </div>
         </div>
         <button id="saveHrBtn" type="button" class="btn btn-sm">Save HR Settings</button>
+      </div>
+
+      <!-- Hardware Accent Finish -->
+      <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:12px;">
+        <div class="row-between" style="margin-bottom:8px;">
+          <div>
+            <strong style="font-size:0.83rem; color:var(--text);">Hardware Accent Finish</strong>
+            <div style="font-size:0.68rem; color:var(--muted);">Chassis signal LED &amp; active highlights</div>
+          </div>
+          <span id="accentNamePill" class="pill tabular">TE Orange</span>
+        </div>
+        <div class="accent-swatches" role="group" aria-label="Hardware Accent Color">
+          <button type="button" class="accent-swatch active" data-accent-pick="orange" aria-label="TE Orange" aria-pressed="true" title="TE Orange" style="--sw:#ff4d00;"></button>
+          <button type="button" class="accent-swatch" data-accent-pick="yellow" aria-label="Braun Yellow" aria-pressed="false" title="Braun Yellow" style="--sw:#eab308;"></button>
+          <button type="button" class="accent-swatch" data-accent-pick="green" aria-label="Signal Green" aria-pressed="false" title="Signal Green" style="--sw:#15803d;"></button>
+          <button type="button" class="accent-swatch" data-accent-pick="cyan" aria-label="Ice Cyan" aria-pressed="false" title="Ice Cyan" style="--sw:#0ea5e9;"></button>
+        </div>
       </div>
 
       <!-- Worker Payload Inspector -->
@@ -2125,6 +2246,7 @@
       let isSyncing = false;
       let mileageZoom = "focus";
       let racePredMode = "vo2";
+      let pinnedMileageWk = null;
       let pinnedFixedHrIdx = null;
       let pinnedPmcIdx = null;
       let preRunOpen = false;
@@ -2145,6 +2267,7 @@
         prOverrides: {},
         planOverrides: {},
         sickDays: {},
+        runNotes: {},
         activeBlock: null,
         blockArchives: [],
         runs: [],
@@ -2967,6 +3090,7 @@
             prOverrides: isObj(saved.prOverrides) ? saved.prOverrides : {},
             planOverrides: isObj(saved.planOverrides) ? saved.planOverrides : {},
             sickDays: isObj(saved.sickDays) ? saved.sickDays : {},
+            runNotes: isObj(saved.runNotes) ? saved.runNotes : {},
             activeBlock: isObj(saved.activeBlock) ? saved.activeBlock : null,
             blockArchives: Array.isArray(saved.blockArchives) ? saved.blockArchives : [],
             vo2: Array.isArray(saved.vo2) && saved.vo2.length ? saved.vo2 : [...SEED_VO2]
@@ -3312,17 +3436,41 @@
           const baseKm = Number(wRuns.filter((r) => !isPrExcluded(r, maxHr)).reduce((s, r) => s + r.distKm, 0).toFixed(1));
           const speedKm = Number(wRuns.filter((r) => isPrExcluded(r, maxHr)).reduce((s, r) => s + r.distKm, 0).toFixed(1));
           const actual = Number((baseKm + speedKm).toFixed(1));
-          return { w: w.w, plan: w.km, baseKm, speedKm, actual, curr: w.w === activeWk };
+          return { w: w.w, start: w.start, end: w.end, plan: w.km, baseKm, speedKm, actual, runCount: wRuns.length, curr: w.w === activeWk };
         });
         const lastDone = allWks.reduce((mx, d) => d.actual > 0 ? Math.max(mx, d.w) : mx, 0);
         const showWks = mileageZoom === "focus" ? allWks.slice(0, clamp(Math.max(activeWk + 1, lastDone + 1, 3), 3, 12)) : allWks;
+        if (pinnedMileageWk === null || !showWks.some((d) => d.w === pinnedMileageWk)) {
+          pinnedMileageWk = showWks.some((d) => d.w === activeWk) ? activeWk : showWks[showWks.length - 1].w;
+        }
+        const pWk = showWks.find((d) => d.w === pinnedMileageWk) || showWks[0];
+        const mPin = document.getElementById("mileagePin");
+        if (mPin && pWk) {
+          const pctPlan = pWk.plan > 0 ? Math.round((pWk.actual / pWk.plan) * 100) : 0;
+          const wkBasePct = pWk.actual > 0 ? Math.round((pWk.baseKm / pWk.actual) * 100) : 0;
+          const wkSpeedPct = pWk.actual > 0 ? Math.max(0, 100 - wkBasePct) : 0;
+          mPin.innerHTML = pWk.actual > 0
+            ? `<div>
+                 <strong>W${pWk.w}</strong> · <strong style="color:var(--te-orange);">${pWk.actual.toFixed(1)}</strong> / ${pWk.plan} km (${pctPlan}%)<br/>
+                 <span class="c-emerald">Base ${pWk.baseKm.toFixed(1)}k (${wkBasePct}%)</span> · <span style="color:var(--purple);">Speed ${pWk.speedKm.toFixed(1)}k (${wkSpeedPct}%)</span> · ${pWk.runCount} run${pWk.runCount === 1 ? "" : "s"}
+               </div>
+               <button type="button" class="btn btn-sm" id="pinMileageSchedBtn">Schedule</button>`
+            : `<div>
+                 <strong>W${pWk.w}</strong> (${fmtDate(pWk.start)}–${fmtDate(pWk.end)}) · Planned <strong>${pWk.plan} km</strong> · No runs logged yet
+               </div>
+               <button type="button" class="btn btn-sm" id="pinMileageSchedBtn">Schedule</button>`;
+          const schedJump = document.getElementById("pinMileageSchedBtn");
+          if (schedJump) schedJump.onclick = () => switchTab("schedule");
+        }
+
         const mW = 580, mH = 180, mL = 28, mR = 12, mT = 20, mB = 26, mpW = mW - mL - mR, mpH = mH - mT - mB;
         const maxKm = Math.max(42, ...showWks.map((d) => Math.max(d.plan, d.actual)));
         const colW = mpW / showWks.length, barW = Math.min(46, colW * 0.62);
         const ym = (k) => mT + (1 - k / maxKm) * mpH;
         const baseY = mT + mpH;
 
-        document.getElementById("mileageSvgWrap").innerHTML = `
+        const mWrap = document.getElementById("mileageSvgWrap");
+        mWrap.innerHTML = `
           <svg class="chart-svg" viewBox="0 0 ${mW} ${mH}">
             ${[0, 20, 40].map((v) => `<line x1="${mL}" y1="${ym(v).toFixed(1)}" x2="${mW - mR}" y2="${ym(v).toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 4"/>
               <text x="${mL - 5}" y="${(ym(v) + 3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10" font-weight="700">${v}</text>`).join("")}
@@ -3334,7 +3482,9 @@
               const sh = Math.max(0, by - ay);
               const innerX = (x + 2).toFixed(1);
               const innerW = (barW - 4).toFixed(1);
-              return `<g>
+              const isPin = d.w === pinnedMileageWk;
+              return `<g class="tap-g" data-mw="${d.w}">
+                ${isPin ? `<rect x="${(x - 3).toFixed(1)}" y="${(mT - 4).toFixed(1)}" width="${(barW + 6).toFixed(1)}" height="${(mpH + 8).toFixed(1)}" rx="6" fill="var(--te-orange-bg)" stroke="var(--te-orange-bd)" stroke-width="1"/>` : ""}
                 <rect x="${x.toFixed(1)}" y="${py.toFixed(1)}" width="${barW.toFixed(1)}" height="${ph.toFixed(1)}" rx="4" fill="var(--bar-ghost)" stroke="${d.curr ? "var(--te-orange)" : "var(--border-hi)"}" stroke-width="${d.curr ? "1.6" : "1"}" stroke-dasharray="3 3"/>
                 ${d.baseKm > 0
                   ? `<rect x="${innerX}" y="${by.toFixed(1)}" width="${innerW}" height="${bh.toFixed(1)}" rx="2.5" fill="var(--emerald)"/>`
@@ -3343,12 +3493,16 @@
                   ? `<rect x="${innerX}" y="${ay.toFixed(1)}" width="${innerW}" height="${Math.max(2, sh).toFixed(1)}" rx="2.5" fill="var(--purple)"/>`
                   : ""}
                 ${d.actual > 0
-                  ? `<text x="${cx.toFixed(1)}" y="${(ay - 5).toFixed(1)}" text-anchor="middle" fill="${d.curr ? "var(--te-orange)" : "var(--emerald-hi)"}" font-size="10" font-weight="800">${d.actual}</text>`
-                  : `<text x="${cx.toFixed(1)}" y="${(py - 5).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="9" font-weight="700">${d.plan}</text>`}
-                <text x="${cx.toFixed(1)}" y="${mH - 5}" text-anchor="middle" fill="${d.curr ? "var(--te-orange)" : "var(--muted)"}" font-size="10" font-weight="800">W${d.w}</text>
+                  ? `<text x="${cx.toFixed(1)}" y="${(ay - 5).toFixed(1)}" text-anchor="middle" fill="${(isPin || d.curr) ? "var(--te-orange)" : "var(--emerald-hi)"}" font-size="10" font-weight="800">${d.actual}</text>`
+                  : `<text x="${cx.toFixed(1)}" y="${(py - 5).toFixed(1)}" text-anchor="middle" fill="${isPin ? "var(--text)" : "var(--muted)"}" font-size="9" font-weight="700">${d.plan}</text>`}
+                <text x="${cx.toFixed(1)}" y="${mH - 5}" text-anchor="middle" fill="${(isPin || d.curr) ? "var(--te-orange)" : "var(--muted)"}" font-size="10" font-weight="800">W${d.w}</text>
+                <rect x="${(mL + i * colW).toFixed(1)}" y="${mT}" width="${colW.toFixed(1)}" height="${mpH + mB}" fill="transparent"/>
               </g>`;
             }).join("")}
           </svg>`;
+        mWrap.querySelectorAll("[data-mw]").forEach((g) => {
+          g.onclick = () => { pinnedMileageWk = Number(g.dataset.mw); renderAll(); };
+        });
 
         // 2. Integrated Stability Micro-Footer inside Pace @ 145 bpm Card (Cardiac Drift / EF Δ + Avg EF)
         const drifts = baseRuns.filter((r) => r.drift != null);
@@ -4736,7 +4890,10 @@
 
         const excl = isPrExcluded(latest, maxHr);
         const band = getZoneBand(latest, z2Cap, excl);
-        if (dateEl) dateEl.textContent = `Last Run · ${dowShort(latest.date)} ${fmtDate(latest.date)}`;
+        const FEEL_NAMES = { fresh: "Fresh", smooth: "Smooth", heavy: "Heavy", humid: "Hot & Humid" };
+        const noteRec = isObj(state.runNotes) ? state.runNotes[latest.key] : null;
+        const feelTag = (noteRec && noteRec.feel && FEEL_NAMES[noteRec.feel]) ? ` · ${FEEL_NAMES[noteRec.feel]}` : "";
+        if (dateEl) dateEl.textContent = `Last Run · ${dowShort(latest.date)} ${fmtDate(latest.date)}${feelTag}`;
         statsEl.innerHTML = `<strong>${latest.distKm.toFixed(2)} km</strong> · ${fmtPace(latest.paceSec)}/km${latest.avgHr ? ` · ${latest.avgHr} bpm` : ""}`;
         if (pillEl) {
           pillEl.className = `pill ${band.cls}`;
@@ -4851,6 +5008,67 @@
           <div class="kpi"><div class="kpi-lbl">Efficiency Factor</div><div class="kpi-val">${run.ef ? run.ef.toFixed(2) : "—"}</div></div>
           ${formExtra}
         `;
+
+        // Run Feel Tag + 1-Line Note (auto-saved to state.runNotes)
+        const feelWrap = document.getElementById("rmFeelBox");
+        if (feelWrap) {
+          const feelOpts = [
+            { id: "fresh",  label: "Fresh",       cls: "f-fresh" },
+            { id: "smooth", label: "Smooth",      cls: "f-smooth" },
+            { id: "heavy",  label: "Heavy",       cls: "f-heavy" },
+            { id: "humid",  label: "Hot & Humid", cls: "f-humid" }
+          ];
+          if (!isObj(state.runNotes)) state.runNotes = {};
+          const curEntry = isObj(state.runNotes[runKey]) ? state.runNotes[runKey] : { feel: "", note: "" };
+
+          feelWrap.innerHTML = `
+            <div class="row-between" style="margin-bottom:6px;">
+              <span class="feel-kicker">Run Feel &amp; Note</span>
+              <span id="rmNoteSaved" class="feel-saved">${curEntry.feel || curEntry.note ? "Saved" : "Optional"}</span>
+            </div>
+            <div class="feel-pills">
+              ${feelOpts.map((f) => `<button type="button" class="feel-pill ${f.cls} ${curEntry.feel === f.id ? "active" : ""}" data-feel="${f.id}">${f.label}</button>`).join("")}
+            </div>
+            <input id="rmNoteInput" type="text" class="note-input" maxlength="120" value="${esc(curEntry.note || "")}" placeholder="1-line note (e.g. Humid 30°C, legs heavy, strong finish)" />
+          `;
+
+          const persistNote = (nextFeel, nextNote, toastMsg) => {
+            if (!isObj(state.runNotes)) state.runNotes = {};
+            const cleanNote = String(nextNote || "").trim();
+            if (!nextFeel && !cleanNote) delete state.runNotes[runKey];
+            else state.runNotes[runKey] = { feel: nextFeel || "", note: cleanNote };
+            saveState();
+            const savedEl = document.getElementById("rmNoteSaved");
+            if (savedEl) savedEl.textContent = (nextFeel || cleanNote) ? "✓ Saved" : "Cleared";
+            renderLastRunStrip(state.runs, z2Cap, maxHr);
+            if (toastMsg) showToast(toastMsg);
+          };
+
+          feelWrap.querySelectorAll("[data-feel]").forEach((btn) => {
+            btn.onclick = () => {
+              const picked = btn.dataset.feel;
+              const prev = isObj(state.runNotes[runKey]) ? state.runNotes[runKey] : { feel: "", note: "" };
+              const nextFeel = prev.feel === picked ? "" : picked;
+              const noteVal = (document.getElementById("rmNoteInput") || {}).value || "";
+              feelWrap.querySelectorAll("[data-feel]").forEach((b) => b.classList.toggle("active", b.dataset.feel === nextFeel));
+              persistNote(nextFeel, noteVal, nextFeel ? `Tagged: ${btn.textContent}` : "Feel tag cleared");
+            };
+          });
+
+          const noteIn = document.getElementById("rmNoteInput");
+          if (noteIn) {
+            const commitNote = () => {
+              const prev = isObj(state.runNotes[runKey]) ? state.runNotes[runKey] : { feel: "", note: "" };
+              if (noteIn.value.trim() !== (prev.note || "")) {
+                persistNote(prev.feel || "", noteIn.value, "");
+              }
+            };
+            noteIn.onblur = commitNote;
+            noteIn.onkeydown = (ev) => {
+              if (ev.key === "Enter") { ev.preventDefault(); noteIn.blur(); }
+            };
+          }
+        }
 
         // HR Zone 1-5 Bar
         const zColors = ["var(--muted)", "var(--emerald)", "var(--cyan)", "var(--amber)", "var(--rose)"];
@@ -5587,13 +5805,149 @@
       }
 
       /* =======================================================================
+         HARDWARE ACCENT FINISH CONTROLLER (4 SIGNAL LED FINISHES)
+         ======================================================================= */
+      const ACCENT_STORAGE_KEY = "runtrackiwe_accent";
+      const ACCENT_META = {
+        orange: "TE Orange",
+        yellow: "Braun Yellow",
+        green:  "Signal Green",
+        cyan:   "Ice Cyan"
+      };
+
+      function getSavedAccent() {
+        try {
+          const a = localStorage.getItem(ACCENT_STORAGE_KEY);
+          if (a && Object.prototype.hasOwnProperty.call(ACCENT_META, a)) return a;
+        } catch (e) {}
+        return "orange";
+      }
+
+      function applyAccent(accent, notify) {
+        const safe = Object.prototype.hasOwnProperty.call(ACCENT_META, accent) ? accent : "orange";
+        if (safe === "orange") delete document.documentElement.dataset.accent;
+        else document.documentElement.dataset.accent = safe;
+
+        document.querySelectorAll("[data-accent-pick]").forEach((btn) => {
+          const on = btn.dataset.accentPick === safe;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        const lbl = document.getElementById("accentNamePill");
+        if (lbl) lbl.textContent = ACCENT_META[safe];
+
+        try { localStorage.setItem(ACCENT_STORAGE_KEY, safe); } catch (e) {}
+        if (notify) showToast(`Accent: ${ACCENT_META[safe]}`);
+      }
+
+      function initAccentController() {
+        applyAccent(getSavedAccent(), false);
+        document.querySelectorAll("[data-accent-pick]").forEach((btn) => {
+          btn.onclick = () => applyAccent(btn.dataset.accentPick, true);
+        });
+      }
+
+      /* =======================================================================
+         NATIVE iOS SWIPE-DOWN TO DISMISS BOTTOM SHEETS
+         ======================================================================= */
+      function initBottomSheetSwipe() {
+        document.querySelectorAll(".modal-bg").forEach((modal) => {
+          const box = modal.querySelector(".modal-box");
+          if (!box) return;
+
+          let startY = 0, startX = 0, startT = 0, dragging = false, engaged = false, lastDy = 0;
+
+          const resetBox = () => {
+            box.style.transition = "";
+            box.style.transform = "";
+            modal.style.transition = "";
+            modal.style.background = "";
+            dragging = false;
+            engaged = false;
+            lastDy = 0;
+          };
+
+          box.addEventListener("touchstart", (e) => {
+            if (e.touches.length !== 1 || modal.classList.contains("hidden")) return;
+            const target = e.target;
+            const onHandle = Boolean(target && target.closest && target.closest(".sheet-handle, .modal-head"));
+            const onInteractive = Boolean(target && target.closest && target.closest("input, textarea, select, button, a, .table-wrap"));
+            if (!onHandle && (onInteractive || box.scrollTop > 2)) return;
+            if (onHandle && target.closest("button")) return;
+            startY = e.touches[0].clientY;
+            startX = e.touches[0].clientX;
+            startT = Date.now();
+            dragging = true;
+            engaged = false;
+            lastDy = 0;
+          }, { passive: true });
+
+          box.addEventListener("touchmove", (e) => {
+            if (!dragging || e.touches.length !== 1) return;
+            const dy = e.touches[0].clientY - startY;
+            const dx = Math.abs(e.touches[0].clientX - startX);
+            if (!engaged) {
+              if (dy <= 8) return;
+              if (dx > dy * 0.85 || box.scrollTop > 2) {
+                dragging = false;
+                return;
+              }
+              engaged = true;
+              box.style.transition = "none";
+            }
+            if (dy < 0) {
+              lastDy = 0;
+              box.style.transform = "translateY(0px)";
+              return;
+            }
+            lastDy = dy;
+            box.style.transform = `translateY(${Math.round(dy)}px)`;
+          }, { passive: true });
+
+          const onEnd = () => {
+            if (!dragging) return;
+            const wasEngaged = engaged;
+            const dy = lastDy;
+            const dt = Date.now() - startT;
+            dragging = false;
+            engaged = false;
+            if (!wasEngaged) {
+              resetBox();
+              return;
+            }
+            const shouldClose = dy > 85 || (dy > 40 && dt < 240);
+            if (shouldClose) {
+              box.style.transition = "transform 0.18s ease-out, opacity 0.18s ease-out";
+              box.style.transform = "translateY(100%)";
+              box.style.opacity = "0.4";
+              setTimeout(() => {
+                if (modal.id === "lockModal") closeLockModal();
+                else modal.classList.add("hidden");
+                box.style.opacity = "";
+                resetBox();
+              }, 175);
+            } else {
+              box.style.transition = "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)";
+              box.style.transform = "translateY(0px)";
+              setTimeout(resetBox, 210);
+            }
+          };
+
+          box.addEventListener("touchend", onEnd, { passive: true });
+          box.addEventListener("touchcancel", resetBox, { passive: true });
+        });
+      }
+
+      /* =======================================================================
          INIT: INSTANT CACHED RENDER + AUTOMATIC LIVE WORKER SYNC
          ======================================================================= */
       initThemeController();
+      initAccentController();
       loadState();
       bindEvents();
       initPullToRefresh();
       initTabSwipe();
+      initBottomSheetSwipe();
       renderAll();
       syncWorker(true);
       setInterval(updateSyncFreshnessUI, 60000);
