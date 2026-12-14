@@ -2,6 +2,14 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-14] — Swipe-Down Sheets, Tappable Mileage Bars, Accent Switcher & Run Feel Notes (`2606e68`)
+
+### Added
+- **Swipe-Down to Dismiss Bottom Sheets (`index.html`)**: Added native finger-tracking vertical drag physics (`initBottomSheetSwipe`) on the grab handle and top header of the Run Details, Settings, and Lock bottom sheets (`> 85px` drag or downward flick dismisses smoothly; lighter pull springs back).
+- **Tappable 12-Week Mileage Bars (`index.html` — Charts tab)**: Added `#mileagePin` tap-to-pin readout banner and interactive column hitboxes on every stacked week bar showing `W# · actual / plan km (%) · Base km (%) · Speed km (%)`, a highlighted column frame, and a 1-tap `Schedule` shortcut.
+- **Hardware Accent Finish Switcher (`index.html` — Settings modal)**: Added a 4-dot LED finish picker (**TE Orange**, **Braun Yellow**, **Signal Green**, **Ice Cyan**) persisted in `localStorage` (`runtrackiwe_accent`) with zero-flash `<head>` bootstrap and full Light Chassis + OP-1 OLED Night contrast parity.
+- **Run Feel Tag + 1-Line Note (`index.html` — Run Details sheet)**: Added a compact 4-pill feel selector (`Fresh`, `Smooth`, `Heavy`, `Hot & Humid`) plus auto-saving 1-line note persisted in `state.runNotes` (`localStorage`), with the saved feel tag also surfaced subtly on the Overview **Last Run** bar.
+
 ## [2026-12-10] — OP-1 Dot-Matrix Runner App Icon (`a383f70`)
 
 ### Changed
