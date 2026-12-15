@@ -1380,6 +1380,75 @@
     }
     .note-input:focus { border-color: var(--te-orange); }
     .note-input::placeholder { color: var(--muted); font-weight: 500; }
+
+    /* =========================================================================
+       SHOE ROTATION TRACKER & POST-RUN 1-TAP SHOE PICKER
+       ========================================================================= */
+    .brief-shoe-prompt {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+    }
+    .brief-shoe-done {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .shoe-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .shoe-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 9px; border-radius: 6px;
+      border: 1px solid var(--border-hi); background: var(--surface); color: var(--text-soft);
+      font-family: var(--font-mono); font-size: 0.67rem; font-weight: 800;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.08s;
+    }
+    .shoe-pill:active { transform: translateY(1px); }
+    .shoe-pill-km { font-size: 0.61rem; color: var(--muted); font-weight: 700; }
+    .shoe-pill.active {
+      background: var(--te-orange-bg); border-color: var(--te-orange); color: var(--te-orange);
+    }
+    .shoe-pill.active .shoe-pill-km { color: var(--te-orange); }
+
+    .shoe-strip { margin-top: 0; margin-bottom: 14px; }
+    .shoe-list { display: flex; flex-direction: column; gap: 8px; }
+    .shoe-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      box-shadow: var(--recess); padding: 9px 10px;
+    }
+    .shoe-item.is-retired { opacity: 0.68; }
+    .shoe-item-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .shoe-item-name {
+      font-size: 0.77rem; font-weight: 900; color: var(--text); line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .shoe-item-sub { font-size: 0.64rem; color: var(--muted); margin-top: 2px; font-family: var(--font-mono); }
+    .shoe-item-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .shoe-item-km { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+    .shoe-item-km strong { color: var(--text); font-weight: 900; }
+    .shoe-ed-btn { min-height: 24px; padding: 2px 7px; font-size: 0.63rem; }
+    .shoe-bar {
+      height: 6px; border-radius: 999px; background: var(--bar-ghost);
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .shoe-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    .shoe-edit-row, .shoe-add-form {
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+    }
+    .shoe-edit-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+    }
+    .shoe-edit-grid label { display: flex; flex-direction: column; gap: 3px; }
+    .shoe-edit-grid label span {
+      font-family: var(--font-mono); font-size: 0.6rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+    }
+    .shoe-edit-grid input {
+      width: 100%; padding: 6px 8px; border-radius: 6px;
+      background: var(--surface); border: 1px solid var(--border-hi);
+      color: var(--text); font-family: inherit; font-size: 0.75rem; font-weight: 700; outline: none;
+    }
+    .shoe-edit-grid input:focus { border-color: var(--te-orange); }
   </style>
 </head>
 <body>
@@ -1468,6 +1537,9 @@
         </div>
 
         <p id="briefCue" class="brief-cue">Sync Garmin or load Demo Data to calibrate today's heart-rate ceiling.</p>
+
+        <!-- Post-Run 1-Tap Shoe Picker (only shown when today's run is completed) -->
+        <div id="briefShoePrompt" class="brief-shoe-prompt hidden"></div>
 
         <!-- Demo-only Low Recovery Simulator (STRICTLY HIDDEN in live Worker mode) -->
         <div id="demoSimWrap" class="brief-actions hidden">
@@ -1638,6 +1710,24 @@
           <span class="readiness-chev" aria-hidden="true">›</span>
         </div>
       </button>
+
+      <!-- Shoe Rotation Collapsible Hardware Drawer -->
+      <section id="shoeStrip" class="prerun-strip shoe-strip" aria-label="Shoe Rotation Tracker">
+        <button id="shoeToggleBtn" type="button" class="prerun-toggle" aria-expanded="false" aria-controls="shoeBody">
+          <div class="prerun-left">
+            <span class="prerun-title ico-row">
+              <svg class="ui-ico-sm" style="color:var(--te-orange);" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5c0 .8.7 1.5 1.5 1.5h15.5c1.1 0 2-.9 2-2 0-.9-.6-1.7-1.5-1.9l-4.5-1.1-3-4.2c-.4-.5-1.1-.6-1.6-.2l-1.9 1.5-2.6-2.1c-.5-.4-1.3-.3-1.6.3L3.4 12c-.3.5-.4 1-.4 1.5v3z"/></svg>
+              Shoe Rotation
+            </span>
+            <span id="shoeCountPill" class="pill pill-emerald tabular">5 pairs</span>
+          </div>
+          <div class="prerun-right tabular">
+            <span id="shoeSummary">Evo SL 456k · NB5 479k</span>
+            <span class="prerun-chev">▼</span>
+          </div>
+        </button>
+        <div id="shoeBody" class="prerun-body hidden"></div>
+      </section>
 
     </main>
 
@@ -1961,6 +2051,7 @@
       </button>
 
       <div id="rmStats" class="grid-2 tabular"></div>
+      <div id="rmShoeBox" class="feel-box"></div>
       <div id="rmFeelBox" class="feel-box"></div>
       <div id="rmZones" style="margin-top:12px;"></div>
       <div id="rmSplits" style="margin-top:12px;"></div>
@@ -2234,6 +2325,13 @@
 
       const SETTINGS_LOCK_KEY = "ab_settings_unlocked";
       const FIXED_HR_REF = 145;
+      const SEED_SHOES = [
+        { id: "evo-sl", name: "Adidas Adizero Evo SL",            short: "Evo SL",       baseKm: 456, maxKm: 650, tag: "Run · Daily",    retired: false },
+        { id: "nb5",    name: "ASICS Novablast 5 Midnight/Orange", short: "Novablast 5",  baseKm: 479, maxKm: 700, tag: "Easy · Daily",   retired: false },
+        { id: "sb3",    name: "ASICS Superblast 3 Cobalt",         short: "Superblast 3", baseKm: 215, maxKm: 750, tag: "Long · Tempo",   retired: false },
+        { id: "vf3",    name: "Nike Vaporfly Next% 3 Vivid Purple",short: "Vaporfly 3",   baseKm: 5,   maxKm: 350, tag: "Race · Speed",   retired: false },
+        { id: "nb3",    name: "ASICS NovaBlast 3",                 short: "NovaBlast 3",  baseKm: 623, maxKm: 700, tag: "Walk · Easy",    retired: false }
+      ];
 
       /* =======================================================================
          APP STATE
@@ -2252,6 +2350,11 @@
       let preRunOpen = false;
       let preRunCustomKm = null;
       let preRunClimate = "humid";
+      let shoeStripOpen = false;
+      let shoeAddOpen = false;
+      let shoeEditId = null;
+      let briefChangeShoe = false;
+      let showRetiredShoes = false;
       let simLowRec = false;
       let activeRunKey = null;
       let toastTimer = null;
@@ -2268,6 +2371,8 @@
         planOverrides: {},
         sickDays: {},
         runNotes: {},
+        shoes: SEED_SHOES.map((s) => ({ ...s })),
+        runShoes: {},
         activeBlock: null,
         blockArchives: [],
         runs: [],
@@ -3091,6 +3196,8 @@
             planOverrides: isObj(saved.planOverrides) ? saved.planOverrides : {},
             sickDays: isObj(saved.sickDays) ? saved.sickDays : {},
             runNotes: isObj(saved.runNotes) ? saved.runNotes : {},
+            shoes: Array.isArray(saved.shoes) && saved.shoes.length ? saved.shoes : SEED_SHOES.map((s) => ({ ...s })),
+            runShoes: isObj(saved.runShoes) ? saved.runShoes : {},
             activeBlock: isObj(saved.activeBlock) ? saved.activeBlock : null,
             blockArchives: Array.isArray(saved.blockArchives) ? saved.blockArchives : [],
             vo2: Array.isArray(saved.vo2) && saved.vo2.length ? saved.vo2 : [...SEED_VO2]
@@ -3103,6 +3210,61 @@
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function getShoes() {
+        return Array.isArray(state.shoes) && state.shoes.length ? state.shoes : SEED_SHOES;
+      }
+
+      function ensureStateShoes() {
+        if (!Array.isArray(state.shoes) || !state.shoes.length) {
+          state.shoes = SEED_SHOES.map((s) => ({ ...s }));
+        }
+      }
+
+      function getShoeById(id) {
+        if (!id) return null;
+        return getShoes().find((s) => s.id === id) || null;
+      }
+
+      function getShoeStats(shoe, runs) {
+        const list = Array.isArray(runs) ? runs : state.runs;
+        const map = isObj(state.runShoes) ? state.runShoes : {};
+        let loggedKm = 0;
+        let loggedCount = 0;
+        list.forEach((r) => {
+          if (r && r.key && map[r.key] === shoe.id) {
+            loggedKm += Number(r.distKm || 0);
+            loggedCount += 1;
+          }
+        });
+        const baseKm = Number(shoe.baseKm || 0);
+        const maxKm = Math.max(100, Number(shoe.maxKm) || 650);
+        const totalKm = Number((baseKm + loggedKm).toFixed(1));
+        const pct = clamp((totalKm / maxKm) * 100, 0, 100);
+        return { baseKm, loggedKm, loggedCount, totalKm, maxKm, pct };
+      }
+
+      function assignRunShoe(runKey, shoeId) {
+        if (!runKey) return;
+        if (!isObj(state.runShoes)) state.runShoes = {};
+        const run = state.runs.find((r) => r.key === runKey);
+        if (!shoeId) {
+          delete state.runShoes[runKey];
+          saveState();
+          renderAll();
+          showToast("Shoe removed from run");
+          return;
+        }
+        state.runShoes[runKey] = shoeId;
+        saveState();
+        renderAll();
+        const shoe = getShoeById(shoeId);
+        if (shoe) {
+          const st = getShoeStats(shoe, state.runs);
+          const kmTxt = run ? `+${run.distKm.toFixed(1)} km → ` : "";
+          showToast(`${kmTxt}${shoe.short} (${st.totalKm.toFixed(1)} / ${st.maxKm} km)`);
+        }
       }
 
       function syncSettingsInputs() {
@@ -3195,12 +3357,14 @@
         const estEl = document.getElementById("briefEst");
         const capEl = document.getElementById("briefHrCap");
         const cueEl = document.getElementById("briefCue");
+        const shoePromptEl = document.getElementById("briefShoePrompt");
         const simWrap = document.getElementById("demoSimWrap");
         const simBtn = document.getElementById("simLowRecBtn");
 
         // Strictly hide Demo simulator whenever live Worker data is connected
         simWrap.classList.toggle("hidden", !state.isDemo);
         simBtn.textContent = simLowRec ? "✓ Restore Normal Demo" : "⚡ Simulate Low Recovery";
+        if (shoePromptEl) shoePromptEl.classList.add("hidden");
 
         kicker.textContent = `TODAY'S RUN BRIEF · ${dowShort(todayIso).toUpperCase()} ${fmtDate(todayIso).toUpperCase()}`;
         fresh.textContent = fmtFreshness();
@@ -3224,6 +3388,52 @@
           capEl.className = `pill ${todayRun.avgHr <= z2Cap ? "pill-emerald" : "pill-amber"} tabular`;
           capEl.textContent = todayRun.avgHr ? `Avg ${todayRun.avgHr} bpm` : `${fmtPace(todayRun.paceSec)}/km`;
           cueEl.textContent = `Pace ${fmtPace(todayRun.paceSec)}/km${todayRun.cadence ? ` · ${todayRun.cadence} spm` : ""}. Hydrate and refuel for recovery.`;
+
+          // Post-Run 1-Tap Shoe Picker inside Today's Run Brief
+          if (shoePromptEl) {
+            const assignedId = (isObj(state.runShoes) && state.runShoes[todayRun.key]) ? state.runShoes[todayRun.key] : "";
+            const assignedShoe = assignedId ? getShoeById(assignedId) : null;
+            const activeShoes = getShoes().filter((s) => !s.retired || s.id === assignedId);
+            shoePromptEl.classList.remove("hidden");
+
+            if (assignedShoe && !briefChangeShoe) {
+              const st = getShoeStats(assignedShoe, runs);
+              shoePromptEl.innerHTML = `
+                <div class="brief-shoe-done tabular">
+                  <span class="ico-row" style="font-size:0.71rem; color:var(--text-soft);">
+                    <svg class="ui-ico-sm" style="color:var(--te-orange);" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5c0 .8.7 1.5 1.5 1.5h15.5c1.1 0 2-.9 2-2 0-.9-.6-1.7-1.5-1.9l-4.5-1.1-3-4.2c-.4-.5-1.1-.6-1.6-.2l-1.9 1.5-2.6-2.1c-.5-.4-1.3-.3-1.6.3L3.4 12c-.3.5-.4 1-.4 1.5v3z"/></svg>
+                    <strong>${esc(assignedShoe.short)}</strong> · ${st.totalKm.toFixed(1)} / ${st.maxKm} km
+                  </span>
+                  <button id="briefChangeShoeBtn" type="button" class="btn btn-sm">Change</button>
+                </div>`;
+              const chBtn = document.getElementById("briefChangeShoeBtn");
+              if (chBtn) chBtn.onclick = () => { briefChangeShoe = true; renderAll(); };
+            } else {
+              shoePromptEl.innerHTML = `
+                <div class="row-between" style="margin-bottom:6px;">
+                  <span class="feel-kicker" style="color:var(--te-orange);">Which shoe did you run in?</span>
+                  ${assignedShoe ? `<button id="briefCancelShoeBtn" type="button" class="btn btn-sm">Done</button>` : `<span class="feel-kicker">+${todayRun.distKm.toFixed(1)} km</span>`}
+                </div>
+                <div class="shoe-pills tabular">
+                  ${activeShoes.map((s) => {
+                    const st = getShoeStats(s, runs);
+                    return `<button type="button" class="shoe-pill ${s.id === assignedId ? "active" : ""}" data-brief-shoe="${esc(s.id)}">
+                      <span class="shoe-pill-name">${esc(s.short)}</span>
+                      <span class="shoe-pill-km">${st.totalKm.toFixed(0)}k</span>
+                    </button>`;
+                  }).join("")}
+                </div>`;
+              const cancelBtn = document.getElementById("briefCancelShoeBtn");
+              if (cancelBtn) cancelBtn.onclick = () => { briefChangeShoe = false; renderAll(); };
+              shoePromptEl.querySelectorAll("[data-brief-shoe]").forEach((btn) => {
+                btn.onclick = () => {
+                  briefChangeShoe = false;
+                  assignRunShoe(todayRun.key, btn.dataset.briefShoe);
+                };
+              });
+            }
+          }
+
           const nxt = getNextPlannedRun(todayIso);
           return { km: nxt ? nxt.km : 6, easyPace, status: "normal", planLabel: nxt ? `Next ${nxt.day}` : "Easy" };
         }
@@ -4893,7 +5103,12 @@
         const FEEL_NAMES = { fresh: "Fresh", smooth: "Smooth", heavy: "Heavy", humid: "Hot & Humid" };
         const noteRec = isObj(state.runNotes) ? state.runNotes[latest.key] : null;
         const feelTag = (noteRec && noteRec.feel && FEEL_NAMES[noteRec.feel]) ? ` · ${FEEL_NAMES[noteRec.feel]}` : "";
-        if (dateEl) dateEl.textContent = `Last Run · ${dowShort(latest.date)} ${fmtDate(latest.date)}${feelTag}`;
+        const shoeId = isObj(state.runShoes) ? state.runShoes[latest.key] : "";
+        const shoeObj = shoeId ? getShoeById(shoeId) : null;
+        const shoeBadgeHtml = shoeObj
+          ? ` · <span style="color:var(--text-soft);">${esc(shoeObj.short)}</span>`
+          : ` · <span style="color:var(--te-orange);">+ Pick Shoe</span>`;
+        if (dateEl) dateEl.innerHTML = `Last Run · ${dowShort(latest.date)} ${fmtDate(latest.date)}${feelTag}${shoeBadgeHtml}`;
         statsEl.innerHTML = `<strong>${latest.distKm.toFixed(2)} km</strong> · ${fmtPace(latest.paceSec)}/km${latest.avgHr ? ` · ${latest.avgHr} bpm` : ""}`;
         if (pillEl) {
           pillEl.className = `pill ${band.cls}`;
@@ -4901,6 +5116,196 @@
         }
         strip.disabled = false;
         strip.onclick = () => openRunModal(latest.key);
+      }
+
+      /* =======================================================================
+         SHOE ROTATION TRACKER (COLLAPSIBLE OVERVIEW DRAWER)
+         ======================================================================= */
+      function renderShoeStrip(runs) {
+        const strip = document.getElementById("shoeStrip");
+        const body = document.getElementById("shoeBody");
+        const toggleBtn = document.getElementById("shoeToggleBtn");
+        const pillEl = document.getElementById("shoeCountPill");
+        const sumEl = document.getElementById("shoeSummary");
+        if (!strip || !body || !toggleBtn) return;
+
+        strip.classList.toggle("open", shoeStripOpen);
+        body.classList.toggle("hidden", !shoeStripOpen);
+        toggleBtn.setAttribute("aria-expanded", String(shoeStripOpen));
+
+        const shoes = getShoes();
+        const activeShoes = shoes.filter((s) => !s.retired);
+        const retiredShoes = shoes.filter((s) => s.retired);
+        const enriched = activeShoes.map((s) => ({ shoe: s, st: getShoeStats(s, runs) }));
+        const nearLimit = enriched.filter((x) => x.st.pct >= 88).length;
+
+        if (pillEl) {
+          if (nearLimit > 0) {
+            pillEl.className = "pill pill-amber tabular";
+            pillEl.textContent = `${activeShoes.length} pairs · ${nearLimit} high`;
+          } else {
+            pillEl.className = "pill pill-emerald tabular";
+            pillEl.textContent = `${activeShoes.length} pairs`;
+          }
+        }
+        if (sumEl) {
+          const preview = enriched.slice(0, 2).map((x) => `${x.shoe.short} ${x.st.totalKm.toFixed(0)}k`).join(" · ");
+          sumEl.textContent = preview || "Tap to add shoes";
+        }
+
+        if (!shoeStripOpen) return;
+
+        const renderShoeRow = (s) => {
+          const st = getShoeStats(s, runs);
+          const barCol = st.pct >= 90 ? "var(--rose)" : st.pct >= 75 ? "var(--amber)" : "var(--emerald)";
+          const isEditing = shoeEditId === s.id;
+          const loggedNote = st.loggedCount > 0
+            ? `+${st.loggedKm.toFixed(1)} km (${st.loggedCount} run${st.loggedCount === 1 ? "" : "s"})`
+            : `Base ${Number(s.baseKm || 0).toFixed(0)} km`;
+
+          return `
+            <div class="shoe-item ${s.retired ? "is-retired" : ""}">
+              <div class="shoe-item-top">
+                <div style="min-width:0;">
+                  <div class="shoe-item-name">${esc(s.name)}</div>
+                  <div class="shoe-item-sub">${esc(s.tag || "Running")} · ${loggedNote}</div>
+                </div>
+                <div class="shoe-item-right">
+                  <div class="shoe-item-km"><strong>${st.totalKm.toFixed(1)}</strong> / ${st.maxKm} km</div>
+                  <button type="button" class="btn btn-sm shoe-ed-btn" data-shoe-ed="${esc(s.id)}">${isEditing ? "Close" : "Edit"}</button>
+                </div>
+              </div>
+              <div class="shoe-bar"><div class="shoe-bar-fill" style="width:${st.pct.toFixed(1)}%; background:${barCol};"></div></div>
+              ${isEditing ? `
+                <div class="shoe-edit-row">
+                  <div class="shoe-edit-grid">
+                    <label><span>Name</span><input type="text" data-se-name="${esc(s.id)}" value="${esc(s.name)}" /></label>
+                    <label><span>Short</span><input type="text" data-se-short="${esc(s.id)}" value="${esc(s.short)}" /></label>
+                    <label><span>Base km</span><input type="number" step="0.5" min="0" data-se-base="${esc(s.id)}" value="${Number(s.baseKm || 0)}" /></label>
+                    <label><span>Max km</span><input type="number" step="10" min="100" max="2000" data-se-max="${esc(s.id)}" value="${st.maxKm}" /></label>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:7px;">
+                    <button type="button" class="btn btn-sm btn-primary" data-se-save="${esc(s.id)}">Save</button>
+                    <button type="button" class="btn btn-sm" data-se-retire="${esc(s.id)}">${s.retired ? "Restore" : "Retire"}</button>
+                    <button type="button" class="btn btn-sm btn-danger" data-se-del="${esc(s.id)}">Delete</button>
+                  </div>
+                </div>
+              ` : ""}
+            </div>`;
+        };
+
+        const addFormHtml = shoeAddOpen ? `
+          <div class="shoe-add-form">
+            <div class="shoe-edit-grid">
+              <label style="grid-column:1/-1;"><span>Shoe Name</span><input id="newShoeName" type="text" placeholder="e.g. Nike Pegasus 41" /></label>
+              <label><span>Starting km</span><input id="newShoeBase" type="number" step="1" min="0" value="0" /></label>
+              <label><span>Max km</span><input id="newShoeMax" type="number" step="50" min="100" max="2000" value="650" /></label>
+            </div>
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <button id="saveNewShoeBtn" type="button" class="btn btn-sm btn-primary">Add Shoe</button>
+              <button id="cancelNewShoeBtn" type="button" class="btn btn-sm">Cancel</button>
+            </div>
+          </div>
+        ` : "";
+
+        body.innerHTML = `
+          <div class="shoe-list tabular">
+            ${activeShoes.length ? activeShoes.map(renderShoeRow).join("") : `<div style="font-size:0.74rem; color:var(--muted); padding:6px 2px;">No active shoes. Tap + Add Shoe below.</div>`}
+          </div>
+          ${showRetiredShoes && retiredShoes.length ? `
+            <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
+              <div class="feel-kicker" style="margin-bottom:6px;">Retired (${retiredShoes.length})</div>
+              <div class="shoe-list tabular">${retiredShoes.map(renderShoeRow).join("")}</div>
+            </div>
+          ` : ""}
+          ${addFormHtml}
+          <div class="row-between" style="margin-top:9px; padding-top:8px; border-top:1px dashed var(--border);">
+            <button id="toggleAddShoeBtn" type="button" class="btn btn-sm">${shoeAddOpen ? "Close Form" : "+ Add Shoe"}</button>
+            ${retiredShoes.length ? `<button id="toggleRetiredBtn" type="button" class="btn btn-sm">${showRetiredShoes ? "Hide Retired" : `Retired (${retiredShoes.length})`}</button>` : `<span style="font-size:0.64rem; color:var(--muted);">Auto-sums tagged runs</span>`}
+          </div>
+        `;
+
+        // Bind interactive controls inside Shoe Rotation drawer
+        const addToggle = document.getElementById("toggleAddShoeBtn");
+        if (addToggle) addToggle.onclick = () => { shoeAddOpen = !shoeAddOpen; shoeEditId = null; renderAll(); };
+        const retToggle = document.getElementById("toggleRetiredBtn");
+        if (retToggle) retToggle.onclick = () => { showRetiredShoes = !showRetiredShoes; renderAll(); };
+
+        const cancelNew = document.getElementById("cancelNewShoeBtn");
+        if (cancelNew) cancelNew.onclick = () => { shoeAddOpen = false; renderAll(); };
+        const saveNew = document.getElementById("saveNewShoeBtn");
+        if (saveNew) {
+          saveNew.onclick = () => {
+            const nm = (document.getElementById("newShoeName").value || "").trim();
+            if (!nm) { showToast("Enter a shoe name"); return; }
+            const bKm = Math.max(0, Number(document.getElementById("newShoeBase").value) || 0);
+            const mKm = clamp(Number(document.getElementById("newShoeMax").value) || 650, 100, 2000);
+            const shortNm = nm.split(/\s+/).slice(-2).join(" ").slice(0, 16) || nm.slice(0, 14);
+            ensureStateShoes();
+            state.shoes.push({ id: `shoe-${Date.now()}`, name: nm, short: shortNm, baseKm: bKm, maxKm: mKm, tag: "Run", retired: false });
+            shoeAddOpen = false;
+            saveState();
+            renderAll();
+            showToast(`Added ${nm}`);
+          };
+        }
+
+        body.querySelectorAll("[data-shoe-ed]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.shoeEd;
+            shoeEditId = shoeEditId === id ? null : id;
+            shoeAddOpen = false;
+            renderAll();
+          };
+        });
+        body.querySelectorAll("[data-se-save]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.seSave;
+            ensureStateShoes();
+            const target = state.shoes.find((x) => x.id === id);
+            if (!target) return;
+            const nIn = body.querySelector(`[data-se-name="${id}"]`);
+            const sIn = body.querySelector(`[data-se-short="${id}"]`);
+            const bIn = body.querySelector(`[data-se-base="${id}"]`);
+            const mIn = body.querySelector(`[data-se-max="${id}"]`);
+            if (nIn && nIn.value.trim()) target.name = nIn.value.trim();
+            if (sIn && sIn.value.trim()) target.short = sIn.value.trim();
+            if (bIn) target.baseKm = Math.max(0, Number(bIn.value) || 0);
+            if (mIn) target.maxKm = clamp(Number(mIn.value) || 650, 100, 2000);
+            shoeEditId = null;
+            saveState();
+            renderAll();
+            showToast(`Updated ${target.short}`);
+          };
+        });
+        body.querySelectorAll("[data-se-retire]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.seRetire;
+            ensureStateShoes();
+            const target = state.shoes.find((x) => x.id === id);
+            if (!target) return;
+            target.retired = !target.retired;
+            shoeEditId = null;
+            saveState();
+            renderAll();
+            showToast(target.retired ? `Retired ${target.short}` : `Restored ${target.short}`);
+          };
+        });
+        body.querySelectorAll("[data-se-del]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.seDel;
+            ensureStateShoes();
+            const target = state.shoes.find((x) => x.id === id);
+            state.shoes = state.shoes.filter((x) => x.id !== id);
+            if (isObj(state.runShoes)) {
+              Object.keys(state.runShoes).forEach((k) => { if (state.runShoes[k] === id) delete state.runShoes[k]; });
+            }
+            shoeEditId = null;
+            saveState();
+            renderAll();
+            showToast(`Removed ${target ? target.short : "shoe"}`);
+          };
+        });
       }
 
       function renderAll() {
@@ -4924,7 +5329,7 @@
         document.getElementById("setZ2Preview").textContent = `Z2 Cap ≤ ${z2Cap} bpm (Max ${maxHr} / RHR ${valid7dRhr})`;
         updateSyncFreshnessUI();
 
-        // Tab 1: Overview — Brief, Pre-Run Calc, Readiness Strip, 7-Day Week Strip, 3 Rings, Goal Pace Bar & Last Run Bar
+        // Tab 1: Overview — Brief, Pre-Run Calc, Readiness Strip, 7-Day Week Strip, 3 Rings, Goal Pace Bar, Last Run & Shoe Rotation
         const briefCtx = renderBrief(runs, baseRuns, state.recovery, z2Cap, todayIso, valid7dRhr);
         renderPreRunCalc(briefCtx);
         renderReadinessStrip(state.recovery, todayIso, valid7dRhr);
@@ -4959,6 +5364,7 @@
 
         renderGoalPaceStrip(baseRuns, goalSec, goalLbl);
         renderLastRunStrip(runs, z2Cap, maxHr);
+        renderShoeStrip(runs);
 
         // Tabs 2, 3, 4 & Inspector
         renderCharts(runs, baseRuns, planRuns, z2Cap, maxHr, activeWk, valid7dRhr, todayIso);
@@ -5008,6 +5414,44 @@
           <div class="kpi"><div class="kpi-lbl">Efficiency Factor</div><div class="kpi-val">${run.ef ? run.ef.toFixed(2) : "—"}</div></div>
           ${formExtra}
         `;
+
+        // Shoe Used Picker (persisted in state.runShoes, auto-adds run km to shoe mileage)
+        const shoeWrap = document.getElementById("rmShoeBox");
+        if (shoeWrap) {
+          const allShoes = getShoes();
+          const curShoeId = (isObj(state.runShoes) && state.runShoes[runKey]) ? state.runShoes[runKey] : "";
+          const pickList = allShoes.filter((s) => !s.retired || s.id === curShoeId);
+          const curShoe = curShoeId ? allShoes.find((s) => s.id === curShoeId) : null;
+          const curStats = curShoe ? getShoeStats(curShoe, state.runs) : null;
+
+          shoeWrap.innerHTML = `
+            <div class="row-between" style="margin-bottom:6px;">
+              <span class="feel-kicker">Shoe Used</span>
+              <span class="feel-saved" style="color:${curShoe ? "var(--te-orange)" : "var(--muted)"};">
+                ${curShoe ? `${esc(curShoe.short)} · ${curStats.totalKm.toFixed(1)} km` : "Tap to pick shoe"}
+              </span>
+            </div>
+            <div class="shoe-pills">
+              ${pickList.map((s) => {
+                const st = getShoeStats(s, state.runs);
+                const on = s.id === curShoeId;
+                return `<button type="button" class="shoe-pill ${on ? "active" : ""}" data-rm-shoe="${esc(s.id)}">
+                  <span class="shoe-pill-name">${esc(s.short)}</span>
+                  <span class="shoe-pill-km">${st.totalKm.toFixed(0)}k</span>
+                </button>`;
+              }).join("")}
+            </div>
+          `;
+
+          shoeWrap.querySelectorAll("[data-rm-shoe]").forEach((btn) => {
+            btn.onclick = () => {
+              const picked = btn.dataset.rmShoe;
+              const nextId = picked === curShoeId ? "" : picked;
+              assignRunShoe(runKey, nextId);
+              openRunModal(runKey);
+            };
+          });
+        }
 
         // Run Feel Tag + 1-Line Note (auto-saved to state.runNotes)
         const feelWrap = document.getElementById("rmFeelBox");
@@ -5556,6 +6000,15 @@
           preRunOpen = !preRunOpen;
           renderAll();
         };
+
+        // Shoe Rotation Collapsible Strip Toggle
+        const shoeToggleBtn = document.getElementById("shoeToggleBtn");
+        if (shoeToggleBtn) {
+          shoeToggleBtn.onclick = () => {
+            shoeStripOpen = !shoeStripOpen;
+            renderAll();
+          };
+        }
         const stepPreRunKm = (delta) => {
           const strip = document.getElementById("preRunStrip");
           const cur = preRunCustomKm != null ? preRunCustomKm : Number(strip.dataset.planKm || 6);
