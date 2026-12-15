@@ -2,6 +2,14 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-15] — Shoe Rotation Tracker & Post-Run 1-Tap Shoe Picker (`d6e24fb`)
+
+### Added
+- **Preloaded 5-Shoe Rotation (`index.html`, `SEED_SHOES`)**: Seeded with your exact Strava gear mileages (**Adidas Adizero Evo SL** `456 km`, **ASICS Novablast 5 Midnight/Orange** `479 km`, **ASICS Superblast 3 Cobalt** `215 km`, **Nike Vaporfly Next% 3 Vivid Purple** `5 km`, and **ASICS NovaBlast 3** `623 km`), persisted locally in `state.shoes` & `state.runShoes` without needing Garmin gear setup.
+- **Instant Post-Run Shoe Picker (`index.html` — Today's Run Brief)**: As soon as a completed run syncs for today, **Today's Run Brief** displays a 1-tap **`Which shoe did you run in?`** pill strip; picking a shoe adds today's km live and collapses to a clean 1-line summary with a `Change` option.
+- **Run Details Shoe Selector & Last Run Hint (`index.html`)**: Added a **`Shoe Used`** 1-tap picker inside the **Run Details** bottom sheet so any past or current run can be tagged or reassigned anytime, plus a live shoe badge (or `+ Pick Shoe` accent hint when untagged) on the Overview **Last Run** bar.
+- **Collapsible Shoe Rotation Drawer (`index.html` — Overview tab)**: Compact 1-line hardware strip below **Last Run** that expands to show wear progress bars (emerald / amber / rose), live `total / max km`, inline **`+ Add Shoe`**, and per-shoe **`Edit` / `Retire` / `Delete`** controls.
+
 ## [2026-12-14] — Swipe-Down Sheets, Tappable Mileage Bars, Accent Switcher & Run Feel Notes (`2606e68`)
 
 ### Added
