@@ -2,6 +2,12 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-18] — Expandable Recovery Day Breakdown & Enhanced Run Split Bars (`d0a20c6`)
+
+### Added
+- **Expandable 14-Day Recovery Log Drawer (`index.html` — Recovery tab, `renderRecoveryTab`)**: Tapping any date row smoothly toggles a recessed inline breakdown directly underneath with a 3-color **Sleep Stages** bar (**Deep** / **REM** / **Light** durations), **Steps**, color-coded **Avg Stress**, **Body Battery Charged / Drained** (plus low), and that day's **7d RHR Baseline** delta.
+- **Enhanced Km Split Bars & Fastest-Km Highlight (`index.html` — Run Details modal, `openRunModal`)**: Highlights the fastest full km in emerald (`K# ★` + tinted row frame), adds per-km pace delta vs. run average (`-10s` / `+4s`), flags late-run HR climbs (`≥ +8 bpm` vs. K1 with `↑`), and cleanly dims short finish tail laps (`< 0.5 km`) while excluding them from Fastest 1K/3K/5K and Negative Split calculations.
+
 ## [2026-12-18] — Recovery Sparklines, Steps/Stress Bar, Midnight Cleanup, FIT Cache & Rolling 7d RHR (`0320257`)
 
 ### Added
