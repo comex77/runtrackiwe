@@ -2,6 +2,17 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-18] — Recovery Sparklines, Steps/Stress Bar, Midnight Cleanup, FIT Cache & Rolling 7d RHR (`0320257`)
+
+### Added
+- **14-Day RHR & HRV Dual Sparkline (`index.html` — Recovery tab, `#recTrendStrip`, `buildRecSparkSvg`)**: Added an OP-1 style dual recessed sparkline strip above the 14-Day Recovery Log showing chronological 14-day RHR (accent stroke, dashed 7-day baseline, rose dots on `+3 bpm` elevated days) and HRV (emerald stroke with shaded personal balanced band), plus elevated RHR highlighting in the table.
+- **Daily Steps & Avg Stress Micro-Bar (`index.html` — Recovery tab, `#recActivityStrip`)**: Surfaces live daily **Steps** and color-coded **Avg Stress** (Low / Normal / Moderate / High) with 7-day averages inside **Recovery & Readiness Detail** without adding extra cards or Overview clutter.
+- **FIT File Edge & Isolate Caching (`worker/index.js`, `readCachedFit` / `writeCachedFit`)**: Caches decoded km splits and cardiac drift by `activityId` in isolate memory and Cloudflare's Cache API (`caches.default`, 30-day TTL) — making repeat syncs dramatically faster, cutting Garmin API downloads, and allowing older runs beyond the latest 10 to retain full splits & drift.
+- **Rolling 7-Day RHR Baseline Computation (`worker/index.js`)**: Automatically computes the true trailing 7-day RHR baseline (`resting_hr_avg_7d`, excluding partial-wear nights) for every historical day where Garmin omits it.
+
+### Fixed
+- **Midnight "Awaiting Sleep" Cleanup (`index.html`, `renderRecoveryTab`)**: Suppresses completely empty post-midnight `today` rows from the 14-Day Recovery Log so all 14 rows stay populated with real data (showing `14 days · <Date> awaiting` in `#recDaysPill`), and labels incomplete today rows `Awaiting sleep` instead of `Valid`.
+
 ## [2026-12-17] — `garmin-sync` Worker: Full 14–28 Day RHR Fix (`73485fb`)
 
 ### Fixed
