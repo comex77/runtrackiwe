@@ -2,6 +2,11 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-17] — White OP-1 Dot-Matrix Runner App Icon (`5edc26b`)
+
+### Changed
+- **App Icon (`icon.jpg`, `index.html`, `manifest.json`)**: Switched the OP-1 Dot-Matrix Runner icon to a crisp pure white background (`#ffffff`) with matte charcoal body dots and TE orange head/motion trails (`512×512`, `30.6 KB` optimized progressive JPEG), updated `.brand-icon` background to `#ffffff`, and bumped cache-busting links to `?v=3`.
+
 ## [2026-12-15] — Shoe Rotation Tracker & Post-Run 1-Tap Shoe Picker (`d6e24fb`)
 
 ### Added
