@@ -21,9 +21,60 @@ const CORS_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
 };
 
-// In-memory JWT cache per Worker isolate (Personal API JWTs last 24h)
+// In-memory JWT & decoded FIT caches per Worker isolate (Personal API JWTs last 24h)
 let cachedJwt = null;
 let cachedJwtExpiresAt = 0;
+const fitMemoryCache = new Map();
+const FIT_CACHE_MAX_ITEMS = 120;
+const FIT_CACHE_TTL_S = 30 * 24 * 60 * 60; // 30 days (completed run FIT files are immutable)
+
+function fitCacheKey(id) {
+  return new Request(`https://fit-cache.garmin-sync.internal/v1/activity/${id}`, { method: 'GET' });
+}
+
+async function readCachedFit(id) {
+  if (fitMemoryCache.has(id)) {
+    return fitMemoryCache.get(id);
+  }
+  if (typeof caches !== 'undefined' && caches?.default) {
+    try {
+      const hit = await caches.default.match(fitCacheKey(id));
+      if (hit) {
+        const parsed = await hit.json();
+        if (parsed && Array.isArray(parsed.splits)) {
+          fitMemoryCache.set(id, parsed);
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore cache read error and fall back to Garmin fetch
+    }
+  }
+  return null;
+}
+
+function writeCachedFit(id, entry, ctx) {
+  if (!id || !entry || !Array.isArray(entry.splits) || entry.splits.length === 0) return;
+  if (fitMemoryCache.size >= FIT_CACHE_MAX_ITEMS) {
+    const oldestKey = fitMemoryCache.keys().next().value;
+    if (oldestKey !== undefined) fitMemoryCache.delete(oldestKey);
+  }
+  fitMemoryCache.set(id, entry);
+  if (typeof caches !== 'undefined' && caches?.default) {
+    try {
+      const resp = new Response(JSON.stringify(entry), {
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': `public, max-age=${FIT_CACHE_TTL_S}`,
+        },
+      });
+      const putPromise = caches.default.put(fitCacheKey(id), resp).catch(() => {});
+      if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(putPromise);
+    } catch {
+      // Ignore cache write error
+    }
+  }
+}
 
 // --- Admin PIN Constant-Time Verification -----------------------------------
 async function verifyPin(sent, expected) {
@@ -492,7 +543,7 @@ function extractHrZonesFromActivity(a) {
 
 // --- Main Worker Handler ----------------------------------------------------
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
@@ -575,22 +626,42 @@ export default {
       garminGet(`/metrics-service/metrics/maxmet/daily/${PLAN_SYNC_START}/${today}`, token, env),
     ]);
 
-    // 2. Download & decode .FIT files for true km-by-km laps (<= 10 subrequests)
+    // 2. Cache-first .FIT lap decode (checks isolate + Cloudflare edge cache for all runs;
+    //    downloads up to SPLIT_FETCH_LIMIT uncached runs per request)
     const rawActivities = unwrapList(actRes.data, ['activities']);
-    const fitTargets = rawActivities.slice(0, SPLIT_FETCH_LIMIT);
+    const detailById = new Map();
+    const uncachedIds = [];
+    let fitCacheHits = 0;
 
-    const fitResults = await Promise.all(
-      fitTargets.map(async (act) => {
+    const cacheChecks = await Promise.all(
+      rawActivities.map(async (act) => {
         const id = act?.activityId;
-        if (!id) return { id: null, status: 0, splits: [], drift: null };
+        if (!id) return { id: null, hit: null };
+        const hit = await readCachedFit(id);
+        return { id, hit };
+      })
+    );
 
+    for (const { id, hit } of cacheChecks) {
+      if (!id) continue;
+      if (hit) {
+        fitCacheHits++;
+        detailById.set(id, { id, status: 200, cached: true, splits: hit.splits, drift: hit.drift });
+      } else {
+        uncachedIds.push(id);
+      }
+    }
+
+    const downloadIds = uncachedIds.slice(0, SPLIT_FETCH_LIMIT);
+    const fitDownloads = await Promise.all(
+      downloadIds.map(async (id) => {
         const fileRes = await garminGetBytes(
           `/download-service/files/activity/${id}`,
           token,
           env
         );
         if (!fileRes.ok || !fileRes.bytes) {
-          return { id, status: fileRes.status, splits: [], drift: null };
+          return { id, status: fileRes.status, cached: false, splits: [], drift: null };
         }
 
         try {
@@ -598,14 +669,22 @@ export default {
           const parsedSplits = fitBytes ? parseFitLaps(fitBytes) : [];
           const drift = computeCardiacDrift(parsedSplits);
           const cleanSplits = parsedSplits.map(({ _distM, _speedMps, ...rest }) => rest);
-          return { id, status: fileRes.status, splits: cleanSplits, drift };
+          if (cleanSplits.length > 0) {
+            writeCachedFit(id, { splits: cleanSplits, drift }, ctx);
+          }
+          return { id, status: fileRes.status, cached: false, splits: cleanSplits, drift };
         } catch {
-          return { id, status: fileRes.status, splits: [], drift: null };
+          return { id, status: fileRes.status, cached: false, splits: [], drift: null };
         }
       })
     );
 
-    const detailById = new Map(fitResults.map((d) => [d.id, d]));
+    for (const d of fitDownloads) {
+      detailById.set(d.id, d);
+    }
+    const latestFit = rawActivities[0]?.activityId
+      ? detailById.get(rawActivities[0].activityId) || null
+      : null;
 
     // 3. Normalize running activities
     const runs = rawActivities
@@ -928,6 +1007,30 @@ export default {
       })
       .sort((a, b) => (a.date < b.date ? 1 : -1));
 
+    // 4c. Fill rolling 7-day RHR baseline for every day where Garmin omitted it
+    for (const rec of recovery) {
+      if (rec.resting_hr_avg_7d != null || !rec.date) continue;
+      const curMs = Date.parse(`${rec.date}T00:00:00Z`);
+      if (Number.isNaN(curMs)) continue;
+      const winValid = [];
+      const winAny = [];
+      for (const cand of recovery) {
+        if (cand.resting_hr == null || !cand.date) continue;
+        const candMs = Date.parse(`${cand.date}T00:00:00Z`);
+        const deltaDays = Math.round((curMs - candMs) / 86400000);
+        if (deltaDays >= 0 && deltaDays <= 6) {
+          winAny.push(cand.resting_hr);
+          if (!cand.partial_wear) winValid.push(cand.resting_hr);
+        }
+      }
+      const pool = winValid.length >= 2 ? winValid : winAny;
+      if (pool.length >= 2) {
+        rec.resting_hr_avg_7d = Math.round(
+          pool.reduce((sum, v) => sum + v, 0) / pool.length
+        );
+      }
+    }
+
     // 5. VO2 Max history
     const vo2Map = new Map();
     for (const item of unwrapList(vo2Res.data)) {
@@ -965,9 +1068,8 @@ export default {
     };
 
     if (debugMode) {
-      const latestFit = fitResults[0] || null;
       payload.debug = {
-        worker_version: '2026-12-17-rhr-v2',
+        worker_version: '2026-12-18-rhr-fitcache-v3',
         auth_mode: auth.mode,
         admin_pin_configured: Boolean((env.ADMIN_PIN || '').trim()),
         window: { from: PLAN_SYNC_START, short_from: shortStart, to_myt: today },
@@ -986,6 +1088,8 @@ export default {
         daily_summaries_v2_rows: v2SummaryRows.length,
         daily_summaries_v2_keys: v2SummaryRows[0] && typeof v2SummaryRows[0] === 'object' ? Object.keys(v2SummaryRows[0]) : [],
         rhr_backfill_calls: missingRhrDates.length,
+        fit_cache_hits: fitCacheHits,
+        fit_downloads: fitDownloads.length,
         latest_run_splits_count: latestFit?.splits?.length ?? 0,
         latest_run_drift: latestFit?.drift ?? null,
         counts: {
@@ -995,6 +1099,7 @@ export default {
           runs_with_drift: runs.filter((r) => r.cardiac_drift_pct != null).length,
           recovery_days: recovery.length,
           recovery_days_with_rhr: recovery.filter((r) => r.resting_hr != null).length,
+          recovery_days_with_rhr7d: recovery.filter((r) => r.resting_hr_avg_7d != null).length,
           vo2max_points: vo2max_history.length,
         },
       };

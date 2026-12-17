@@ -467,6 +467,42 @@
     .c-amber   { color: var(--amber) !important; }
     .c-rose    { color: var(--rose) !important; }
 
+    /* Recovery Daily Load (Steps + Stress) Micro-Strip */
+    .rec-activity-strip {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+      margin-top: 8px;
+    }
+    .rec-act-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      box-shadow: var(--recess); padding: 7px 10px; min-width: 0;
+    }
+    .rec-act-left { display: flex; flex-direction: column; min-width: 0; }
+    .rec-act-lbl { font-size: 0.59rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .rec-act-sub { font-size: 0.63rem; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .rec-act-val { font-size: 0.92rem; font-weight: 900; color: var(--text); white-space: nowrap; flex-shrink: 0; }
+
+    /* 14-Day RHR & HRV Dual Sparkline Strip */
+    .rec-trends-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      margin-bottom: 11px;
+    }
+    .rec-trend-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      box-shadow: var(--recess); padding: 8px 10px 7px; min-width: 0;
+    }
+    .rec-trend-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+      margin-bottom: 5px;
+    }
+    .rec-trend-lbl { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .rec-trend-val { font-size: 0.84rem; font-weight: 900; color: var(--text); white-space: nowrap; }
+    .rec-trend-svg { display: block; width: 100%; height: 34px; overflow: visible; }
+    .rec-trend-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: 4px; font-size: 0.6rem; font-weight: 700; color: var(--muted);
+    }
+
     /* =========================================================================
        PERFORMANCE RINGS & KPI GRIDS
        ========================================================================= */
@@ -1988,6 +2024,7 @@
           <span id="recBaselinePill" class="pill pill-emerald tabular">7d Valid RHR: --</span>
         </div>
         <div id="recDetailGrid" class="rec-grid-5 tabular"></div>
+        <div id="recActivityStrip" class="rec-activity-strip tabular hidden"></div>
         <div id="recHrvBandNote" style="margin-top:10px; font-size:0.72rem; color:var(--muted);">
           Personal HRV Baseline &amp; 7-Day RHR Guard active — unworn nights excluded from averages.
         </div>
@@ -1999,6 +2036,7 @@
           <span class="card-title">14-Day Recovery Log</span>
           <span id="recDaysPill" class="pill pill-cyan tabular">0 days</span>
         </div>
+        <div id="recTrendStrip" class="rec-trends-grid tabular hidden"></div>
         <div class="table-wrap table-bordered">
           <table class="tabular">
             <thead>
@@ -2334,13 +2372,13 @@
           }
         ],
         recovery: [
-          { date: "2026-11-29", sleep_score: 83, sleep_min: 361, body_battery_wake: 84, body_battery_charged: 79, resting_hr: 52, hrv: 67, hrv_status: "BALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, worn_min: 1380 },
-          { date: "2026-11-28", sleep_score: 50, sleep_min: 261, body_battery_wake: 47, body_battery_charged: 36, resting_hr: 52, hrv: 55, hrv_status: "UNBALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, worn_min: 1320 },
-          { date: "2026-11-27", sleep_score: 30, sleep_min: 126, body_battery_wake: 33, body_battery_charged: 22, resting_hr: 53, hrv: 64, hrv_status: "BALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, worn_min: 1390 },
-          { date: "2026-11-26", sleep_score: null, sleep_min: null, body_battery_wake: null, resting_hr: 57, hrv: null, worn_min: 480, partial_wear: true },
-          { date: "2026-11-25", sleep_score: 74, sleep_min: 408, body_battery_wake: 80, body_battery_charged: 61, resting_hr: 52, hrv: 62, hrv_status: "BALANCED", worn_min: 1340 },
-          { date: "2026-11-24", sleep_score: 76, sleep_min: 424, body_battery_wake: 82, body_battery_charged: 58, resting_hr: 52, hrv: 59, hrv_status: "BALANCED", worn_min: 1410 },
-          { date: "2026-11-23", sleep_score: 82, sleep_min: 455, body_battery_wake: 88, body_battery_charged: 64, resting_hr: 51, hrv: 61, hrv_status: "BALANCED", worn_min: 1425 }
+          { date: "2026-11-29", sleep_score: 83, sleep_min: 361, body_battery_wake: 84, body_battery_charged: 79, resting_hr: 52, hrv: 67, hrv_status: "BALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, steps: 9840, stress_avg: 24, worn_min: 1380 },
+          { date: "2026-11-28", sleep_score: 50, sleep_min: 261, body_battery_wake: 47, body_battery_charged: 36, resting_hr: 52, hrv: 55, hrv_status: "UNBALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, steps: 6420, stress_avg: 34, worn_min: 1320 },
+          { date: "2026-11-27", sleep_score: 30, sleep_min: 126, body_battery_wake: 33, body_battery_charged: 22, resting_hr: 53, hrv: 64, hrv_status: "BALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, steps: 11250, stress_avg: 31, worn_min: 1390 },
+          { date: "2026-11-26", sleep_score: null, sleep_min: null, body_battery_wake: null, resting_hr: 57, hrv: null, steps: 3210, stress_avg: 29, worn_min: 480, partial_wear: true },
+          { date: "2026-11-25", sleep_score: 74, sleep_min: 408, body_battery_wake: 80, body_battery_charged: 61, resting_hr: 52, hrv: 62, hrv_status: "BALANCED", steps: 8740, stress_avg: 26, worn_min: 1340 },
+          { date: "2026-11-24", sleep_score: 76, sleep_min: 424, body_battery_wake: 82, body_battery_charged: 58, resting_hr: 52, hrv: 59, hrv_status: "BALANCED", steps: 7190, stress_avg: 22, worn_min: 1410 },
+          { date: "2026-11-23", sleep_score: 82, sleep_min: 455, body_battery_wake: 88, body_battery_charged: 64, resting_hr: 51, hrv: 61, hrv_status: "BALANCED", steps: 10430, stress_avg: 21, worn_min: 1425 }
         ],
         vo2max_history: SEED_VO2
       };
@@ -2653,6 +2691,8 @@
               hrv_status: null,
               hrv_baseline_low: null,
               hrv_baseline_high: null,
+              steps: null,
+              stress_avg: null,
               worn_min: null,
               partial_wear_raw: false,
               partial_wear: false,
@@ -2844,6 +2884,22 @@
               const n = toNum(v); return n !== null && n > 10 && n < 250 ? Math.round(n) : null;
             });
             if (h) d.hrv_baseline_high = h.val;
+          }
+
+          // --- Daily Steps & Avg Stress ---
+          if (d.steps === null) {
+            const h = pickFromScopes(scopes, ["steps", "totalSteps", "total_steps"], (v) => {
+              const n = toNum(isObj(v) ? v.value : v);
+              return n !== null && n >= 0 && n <= 200000 ? Math.round(n) : null;
+            });
+            if (h) d.steps = h.val;
+          }
+          if (d.stress_avg === null) {
+            const h = pickFromScopes(scopes, ["stress_avg", "averageStressLevel", "avgLevel", "avgStress", "overallStressLevel"], (v) => {
+              const n = toNum(v);
+              return n !== null && n > 0 && n <= 100 ? Math.round(n) : null;
+            });
+            if (h) d.stress_avg = h.val;
           }
 
           // --- Wear Minutes & Raw Partial Flag ---
@@ -4914,17 +4970,170 @@
         });
       }
 
+      function buildRecSparkSvg(series, opts) {
+        const valid = series.filter((p) => p.v != null && isFinite(p.v));
+        if (valid.length < 2) {
+          return `<div style="height:34px; display:flex; align-items:center; font-size:0.62rem; color:var(--muted);">Need 2+ days</div>`;
+        }
+        const W = 140, H = 34, PX = 4, PY = 5;
+        let lo = Math.min(...valid.map((p) => p.v));
+        let hi = Math.max(...valid.map((p) => p.v));
+        if (opts.baseline != null) { lo = Math.min(lo, opts.baseline); hi = Math.max(hi, opts.baseline); }
+        if (opts.bandLow != null && opts.bandHigh != null) {
+          lo = Math.min(lo, opts.bandLow);
+          hi = Math.max(hi, opts.bandHigh);
+        }
+        if (hi - lo < 4) { lo -= 2; hi += 2; }
+        const span = Math.max(1, hi - lo);
+        const xOf = (idx) => series.length <= 1 ? W / 2 : PX + (idx / (series.length - 1)) * (W - PX * 2);
+        const yOf = (val) => PY + (1 - (val - lo) / span) * (H - PY * 2);
+
+        const bandSvg = (opts.bandLow != null && opts.bandHigh != null)
+          ? (() => {
+              const yTop = yOf(opts.bandHigh);
+              const yBot = yOf(opts.bandLow);
+              const bh = Math.max(2, yBot - yTop);
+              return `<rect x="${PX}" y="${yTop.toFixed(1)}" width="${W - PX * 2}" height="${bh.toFixed(1)}" rx="2" fill="var(--emerald)" opacity="0.13"/>`;
+            })()
+          : "";
+
+        const baseSvg = opts.baseline != null
+          ? `<line x1="${PX}" y1="${yOf(opts.baseline).toFixed(1)}" x2="${W - PX}" y2="${yOf(opts.baseline).toFixed(1)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2.5 2.5" opacity="0.55"/>`
+          : "";
+
+        const pts = valid.map((p) => `${xOf(p.i).toFixed(1)},${yOf(p.v).toFixed(1)}`).join(" ");
+        const last = valid[valid.length - 1];
+        const flagDots = opts.warnAbove != null
+          ? valid
+              .filter((p) => p !== last && p.v >= opts.warnAbove)
+              .map((p) => `<circle cx="${xOf(p.i).toFixed(1)}" cy="${yOf(p.v).toFixed(1)}" r="2" fill="var(--rose)"/>`)
+              .join("")
+          : "";
+        const lastColor = (opts.warnAbove != null && last.v >= opts.warnAbove) ? "var(--rose)" : opts.stroke;
+
+        return `<svg class="rec-trend-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+          ${bandSvg}
+          ${baseSvg}
+          <polyline fill="none" stroke="${opts.stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
+          ${flagDots}
+          <circle cx="${xOf(last.i).toFixed(1)}" cy="${yOf(last.v).toFixed(1)}" r="2.7" fill="${lastColor}" stroke="var(--surface)" stroke-width="1"/>
+        </svg>`;
+      }
+
       function renderRecoveryTab(recs, todayIso, valid7dRhr) {
         document.getElementById("recBaselinePill").textContent = `7d Valid RHR: ${valid7dRhr} bpm`;
         document.getElementById("recDetailGrid").innerHTML = buildRecoveryTilesHtml(recs, todayIso, valid7dRhr, true);
+
+        // Daily Load (Steps + Avg Stress) micro-strip
+        const actEl = document.getElementById("recActivityStrip");
+        const mSteps = resolveMetric(recs, todayIso, (r) => r.steps);
+        const mStress = resolveMetric(recs, todayIso, (r) => r.stress_avg);
+        if (mSteps.val != null || mStress.val != null) {
+          const validSteps7 = recs.filter((r) => r.steps != null && r.steps > 0).slice(0, 7);
+          const avgSteps7 = validSteps7.length >= 2
+            ? Math.round(validSteps7.reduce((s, r) => s + r.steps, 0) / validSteps7.length)
+            : null;
+          const stepsFmt = mSteps.val != null ? mSteps.val.toLocaleString("en-US") : "—";
+          const avgStepsStr = avgSteps7 != null
+            ? `7d avg ${avgSteps7 >= 1000 ? `${(avgSteps7 / 1000).toFixed(1)}k` : avgSteps7}`
+            : "Daily steps";
+          const stepsSub = mSteps.tag ? `${mSteps.tag} · ${avgStepsStr}` : avgStepsStr;
+
+          const validStress7 = recs.filter((r) => r.stress_avg != null && r.stress_avg > 0).slice(0, 7);
+          const avgStress7 = validStress7.length >= 2
+            ? Math.round(validStress7.reduce((s, r) => s + r.stress_avg, 0) / validStress7.length)
+            : null;
+          const sv = mStress.val;
+          const stressCls = sv == null ? "" : sv <= 25 ? "c-emerald" : sv <= 40 ? "" : sv <= 60 ? "c-amber" : "c-rose";
+          const stressLbl = sv == null ? "No data" : sv <= 25 ? "Low" : sv <= 40 ? "Normal" : sv <= 60 ? "Moderate" : "High";
+          const stressBase = avgStress7 != null ? `7d avg ${avgStress7}` : stressLbl;
+          const stressSub = mStress.tag ? `${mStress.tag} · ${stressBase}` : `${stressLbl}${avgStress7 != null ? ` · 7d ${avgStress7}` : ""}`;
+
+          actEl.innerHTML = `
+            <div class="rec-act-pill">
+              <div class="rec-act-left">
+                <span class="rec-act-lbl">Steps</span>
+                <span class="rec-act-sub ${mSteps.tag ? "c-cyan" : ""}">${stepsSub}</span>
+              </div>
+              <span class="rec-act-val">${stepsFmt}</span>
+            </div>
+            <div class="rec-act-pill">
+              <div class="rec-act-left">
+                <span class="rec-act-lbl">Avg Stress</span>
+                <span class="rec-act-sub ${mStress.tag ? "c-cyan" : ""}">${stressSub}</span>
+              </div>
+              <span class="rec-act-val ${stressCls}">${sv != null ? sv : "—"}</span>
+            </div>
+          `;
+          actEl.classList.remove("hidden");
+        } else {
+          actEl.innerHTML = "";
+          actEl.classList.add("hidden");
+        }
 
         const hrvBandRec = recs.find((r) => r.hrv_baseline_low && r.hrv_baseline_high);
         document.getElementById("recHrvBandNote").textContent = hrvBandRec
           ? `Personal HRV Balanced Band: ${hrvBandRec.hrv_baseline_low}–${hrvBandRec.hrv_baseline_high} ms · Valid 7-day RHR baseline: ${valid7dRhr} bpm (unworn nights excluded).`
           : `Valid 7-day RHR baseline: ${valid7dRhr} bpm · Partial-wear nights are flagged and excluded from RHR averages.`;
 
-        const last14 = recs.slice(0, 14);
-        document.getElementById("recDaysPill").textContent = `${last14.length} days`;
+        // Midnight Awaiting-Sleep Cleanup: hide completely blank today row so 14 full days remain visible
+        const isEmptyRow = (r) =>
+          r && r.sleep_score == null && r.sleep_min == null && r.body_battery == null && r.resting_hr == null && r.hrv == null;
+        const awaitingToday = recs.length > 0 && recs[0].date === todayIso && isEmptyRow(recs[0]);
+        const visibleRecs = awaitingToday ? recs.slice(1) : recs;
+        const last14 = visibleRecs.slice(0, 14);
+
+        document.getElementById("recDaysPill").textContent = awaitingToday
+          ? `${last14.length} days · ${fmtDate(todayIso)} awaiting`
+          : `${last14.length} days`;
+
+        // 14-Day RHR & HRV Dual Sparkline Strip (chronological left -> right)
+        const trendEl = document.getElementById("recTrendStrip");
+        const chrono14 = last14.slice().reverse();
+        const rhrPts = chrono14.map((r, i) => ({ i, v: r.resting_hr != null ? r.resting_hr : null }));
+        const hrvPts = chrono14.map((r, i) => ({ i, v: r.hrv != null ? r.hrv : null }));
+        const rhrVals = rhrPts.filter((p) => p.v != null).map((p) => p.v);
+        const hrvVals = hrvPts.filter((p) => p.v != null).map((p) => p.v);
+
+        if (rhrVals.length >= 2 || hrvVals.length >= 2) {
+          const latestRhr = rhrVals.length ? rhrVals[rhrVals.length - 1] : null;
+          const latestHrv = hrvVals.length ? hrvVals[hrvVals.length - 1] : null;
+          const rhrElevated = latestRhr != null && valid7dRhr > 0 && latestRhr >= valid7dRhr + 3;
+          const rhrRange = rhrVals.length >= 2 ? `${Math.min(...rhrVals)}–${Math.max(...rhrVals)} bpm` : "—";
+          const hrvRange = hrvVals.length >= 2 ? `${Math.min(...hrvVals)}–${Math.max(...hrvVals)} ms` : "—";
+          const bandLow = hrvBandRec ? hrvBandRec.hrv_baseline_low : null;
+          const bandHigh = hrvBandRec ? hrvBandRec.hrv_baseline_high : null;
+
+          trendEl.innerHTML = `
+            <div class="rec-trend-box">
+              <div class="rec-trend-head">
+                <span class="rec-trend-lbl">RHR · 14D</span>
+                <span class="rec-trend-val ${rhrElevated ? "c-rose" : ""}">${latestRhr != null ? `${latestRhr} bpm` : "—"}</span>
+              </div>
+              ${buildRecSparkSvg(rhrPts, { stroke: "var(--te-orange)", baseline: valid7dRhr, warnAbove: valid7dRhr + 3 })}
+              <div class="rec-trend-foot">
+                <span>${rhrRange}</span>
+                <span>Base ${valid7dRhr}</span>
+              </div>
+            </div>
+            <div class="rec-trend-box">
+              <div class="rec-trend-head">
+                <span class="rec-trend-lbl">HRV · 14D</span>
+                <span class="rec-trend-val ${latestHrv != null && (bandLow ? latestHrv >= bandLow : latestHrv >= 57) ? "c-emerald" : "c-amber"}">${latestHrv != null ? `${latestHrv} ms` : "—"}</span>
+              </div>
+              ${buildRecSparkSvg(hrvPts, { stroke: "var(--emerald)", bandLow, bandHigh })}
+              <div class="rec-trend-foot">
+                <span>${hrvRange}</span>
+                <span>${bandLow && bandHigh ? `Band ${bandLow}–${bandHigh}` : "Overnight"}</span>
+              </div>
+            </div>
+          `;
+          trendEl.classList.remove("hidden");
+        } else {
+          trendEl.innerHTML = "";
+          trendEl.classList.add("hidden");
+        }
+
         const tbody = document.getElementById("recLogBody");
         if (!last14.length) {
           tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);">No recovery records synced yet.</td></tr>`;
@@ -4932,17 +5141,21 @@
         }
         tbody.innerHTML = last14.map((r) => {
           const bbStr = r.body_battery == null ? "—" : r.bb_is_delta ? `+${r.body_battery}` : String(r.body_battery);
-          const stPill = r.partial_wear
+          const isTodayAwaitingSleep = r.date === todayIso && r.sleep_score == null && r.sleep_min == null;
+          const stPill = isTodayAwaitingSleep
+            ? `<span class="pill pill-cyan">Awaiting sleep</span>`
+            : r.partial_wear
             ? `<span class="pill pill-amber">Partial</span>`
             : (r.sleep_score != null && r.sleep_score < 55)
             ? `<span class="pill pill-rose">Low Sleep</span>`
             : `<span class="pill pill-emerald">Valid</span>`;
+          const rhrHigh = r.resting_hr != null && valid7dRhr > 0 && r.resting_hr >= valid7dRhr + 3;
           return `<tr class="${r.partial_wear ? "partial-row" : ""}">
             <td style="font-weight:700;">${fmtDate(r.date)}</td>
             <td style="font-weight:800;" class="${r.sleep_score >= 75 ? "c-emerald" : r.sleep_score >= 55 ? "c-amber" : r.sleep_score != null ? "c-rose" : ""}">${r.sleep_score ?? "—"}</td>
             <td class="c-cyan">${fmtDurMin(r.sleep_min)}</td>
             <td class="${r.body_battery >= 70 || r.bb_is_delta ? "c-emerald" : ""}">${bbStr}</td>
-            <td>${r.resting_hr ? `${r.resting_hr}` : "—"}</td>
+            <td class="${rhrHigh ? "c-rose" : ""}" style="${rhrHigh ? "font-weight:800;" : ""}">${r.resting_hr ? `${r.resting_hr}` : "—"}</td>
             <td class="${r.hrv >= 57 ? "c-emerald" : ""}">${r.hrv ? `${r.hrv} ms` : "—"}</td>
             <td>${stPill}</td>
           </tr>`;
