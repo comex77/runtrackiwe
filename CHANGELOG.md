@@ -2,6 +2,14 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-17] — Monthly Mileage on Overview & iOS Floating Dock Scroll Fix (`2443944`)
+
+### Added
+- **Monthly Mileage Micro-Footer (`index.html` — Overview tab)**: Added a compact calendar-month mileage readout inside the **Block Progress** card (`<Mon> <YYYY> Mileage`) showing total km logged this month, run count, % of monthly planned km (or average km/run), and comparison vs. the prior month when available.
+
+### Fixed
+- **iOS Safari Fast-Scroll Floating Dock Sticking (`index.html`)**: Replaced `overflow-x: hidden` on `body` with `overflow-x: clip` (preventing WebKit from creating a nested scroll container that detaches `position: fixed; bottom` elements during fast momentum scrolling), promoted `.bottom-nav` to its own GPU compositing layer (`translate3d(0, 0, 0)`, `backface-visibility: hidden`, `will-change: transform`), and tuned `backdrop-filter` to `blur(12px)` for smooth 120fps scrolling.
+
 ## [2026-12-17] — White OP-1 Dot-Matrix Runner App Icon (`5edc26b`)
 
 ### Changed
