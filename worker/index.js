@@ -1,27 +1,1004 @@
-/**
- * garmin-sync Cloudflare Worker
- *
- * Paste your existing code from:
- * Cloudflare Dashboard -> Workers & Pages -> garmin-sync -> Edit Code
- *
- * Security reminder: keep all Garmin credentials, tokens, and admin PINs
- * in Cloudflare Dashboard -> Settings -> Variables and Secrets (via `env.*`).
- */
+// ============================================================================
+// 12-Week Aerobic Base — Cloudflare Worker (Garmin Connect Personal API)
+// Features: ApiKey -> JWT Token Exchange, personal.connectapi.garmin.com host,
+//           UTC+8 (MYT) Date Alignment, RHR (v2 + 14-day backfill) + Body Battery
+//           + Sleep DUR fallbacks, HR Zones (hrTimeInZone_1..5),
+//           True Km Splits & Cardiac Drift from FIT,
+//           Admin Settings Passphrase Verification (POST /verify-admin)
+// ============================================================================
 
-export default {
-  async fetch(request, env, ctx) {
-    return new Response(
-      JSON.stringify({
+const GARMIN_API_BASE = 'https://personal.connectapi.garmin.com';
+const TOKEN_PATH = '/personalapitoken-service/personal-api/personal-api-key/token';
+const MYT_OFFSET_MS = 8 * 60 * 60 * 1000; // UTC+8 (Malaysia Time)
+const PLAN_SYNC_START = '2026-11-16';     // Baseline week + 12-week plan start
+const SPLIT_FETCH_LIMIT = 10;             // 10 FIT downloads + 10 core = 20 subrequests (< 50 cap)
+const RHR_BACKFILL_DAYS = 14;             // Guarantee full 14-day RHR coverage
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Pin',
+  'Content-Type': 'application/json; charset=utf-8',
+};
+
+// In-memory JWT cache per Worker isolate (Personal API JWTs last 24h)
+let cachedJwt = null;
+let cachedJwtExpiresAt = 0;
+
+// --- Admin PIN Constant-Time Verification -----------------------------------
+async function verifyPin(sent, expected) {
+  if (!sent || !expected) return false;
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(sent)),
+    crypto.subtle.digest('SHA-256', enc.encode(expected)),
+  ]);
+  const ua = new Uint8Array(a);
+  const ub = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < ua.length; i++) diff |= ua[i] ^ ub[i];
+  return diff === 0;
+}
+
+// --- Timezone Helpers (MYT / UTC+8) -----------------------------------------
+function getMytDateObj(ms = Date.now()) {
+  return new Date(ms + MYT_OFFSET_MS);
+}
+
+function formatDate(d) {
+  return d.toISOString().slice(0, 10);
+}
+
+function addDays(dateObj, days) {
+  return new Date(dateObj.getTime() + days * 24 * 60 * 60 * 1000);
+}
+
+function extractMytDate(activity) {
+  if (activity?.startTimeLocal && typeof activity.startTimeLocal === 'string') {
+    return activity.startTimeLocal.slice(0, 10);
+  }
+  if (activity?.startTimeGMT) {
+    const parsed = Date.parse(String(activity.startTimeGMT).replace(' ', 'T') + 'Z');
+    if (!Number.isNaN(parsed)) return formatDate(getMytDateObj(parsed));
+  }
+  return null;
+}
+
+function numOrNull(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+// Unwraps either a direct number or Garmin v2's `{ value: N }` wrapper object
+function numVal(v) {
+  if (v !== null && typeof v === 'object' && !Array.isArray(v)) {
+    return numOrNull(v.value);
+  }
+  return numOrNull(v);
+}
+
+// --- Personal API Auth (ApiKey -> 24h Plain-Text JWT) -----------------------
+function readApiKey(env) {
+  const key =
+    env.GARMIN_PERSONAL_API_KEY ||
+    env.GARMIN_API_KEY ||
+    env.GARMIN_TOKEN ||
+    env.GARMIN_ACCESS_TOKEN;
+  return key ? String(key).trim() : null;
+}
+
+async function getBearerToken(env, forceRefresh = false) {
+  const apiKey = readApiKey(env);
+  if (!apiKey) {
+    return {
+      ok: false,
+      status: 0,
+      error: 'Missing GARMIN_API_KEY (or GARMIN_PERSONAL_API_KEY) secret in Worker Settings.',
+    };
+  }
+
+  if (apiKey.startsWith('eyJ')) {
+    return { ok: true, status: 200, token: apiKey, mode: 'direct_jwt' };
+  }
+
+  if (!forceRefresh && cachedJwt && Date.now() < cachedJwtExpiresAt) {
+    return { ok: true, status: 200, token: cachedJwt, mode: 'cached_jwt' };
+  }
+
+  try {
+    const res = await fetch(`${GARMIN_API_BASE}${TOKEN_PATH}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `ApiKey ${apiKey}`,
+        Accept: 'text/plain, application/json',
+      },
+    });
+
+    const rawText = (await res.text()).trim();
+    if (!res.ok || !rawText) {
+      return {
         ok: false,
-        error: "Placeholder worker — replace worker/index.js with your existing garmin-sync script before connecting auto-deploy."
-      }),
-      {
-        status: 501,
-        headers: {
-          "Content-Type": "application/json; charset=utf-8",
-          "Access-Control-Allow-Origin": "*"
+        status: res.status,
+        error: `Garmin Personal API token exchange failed (HTTP ${res.status}).`,
+      };
+    }
+
+    let jwt = rawText.replace(/^"|"$/g, '');
+    if (rawText.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(rawText);
+        jwt = parsed.token || parsed.access_token || parsed.jwt || jwt;
+      } catch {
+        // Keep plain-text token
+      }
+    }
+
+    cachedJwt = jwt;
+    cachedJwtExpiresAt = Date.now() + 20 * 60 * 60 * 1000;
+    return { ok: true, status: res.status, token: jwt, mode: 'exchanged_jwt' };
+  } catch (err) {
+    return { ok: false, status: 0, error: `Token exchange network error: ${String(err)}` };
+  }
+}
+
+async function garminGet(path, token, env, allowRetry = true) {
+  const url = `${GARMIN_API_BASE}${path}`;
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    });
+
+    if (res.status === 401 && allowRetry && env) {
+      const refreshed = await getBearerToken(env, true);
+      if (refreshed.ok) return garminGet(path, refreshed.token, env, false);
+    }
+
+    if (res.status === 204) return { ok: true, status: 204, data: null };
+
+    const text = await res.text();
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = null;
+    }
+    return { ok: res.ok, status: res.status, data };
+  } catch (err) {
+    return { ok: false, status: 0, data: null, error: String(err) };
+  }
+}
+
+async function garminGetBytes(path, token, env, allowRetry = true) {
+  const url = `${GARMIN_API_BASE}${path}`;
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/octet-stream, application/zip, */*',
+      },
+    });
+
+    if (res.status === 401 && allowRetry && env) {
+      const refreshed = await getBearerToken(env, true);
+      if (refreshed.ok) return garminGetBytes(path, refreshed.token, env, false);
+    }
+
+    if (!res.ok) return { ok: false, status: res.status, bytes: null };
+    const buf = await res.arrayBuffer();
+    return { ok: true, status: res.status, bytes: new Uint8Array(buf) };
+  } catch (err) {
+    return { ok: false, status: 0, bytes: null, error: String(err) };
+  }
+}
+
+function unwrapList(payload, keys = []) {
+  if (!payload) return [];
+  if (Array.isArray(payload)) return payload;
+  for (const k of keys) {
+    if (Array.isArray(payload[k])) return payload[k];
+  }
+  if (Array.isArray(payload.data)) return payload.data;
+  if (Array.isArray(payload.results)) return payload.results;
+  if (typeof payload === 'object') return [payload];
+  return [];
+}
+
+// --- Zero-Dependency ZIP + FIT Lap (Message 19) Decoder ---------------------
+function isFitHeader(u8, offset = 0) {
+  return (
+    u8 &&
+    u8.length >= offset + 12 &&
+    u8[offset + 8] === 0x2e && // '.'
+    u8[offset + 9] === 0x46 && // 'F'
+    u8[offset + 10] === 0x49 && // 'I'
+    u8[offset + 11] === 0x54    // 'T'
+  );
+}
+
+async function inflateRaw(compressedBytes) {
+  const stream = new Response(compressedBytes).body.pipeThrough(
+    new DecompressionStream('deflate-raw')
+  );
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function extractFitBytes(u8) {
+  if (!u8 || u8.length < 12) return null;
+  if (isFitHeader(u8, 0)) return u8;
+
+  // Check for ZIP magic (PK\x03\x04)
+  if (!(u8[0] === 0x50 && u8[1] === 0x4b && u8[2] === 0x03 && u8[3] === 0x04)) {
+    return null;
+  }
+
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+
+  // Locate End of Central Directory (0x06054b50) to handle data descriptors safely
+  let eocd = -1;
+  const minPos = Math.max(0, u8.length - 65557);
+  for (let i = u8.length - 22; i >= minPos; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+
+  let entry = null;
+  if (eocd >= 0) {
+    const cdCount = dv.getUint16(eocd + 10, true);
+    const cdOffset = dv.getUint32(eocd + 16, true);
+    const decoder = new TextDecoder();
+    let p = cdOffset;
+
+    for (let i = 0; i < cdCount && p + 46 <= u8.length; i++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true);
+      const compSize = dv.getUint32(p + 20, true);
+      const nameLen = dv.getUint16(p + 28, true);
+      const extraLen = dv.getUint16(p + 30, true);
+      const commentLen = dv.getUint16(p + 32, true);
+      const localOff = dv.getUint32(p + 42, true);
+      const name = decoder.decode(u8.subarray(p + 46, p + 46 + nameLen));
+      p += 46 + nameLen + extraLen + commentLen;
+
+      if (name.toLowerCase().endsWith('.fit')) {
+        entry = { method, compSize, localOff };
+        break;
+      }
+      if (!entry && !name.endsWith('/')) {
+        entry = { method, compSize, localOff };
+      }
+    }
+  } else {
+    // Fallback to first Local File Header
+    const method = dv.getUint16(8, true);
+    const compSize = dv.getUint32(18, true);
+    if (compSize > 0) entry = { method, compSize, localOff: 0 };
+  }
+
+  if (!entry || entry.localOff + 30 > u8.length) return null;
+  if (dv.getUint32(entry.localOff, true) !== 0x04034b50) return null;
+
+  const lNameLen = dv.getUint16(entry.localOff + 26, true);
+  const lExtraLen = dv.getUint16(entry.localOff + 28, true);
+  const dataStart = entry.localOff + 30 + lNameLen + lExtraLen;
+  if (dataStart + entry.compSize > u8.length) return null;
+
+  const compBytes = u8.subarray(dataStart, dataStart + entry.compSize);
+  if (entry.method === 0) return compBytes;
+  if (entry.method === 8) return await inflateRaw(compBytes);
+  return null;
+}
+
+function readFitUint(dv, u8, pos, size, le) {
+  if (size === 1) {
+    const v = u8[pos];
+    return v === 0xff ? null : v;
+  }
+  if (size === 2) {
+    const v = dv.getUint16(pos, le);
+    return v === 0xffff ? null : v;
+  }
+  if (size === 4) {
+    const v = dv.getUint32(pos, le);
+    return v === 0xffffffff ? null : v;
+  }
+  return null;
+}
+
+function normalizeCadence(raw) {
+  const n = numOrNull(raw);
+  if (!n || n <= 0) return null;
+  return n < 110 ? Math.round(n * 2) : Math.round(n);
+}
+
+function parseFitLaps(fitBytes) {
+  if (!isFitHeader(fitBytes, 0)) return [];
+  const dv = new DataView(fitBytes.buffer, fitBytes.byteOffset, fitBytes.byteLength);
+  const rawLaps = [];
+  let fileStart = 0;
+
+  while (isFitHeader(fitBytes, fileStart)) {
+    const headerSize = fitBytes[fileStart];
+    if (headerSize < 12 || fileStart + headerSize > fitBytes.length) break;
+
+    const dataSize = dv.getUint32(fileStart + 4, true);
+    const dataEnd = Math.min(fitBytes.length, fileStart + headerSize + dataSize);
+    let pos = fileStart + headerSize;
+    const defs = new Map();
+
+    while (pos < dataEnd) {
+      const hdr = fitBytes[pos++];
+      const isCompressedTs = (hdr & 0x80) !== 0;
+      const isDef = !isCompressedTs && (hdr & 0x40) !== 0;
+
+      if (isDef) {
+        if (pos + 5 > dataEnd) break;
+        const hasDev = (hdr & 0x20) !== 0;
+        const localType = hdr & 0x0f;
+        pos++; // reserved
+        const le = fitBytes[pos++] === 0;
+        const globalMsgNum = dv.getUint16(pos, le);
+        pos += 2;
+        const numFields = fitBytes[pos++];
+        if (pos + numFields * 3 > dataEnd) break;
+
+        const fields = [];
+        let totalSize = 0;
+        for (let i = 0; i < numFields; i++) {
+          const id = fitBytes[pos++];
+          const size = fitBytes[pos++];
+          const baseType = fitBytes[pos++] & 0x1f;
+          fields.push({ id, size, baseType });
+          totalSize += size;
+        }
+
+        let devSize = 0;
+        if (hasDev) {
+          if (pos >= dataEnd) break;
+          const numDev = fitBytes[pos++];
+          if (pos + numDev * 3 > dataEnd) break;
+          for (let i = 0; i < numDev; i++) {
+            pos++; // field num
+            devSize += fitBytes[pos++];
+            pos++; // dev data index
+          }
+        }
+
+        defs.set(localType, { globalMsgNum, le, fields, totalSize, devSize });
+      } else {
+        const localType = isCompressedTs ? (hdr >> 5) & 0x03 : hdr & 0x0f;
+        const def = defs.get(localType);
+        if (!def || pos + def.totalSize + def.devSize > dataEnd) break;
+
+        if (def.globalMsgNum === 19) {
+          // FIT Global Message 19 = Lap
+          const lap = {};
+          let fp = pos;
+          for (const f of def.fields) {
+            if (
+              f.id === 7 ||   // total_elapsed_time (ms)
+              f.id === 8 ||   // total_timer_time (ms)
+              f.id === 9 ||   // total_distance (cm)
+              f.id === 13 ||  // avg_speed (mm/s)
+              f.id === 15 ||  // avg_heart_rate (bpm)
+              f.id === 16 ||  // max_heart_rate (bpm)
+              f.id === 17 ||  // avg_cadence (strides/min)
+              f.id === 21 ||  // total_ascent (m)
+              f.id === 22 ||  // total_descent (m)
+              f.id === 110    // enhanced_avg_speed (mm/s)
+            ) {
+              const val = readFitUint(dv, fitBytes, fp, f.size, def.le);
+              if (val !== null) lap[f.id] = val;
+            }
+            fp += f.size;
+          }
+          rawLaps.push(lap);
+        }
+
+        pos += def.totalSize + def.devSize;
+      }
+    }
+
+    fileStart = fileStart + headerSize + dataSize + 2; // advance past 2-byte CRC
+  }
+
+  return rawLaps
+    .filter((l) => (l[9] || 0) > 0 && ((l[8] || l[7]) || 0) > 0)
+    .map((l, idx) => {
+      const distM = l[9] / 100;
+      const durS = (l[8] ?? l[7]) / 1000;
+      const speedMps =
+        l[110] != null
+          ? l[110] / 1000
+          : l[13] != null
+            ? l[13] / 1000
+            : durS > 0
+              ? distM / durS
+              : 0;
+      const paceSec = speedMps > 0 ? Math.round(1000 / speedMps) : null;
+
+      return {
+        km: idx + 1,
+        distance_km: Number((distM / 1000).toFixed(2)),
+        duration_s: Math.round(durS),
+        pace_sec: paceSec,
+        avg_hr: l[15] != null ? Math.round(l[15]) : null,
+        max_hr: l[16] != null ? Math.round(l[16]) : null,
+        cadence: normalizeCadence(l[17]),
+        elev_gain: l[21] != null ? Math.round(l[21]) : 0,
+        elev_loss: l[22] != null ? Math.round(l[22]) : 0,
+        _distM: distM,
+        _speedMps: speedMps,
+      };
+    });
+}
+
+function computeCardiacDrift(splits) {
+  // Exclude tiny tail laps (< 300m) so a short final cooldown lap doesn't skew half 2
+  const valid = splits.filter(
+    (s) => s._distM >= 300 && s.duration_s > 0 && s.avg_hr && s._speedMps > 0
+  );
+  if (valid.length < 2) return null;
+
+  const mid = Math.floor(valid.length / 2);
+  const firstHalf = valid.slice(0, mid);
+  const secondHalf = valid.slice(valid.length - mid);
+
+  const calcEF = (group) => {
+    let totalDur = 0;
+    let weightedSpeed = 0;
+    let weightedHr = 0;
+    for (const lap of group) {
+      totalDur += lap.duration_s;
+      weightedSpeed += lap._speedMps * lap.duration_s;
+      weightedHr += lap.avg_hr * lap.duration_s;
+    }
+    if (totalDur <= 0 || weightedHr <= 0) return null;
+    const avgSpeedMpm = (weightedSpeed / totalDur) * 60;
+    const avgHr = weightedHr / totalDur;
+    return avgSpeedMpm / avgHr;
+  };
+
+  const ef1 = calcEF(firstHalf);
+  const ef2 = calcEF(secondHalf);
+  if (!ef1 || !ef2 || ef1 <= 0) return null;
+  return Number((((ef1 - ef2) / ef1) * 100).toFixed(1));
+}
+
+function extractHrZonesFromActivity(a) {
+  const secs = [
+    numOrNull(a?.hrTimeInZone_1) ?? 0,
+    numOrNull(a?.hrTimeInZone_2) ?? 0,
+    numOrNull(a?.hrTimeInZone_3) ?? 0,
+    numOrNull(a?.hrTimeInZone_4) ?? 0,
+    numOrNull(a?.hrTimeInZone_5) ?? 0,
+  ];
+  const totalSec = secs.reduce((acc, s) => acc + s, 0);
+  if (totalSec <= 0) return null;
+  return secs.map((sec, i) => ({
+    zone: i + 1,
+    seconds: Math.round(sec),
+    pct: Math.round((sec / totalSec) * 100),
+    low_bpm: null,
+  }));
+}
+
+// --- Main Worker Handler ----------------------------------------------------
+export default {
+  async fetch(request, env) {
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    const url = new URL(request.url);
+
+    // Admin Settings Passphrase Verification
+    if (url.pathname === '/verify-admin' && request.method === 'POST') {
+      const sentPin = (request.headers.get('X-Admin-Pin') || '').trim();
+      const validPin = (env.ADMIN_PIN || '').trim();
+      if (!validPin) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'ADMIN_PIN secret is not configured in Cloudflare.' }),
+          { status: 500, headers: CORS_HEADERS }
+        );
+      }
+      const ok = await verifyPin(sentPin, validPin);
+      return new Response(JSON.stringify({ ok }), {
+        status: ok ? 200 : 403,
+        headers: CORS_HEADERS,
+      });
+    }
+
+    const debugMode = url.searchParams.get('debug') === '1';
+
+    const auth = await getBearerToken(env);
+    if (!auth.ok) {
+      return new Response(
+        JSON.stringify({ ok: false, error: auth.error, token_status: auth.status }),
+        { status: 500, headers: CORS_HEADERS }
+      );
+    }
+    const token = auth.token;
+
+    const nowMyt = getMytDateObj();
+    const today = formatDate(nowMyt);
+    const yesterday = formatDate(addDays(nowMyt, -1));
+    const rolling28Start = formatDate(addDays(nowMyt, -28));
+    const shortStart = rolling28Start > PLAN_SYNC_START ? rolling28Start : PLAN_SYNC_START;
+
+    // 1. Core Personal API calls in parallel (10 subrequests)
+    //    Use rolling 28-day shortStart for v2/dailysummaries to stay within Garmin's 28-31d range cap
+    const [
+      actRes,
+      sumV2Res,
+      sumTodayRes,
+      sumYestRes,
+      bbRes,
+      hrvRes,
+      sleepRangeRes,
+      sleepTodayRes,
+      hrTodayRes,
+      vo2Res,
+    ] = await Promise.all([
+      garminGet(
+        `/activitylist-service/activities/search/activities?start=0&limit=60&startDate=${PLAN_SYNC_START}&endDate=${today}&activityType=running`,
+        token,
+        env
+      ),
+      garminGet(
+        `/usersummary-service/v2/dailysummaries?startDate=${shortStart}&endDate=${today}`,
+        token,
+        env
+      ),
+      garminGet(`/usersummary-service/usersummary/daily?calendarDate=${today}`, token, env),
+      garminGet(`/usersummary-service/usersummary/daily?calendarDate=${yesterday}`, token, env),
+      garminGet(
+        `/wellness-service/wellness/bodyBattery/reports/daily?startDate=${shortStart}&endDate=${today}`,
+        token,
+        env
+      ),
+      garminGet(`/hrv-service/hrv/daily/${PLAN_SYNC_START}/${today}`, token, env),
+      garminGet(
+        `/sleep-service/sleep/dailySleepSummariesByDate?startDate=${shortStart}&endDate=${today}`,
+        token,
+        env
+      ),
+      garminGet(`/sleep-service/sleep/dailySleep?date=${today}`, token, env),
+      garminGet(`/wellness-service/wellness/dailyHeartRate?date=${today}`, token, env),
+      garminGet(`/metrics-service/metrics/maxmet/daily/${PLAN_SYNC_START}/${today}`, token, env),
+    ]);
+
+    // 2. Download & decode .FIT files for true km-by-km laps (<= 10 subrequests)
+    const rawActivities = unwrapList(actRes.data, ['activities']);
+    const fitTargets = rawActivities.slice(0, SPLIT_FETCH_LIMIT);
+
+    const fitResults = await Promise.all(
+      fitTargets.map(async (act) => {
+        const id = act?.activityId;
+        if (!id) return { id: null, status: 0, splits: [], drift: null };
+
+        const fileRes = await garminGetBytes(
+          `/download-service/files/activity/${id}`,
+          token,
+          env
+        );
+        if (!fileRes.ok || !fileRes.bytes) {
+          return { id, status: fileRes.status, splits: [], drift: null };
+        }
+
+        try {
+          const fitBytes = await extractFitBytes(fileRes.bytes);
+          const parsedSplits = fitBytes ? parseFitLaps(fitBytes) : [];
+          const drift = computeCardiacDrift(parsedSplits);
+          const cleanSplits = parsedSplits.map(({ _distM, _speedMps, ...rest }) => rest);
+          return { id, status: fileRes.status, splits: cleanSplits, drift };
+        } catch {
+          return { id, status: fileRes.status, splits: [], drift: null };
+        }
+      })
+    );
+
+    const detailById = new Map(fitResults.map((d) => [d.id, d]));
+
+    // 3. Normalize running activities
+    const runs = rawActivities
+      .map((a) => {
+        const distM = Number(a.distance || 0);
+        const durS = Number(a.duration || 0);
+        const movingS = Number(a.movingDuration || durS);
+        const speedMps = Number(a.averageSpeed || (durS > 0 ? distM / durS : 0));
+        const paceSec = speedMps > 0 ? Math.round(1000 / speedMps) : null;
+        const avgHr = a.averageHR ? Math.round(a.averageHR) : null;
+        const maxHr = a.maxHR ? Math.round(a.maxHR) : null;
+        const detail = detailById.get(a.activityId);
+        const ef = speedMps > 0 && avgHr ? Number(((speedMps * 60) / avgHr).toFixed(3)) : null;
+
+        return {
+          id: a.activityId,
+          date: extractMytDate(a),
+          start_time_local: a.startTimeLocal || null,
+          name: a.activityName || 'Running',
+          type: a.activityType?.typeKey || 'running',
+          distance_km: Number((distM / 1000).toFixed(2)),
+          duration_s: Math.round(durS),
+          moving_duration_s: Math.round(movingS),
+          pace_sec: paceSec,
+          avg_hr: avgHr,
+          max_hr: maxHr,
+          cadence: normalizeCadence(a.averageRunningCadenceInStepsPerMinute),
+          stride_length_cm: a.avgStrideLength ? Number(Number(a.avgStrideLength).toFixed(1)) : null,
+          ground_contact_ms: a.avgGroundContactTime
+            ? Number(Number(a.avgGroundContactTime).toFixed(1))
+            : null,
+          vertical_ratio_pct: a.avgVerticalRatio
+            ? Number(Number(a.avgVerticalRatio).toFixed(2))
+            : null,
+          elevation_gain_m: a.elevationGain != null ? Math.round(a.elevationGain) : 0,
+          calories: a.calories ? Math.round(a.calories) : null,
+          vo2max: numOrNull(a.vO2MaxValue),
+          is_pr: Boolean(a.pr),
+          efficiency_factor: ef,
+          cardiac_drift_pct:
+            detail?.drift ??
+            (a.aerobicDecoupling != null ? Number(Number(a.aerobicDecoupling).toFixed(1)) : null),
+          splits: detail?.splits || [],
+          hr_zones: extractHrZonesFromActivity(a),
+        };
+      })
+      .filter((r) => r.date && r.distance_km > 0);
+
+    // 4. Normalize & merge daily recovery
+    const recoveryMap = new Map();
+    const ensureDay = (date) => {
+      if (!recoveryMap.has(date)) {
+        recoveryMap.set(date, {
+          date,
+          resting_hr: null,
+          resting_hr_avg_7d: null,
+          body_battery_wake: null,
+          body_battery_high: null,
+          body_battery_low: null,
+          body_battery_charged: null,
+          body_battery_drained: null,
+          stress_avg: null,
+          steps: null,
+          worn_min: null,
+          sleep_score: null,
+          sleep_min: null,
+          deep_min: null,
+          light_min: null,
+          rem_min: null,
+          awake_min: null,
+          hrv: null,
+          hrv_weekly_avg: null,
+          hrv_status: null,
+          hrv_baseline_low: null,
+          hrv_baseline_high: null,
+          partial_wear: false,
+        });
+      }
+      return recoveryMap.get(date);
+    };
+
+    const mergeSummaryRow = (s) => {
+      if (!s || typeof s !== 'object') return;
+      const date = s.calendarDate || s.summaryDate || s.date;
+      if (!date || typeof date !== 'string') return;
+      const rec = ensureDay(date.slice(0, 10));
+
+      // Supports both v1 flat fields and v2 nested objects (heartRate.restingValue, etc.)
+      const rhr =
+        numVal(s.restingHeartRate) ??
+        numVal(s.heartRate?.restingValue) ??
+        numVal(s.heartRate?.resting) ??
+        numVal(s.heartRate?.restingHeartRate) ??
+        numVal(s.heartRate?.restingBpm) ??
+        numVal(s.restingHr) ??
+        numVal(s.rhr);
+      if (rhr && rhr > 25 && rhr <= 120) rec.resting_hr = Math.round(rhr);
+
+      const rhr7 =
+        numVal(s.lastSevenDaysAvgRestingHeartRate) ??
+        numVal(s.heartRate?.lastSevenDaysAvgRestingHeartRate) ??
+        numVal(s.heartRate?.sevenDayAvgResting) ??
+        numVal(s.heartRate?.sevenDayAvgRestingValue);
+      if (rhr7 && rhr7 > 25 && rhr7 <= 120) rec.resting_hr_avg_7d = Math.round(rhr7);
+
+      const bbWake =
+        numVal(s.bodyBatteryAtWakeTime) ??
+        numVal(s.bodyBattery?.atWake) ??
+        numVal(s.bodyBattery?.wakeValue) ??
+        numVal(s.bodyBatteryMostRecentValue) ??
+        numVal(s.bodyBattery?.mostRecent) ??
+        numVal(s.bodyBattery?.mostRecentValue);
+      if (bbWake != null) rec.body_battery_wake = Math.round(bbWake);
+
+      const bbHigh =
+        numVal(s.bodyBatteryHighestValue) ??
+        numVal(s.bodyBattery?.maxValue) ??
+        numVal(s.bodyBattery?.highest) ??
+        numVal(s.bodyBattery?.highestValue);
+      if (bbHigh != null) rec.body_battery_high = Math.round(bbHigh);
+
+      const bbLow =
+        numVal(s.bodyBatteryLowestValue) ??
+        numVal(s.bodyBattery?.minValue) ??
+        numVal(s.bodyBattery?.lowest) ??
+        numVal(s.bodyBattery?.lowestValue);
+      if (bbLow != null) rec.body_battery_low = Math.round(bbLow);
+
+      const bbCharged =
+        numVal(s.bodyBatteryChargedValue) ??
+        numVal(s.bodyBattery?.chargedValue) ??
+        numVal(s.bodyBattery?.charged) ??
+        numVal(s.bodyBatteryDuringSleep);
+      if (bbCharged != null) rec.body_battery_charged = Math.round(bbCharged);
+
+      const bbDrained =
+        numVal(s.bodyBatteryDrainedValue) ??
+        numVal(s.bodyBattery?.drainedValue) ??
+        numVal(s.bodyBattery?.drained);
+      if (bbDrained != null) rec.body_battery_drained = Math.round(bbDrained);
+
+      const stressAvg =
+        numVal(s.averageStressLevel) ??
+        numVal(s.stress?.avgLevel) ??
+        numVal(s.stress?.averageLevel) ??
+        numVal(s.stress?.averageStressLevel) ??
+        numVal(s.stress?.overallStressLevel);
+      if (stressAvg && stressAvg > 0) rec.stress_avg = Math.round(stressAvg);
+
+      const steps =
+        numVal(s.totalSteps) ??
+        numVal(s.movement?.steps) ??
+        numVal(s.steps);
+      if (steps != null) rec.steps = Math.round(steps);
+
+      const sleepSec =
+        numVal(s.sleepingSeconds) ?? numVal(s.sleep?.sleepingSeconds);
+      if (sleepSec && sleepSec > 0 && !rec.sleep_min) {
+        rec.sleep_min = Math.round(sleepSec / 60);
+      }
+
+      const awakeS = numVal(s.measurableAwakeDuration) ?? 0;
+      const asleepS = numVal(s.measurableAsleepDuration) ?? 0;
+      if (awakeS + asleepS > 0) {
+        rec.worn_min = Math.round((awakeS + asleepS) / 60);
+      } else if (s.sleepingSeconds != null && s.sedentarySeconds != null) {
+        const totalWornS =
+          Number(s.sleepingSeconds || 0) +
+          Number(s.sedentarySeconds || 0) +
+          Number(s.activeSeconds || 0);
+        if (totalWornS > 0) rec.worn_min = Math.round(totalWornS / 60);
+      }
+    };
+
+    const v2SummaryRows = unwrapList(sumV2Res.data, ['data', 'dailySummaries', 'summaries', 'overviews']);
+    for (const s of v2SummaryRows) {
+      mergeSummaryRow(s);
+    }
+    if (sumTodayRes.ok && sumTodayRes.data) mergeSummaryRow(sumTodayRes.data);
+    if (sumYestRes.ok && sumYestRes.data) mergeSummaryRow(sumYestRes.data);
+
+    for (const b of unwrapList(bbRes.data, ['bodyBatteryReports', 'reports'])) {
+      const date = b?.date || b?.calendarDate;
+      if (!date || typeof date !== 'string') continue;
+      const rec = ensureDay(date.slice(0, 10));
+
+      const charged = numOrNull(b.charged);
+      const drained = numOrNull(b.drained);
+      if (charged != null && rec.body_battery_charged == null) {
+        rec.body_battery_charged = Math.round(charged);
+      }
+      if (drained != null && rec.body_battery_drained == null) {
+        rec.body_battery_drained = Math.round(drained);
+      }
+
+      if (Array.isArray(b.bodyBatteryValuesArray)) {
+        const levels = b.bodyBatteryValuesArray
+          .map((pt) => (Array.isArray(pt) ? numOrNull(pt[1]) : numOrNull(pt?.value)))
+          .filter((v) => v != null && v >= 0 && v <= 100);
+        if (levels.length > 0) {
+          const maxLevel = Math.max(...levels);
+          const minLevel = Math.min(...levels);
+          if (rec.body_battery_high == null) rec.body_battery_high = Math.round(maxLevel);
+          if (rec.body_battery_low == null) rec.body_battery_low = Math.round(minLevel);
+          if (rec.body_battery_wake == null) rec.body_battery_wake = Math.round(maxLevel);
         }
       }
+    }
+
+    if (hrTodayRes.ok && hrTodayRes.data) {
+      const hr = hrTodayRes.data;
+      const date = (hr.calendarDate || today).slice(0, 10);
+      const rec = ensureDay(date);
+      const rhr = numOrNull(hr.restingHeartRate);
+      const rhr7 = numOrNull(hr.lastSevenDaysAvgRestingHeartRate);
+      if (rhr && rhr > 25) rec.resting_hr = Math.round(rhr);
+      if (rhr7 && rhr7 > 25) rec.resting_hr_avg_7d = Math.round(rhr7);
+    }
+
+    for (const h of unwrapList(hrvRes.data, ['hrvSummaries'])) {
+      const date = h?.calendarDate || h?.date;
+      if (!date || typeof date !== 'string') continue;
+      const rec = ensureDay(date.slice(0, 10));
+      rec.hrv = numOrNull(h.lastNightAvg) ?? rec.hrv;
+      rec.hrv_weekly_avg = numOrNull(h.weeklyAvg) ?? rec.hrv_weekly_avg;
+      rec.hrv_status = h.status ?? rec.hrv_status;
+      rec.hrv_baseline_low = numOrNull(h.baseline?.balancedLow) ?? rec.hrv_baseline_low;
+      rec.hrv_baseline_high = numOrNull(h.baseline?.balancedUpper) ?? rec.hrv_baseline_high;
+    }
+
+    const mergeSleepRow = (sl) => {
+      if (!sl || typeof sl !== 'object') return;
+      const dto = sl.dailySleepDTO || sl;
+      const date = dto.calendarDate || sl.calendarDate || dto.date;
+      if (!date || typeof date !== 'string') return;
+      const rec = ensureDay(date.slice(0, 10));
+
+      const deepS = numOrNull(dto.deepSleepSeconds ?? sl.deepSleepSeconds);
+      const lightS = numOrNull(dto.lightSleepSeconds ?? sl.lightSleepSeconds);
+      const remS = numOrNull(dto.remSleepSeconds ?? sl.remSleepSeconds);
+      const awakeS = numOrNull(dto.awakeSleepSeconds ?? sl.awakeSleepSeconds);
+
+      let sleepSec =
+        numOrNull(dto.sleepTimeSeconds) ??
+        numOrNull(sl.sleepTimeSeconds) ??
+        numOrNull(dto.durationInSeconds) ??
+        numOrNull(dto.totalSleepSeconds);
+
+      if ((!sleepSec || sleepSec <= 0) && (deepS || lightS || remS)) {
+        sleepSec = (deepS || 0) + (lightS || 0) + (remS || 0);
+      }
+
+      if (sleepSec && sleepSec > 0) rec.sleep_min = Math.round(sleepSec / 60);
+      if (deepS != null) rec.deep_min = Math.round(deepS / 60);
+      if (lightS != null) rec.light_min = Math.round(lightS / 60);
+      if (remS != null) rec.rem_min = Math.round(remS / 60);
+      if (awakeS != null) rec.awake_min = Math.round(awakeS / 60);
+
+      const score =
+        numOrNull(dto.sleepScores?.overall?.value) ??
+        numOrNull(dto.overallSleepScore?.value) ??
+        numOrNull(sl.sleepScores?.overall?.value) ??
+        numOrNull(sl.sleepScore) ??
+        numOrNull(sl.score);
+      if (score != null) rec.sleep_score = Math.round(score);
+
+      const sleepRhr = numOrNull(sl.restingHeartRate ?? dto.restingHeartRate);
+      if (sleepRhr && sleepRhr > 25 && rec.resting_hr == null) rec.resting_hr = Math.round(sleepRhr);
+
+      const sleepHrv = numOrNull(sl.avgOvernightHrv ?? dto.avgOvernightHrv);
+      if (sleepHrv && rec.hrv == null) rec.hrv = Math.round(sleepHrv);
+
+      const bbDelta = numOrNull(sl.bodyBatteryChange ?? dto.bodyBatteryChange);
+      if (bbDelta != null && rec.body_battery_charged == null) {
+        rec.body_battery_charged = Math.round(bbDelta);
+      }
+    };
+
+    for (const sl of unwrapList(sleepRangeRes.data, ['dailySleepSummaries', 'sleepSummaries'])) {
+      mergeSleepRow(sl);
+    }
+    if (sleepTodayRes.ok && sleepTodayRes.data) {
+      mergeSleepRow(sleepTodayRes.data);
+    }
+
+    // 4b. Smart 14-day RHR backfill via single-day summary ONLY if v2/dailysummaries left gaps
+    //     (0 extra subrequests when v2 covers RHR; <= 12 subrequests otherwise — stays well under 50 cap)
+    const missingRhrDates = [];
+    for (let offset = 2; offset < RHR_BACKFILL_DAYS; offset++) {
+      const dStr = formatDate(addDays(nowMyt, -offset));
+      if (dStr < PLAN_SYNC_START) break;
+      const existing = recoveryMap.get(dStr);
+      if (!existing || existing.resting_hr == null) {
+        missingRhrDates.push(dStr);
+      }
+    }
+    if (missingRhrDates.length > 0) {
+      const backfillResults = await Promise.all(
+        missingRhrDates.map((dStr) =>
+          garminGet(`/usersummary-service/usersummary/daily?calendarDate=${dStr}`, token, env)
+        )
+      );
+      for (const bRes of backfillResults) {
+        if (bRes.ok && bRes.data) mergeSummaryRow(bRes.data);
+      }
+    }
+
+    const recovery = Array.from(recoveryMap.values())
+      .map((rec) => {
+        const isPastDay = rec.date < today;
+        const missingSleep = !rec.sleep_min || rec.sleep_min === 0;
+        const lowWear = rec.worn_min != null && rec.worn_min < 720;
+        rec.partial_wear = isPastDay && (missingSleep || lowWear);
+
+        rec.rhr = rec.resting_hr;
+        rec.total_min = rec.sleep_min;
+        rec.body_battery =
+          rec.body_battery_wake ?? rec.body_battery_high ?? rec.body_battery_charged;
+        return rec;
+      })
+      .sort((a, b) => (a.date < b.date ? 1 : -1));
+
+    // 5. VO2 Max history
+    const vo2Map = new Map();
+    for (const item of unwrapList(vo2Res.data)) {
+      const g = item?.generic || item;
+      const date = g?.calendarDate;
+      const val = numOrNull(g?.vo2MaxValue);
+      if (!date || !val) continue;
+      vo2Map.set(date.slice(0, 10), {
+        date: date.slice(0, 10),
+        vo2max: val,
+        precise: numOrNull(g?.vo2MaxPreciseValue) ?? val,
+      });
+    }
+    if (vo2Map.size === 0) {
+      for (const r of runs) {
+        if (r.date && r.vo2max && !vo2Map.has(r.date)) {
+          vo2Map.set(r.date, { date: r.date, vo2max: r.vo2max, precise: r.vo2max });
+        }
+      }
+    }
+    const vo2max_history = Array.from(vo2Map.values()).sort((a, b) =>
+      a.date > b.date ? 1 : -1
     );
-  }
+
+    // 6. Response payload
+    const payload = {
+      ok: true,
+      synced_at: new Date().toISOString(),
+      synced_at_myt: nowMyt.toISOString().replace('Z', '+08:00'),
+      timezone: 'Asia/Kuala_Lumpur (UTC+8)',
+      today_myt: today,
+      runs,
+      recovery,
+      vo2max_history,
+    };
+
+    if (debugMode) {
+      const latestFit = fitResults[0] || null;
+      payload.debug = {
+        auth_mode: auth.mode,
+        admin_pin_configured: Boolean((env.ADMIN_PIN || '').trim()),
+        window: { from: PLAN_SYNC_START, short_from: shortStart, to_myt: today },
+        statuses: {
+          activities: actRes.status,
+          daily_summaries_v2: sumV2Res.status,
+          daily_summary_today: sumTodayRes.status,
+          body_battery: bbRes.status,
+          hrv: hrvRes.status,
+          sleep_range: sleepRangeRes.status,
+          sleep_today: sleepTodayRes.status,
+          heart_rate_today: hrTodayRes.status,
+          vo2max: vo2Res.status,
+          latest_fit_download: latestFit?.status ?? null,
+        },
+        daily_summaries_v2_rows: v2SummaryRows.length,
+        daily_summaries_v2_keys: v2SummaryRows[0] && typeof v2SummaryRows[0] === 'object' ? Object.keys(v2SummaryRows[0]) : [],
+        rhr_backfill_calls: missingRhrDates.length,
+        latest_run_splits_count: latestFit?.splits?.length ?? 0,
+        latest_run_drift: latestFit?.drift ?? null,
+        counts: {
+          runs: runs.length,
+          runs_with_hr_zones: runs.filter((r) => Array.isArray(r.hr_zones)).length,
+          runs_with_splits: runs.filter((r) => r.splits.length > 0).length,
+          runs_with_drift: runs.filter((r) => r.cardiac_drift_pct != null).length,
+          recovery_days: recovery.length,
+          recovery_days_with_rhr: recovery.filter((r) => r.resting_hr != null).length,
+          vo2max_points: vo2max_history.length,
+        },
+      };
+    }
+
+    return new Response(JSON.stringify(payload), { status: 200, headers: CORS_HEADERS });
+  },
 };
