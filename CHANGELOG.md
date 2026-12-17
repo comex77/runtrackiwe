@@ -2,6 +2,11 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-17] — `garmin-sync` Cloudflare Worker Folder Scaffold (`5b8b772`)
+
+### Added
+- **Worker Scaffold (`worker/wrangler.toml`, `worker/index.js`, `worker/README.md`)**: Created a dedicated `worker/` directory for managing `garmin-sync` via Cloudflare Workers Git integration (`Root directory: worker`) with a placeholder entrypoint and setup instructions keeping all secrets strictly inside Cloudflare Dashboard.
+
 ## [2026-12-17] — Persistent Local RHR Cache & Bulk Garmin RHR Parser (`5016f48`)
 
 ### Added
