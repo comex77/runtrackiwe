@@ -2399,6 +2399,7 @@
         blockArchives: [],
         runs: [],
         recovery: [],
+        rhrCache: {},
         vo2: [...SEED_VO2],
         inspector: null
       };
@@ -2626,7 +2627,8 @@
         const SEPARATE_ARRAYS = [
           "sleep", "sleeps", "sleep_history", "hrv", "hrv_history",
           "daily_summaries", "dailySummaries", "summaries", "user_summary",
-          "body_battery", "bodyBattery", "heart_rate", "heartRate", "rhr"
+          "body_battery", "bodyBattery", "heart_rate", "heartRate",
+          "rhr", "rhr_history", "rhrHistory", "resting_hr_history"
         ];
         const SNAPSHOT_OBJS = ["today", "latest", "summary", "current", "latest_recovery"];
 
@@ -2782,11 +2784,18 @@
 
           // --- RHR (Resting Heart Rate) ---
           if (d.resting_hr === null) {
-            const RHR_KEYS = [
-              "resting_hr", "rhr", "restingHeartRate", "resting_heart_rate",
-              "restingHR", "restingHr", "avg_resting_hr", "rhr_bpm",
-              "resting", "heart_rate_resting"
-            ];
+            const isRhrSrc = /rhr|resting/i.test(sourceLabel);
+            const RHR_KEYS = isRhrSrc
+              ? [
+                  "resting_hr", "rhr", "restingHeartRate", "resting_heart_rate",
+                  "restingHR", "restingHr", "avg_resting_hr", "rhr_bpm",
+                  "resting", "heart_rate_resting", "value"
+                ]
+              : [
+                  "resting_hr", "rhr", "restingHeartRate", "resting_heart_rate",
+                  "restingHR", "restingHr", "avg_resting_hr", "rhr_bpm",
+                  "resting", "heart_rate_resting"
+                ];
             const hit = pickFromScopes(scopes, RHR_KEYS, (v) => {
               const n = toNum(v);
               return n !== null && n >= 30 && n <= 120 ? Math.round(n) : null;
@@ -2877,6 +2886,12 @@
             if (isObj(c[k])) {
               ingestRec(c[k], p === "root" ? k : `${p}.${k}`, fallbackToday);
             }
+          }
+
+          const garminRhrArr = c.allMetrics?.metricsMap?.WELLNESS_RESTING_HEART_RATE;
+          if (Array.isArray(garminRhrArr) && !seenArrs.has(garminRhrArr)) {
+            seenArrs.add(garminRhrArr);
+            garminRhrArr.forEach((row) => ingestRec(row, `${p}.WELLNESS_RESTING_HEART_RATE`, null));
           }
         }
 
@@ -3222,8 +3237,12 @@
             runShoes: isObj(saved.runShoes) ? saved.runShoes : {},
             activeBlock: isObj(saved.activeBlock) ? saved.activeBlock : null,
             blockArchives: Array.isArray(saved.blockArchives) ? saved.blockArchives : [],
+            rhrCache: isObj(saved.rhrCache) ? saved.rhrCache : {},
             vo2: Array.isArray(saved.vo2) && saved.vo2.length ? saved.vo2 : [...SEED_VO2]
           };
+          if (!state.isDemo && Array.isArray(state.recovery) && state.recovery.length) {
+            harvestRhrCache(state.recovery, state.rhrCache);
+          }
         } catch (e) {
           state.workerUrl = DEFAULT_WORKER_URL;
         }
@@ -3232,6 +3251,54 @@
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function harvestRhrCache(rows, cache) {
+        if (!Array.isArray(rows) || !isObj(cache)) return;
+        rows.forEach((r) => {
+          if (!r || typeof r.date !== "string" || r.date.length < 10) return;
+          const validRhr = toNum(r.resting_hr);
+          const validRhr7d = toNum(r.resting_hr_avg_7d);
+          const validWorn = toNum(r.worn_min);
+          const hasRhr = validRhr !== null && validRhr >= 30 && validRhr <= 120;
+          const hasRhr7d = validRhr7d !== null && validRhr7d >= 30 && validRhr7d <= 120;
+          const hasWorn = validWorn !== null && validWorn > 0;
+          if (!hasRhr && !hasRhr7d && !hasWorn) return;
+          const cur = isObj(cache[r.date]) ? { ...cache[r.date] } : {};
+          if (hasRhr) cur.rhr = Math.round(validRhr);
+          if (hasRhr7d) cur.rhr7d = Math.round(validRhr7d);
+          if (hasWorn) cur.worn = Math.round(validWorn);
+          cache[r.date] = cur;
+        });
+      }
+
+      function mergeRecoveryWithRhrCache(incomingRows, prevRows, wasDemo) {
+        if (!isObj(state.rhrCache)) state.rhrCache = {};
+        if (!wasDemo && Array.isArray(prevRows) && prevRows.length) {
+          harvestRhrCache(prevRows, state.rhrCache);
+        }
+        const merged = (Array.isArray(incomingRows) ? incomingRows : []).map((row) => {
+          if (!row || !row.date) return row;
+          const out = { ...row };
+          const cached = isObj(state.rhrCache[out.date]) ? state.rhrCache[out.date] : null;
+          if (out.resting_hr == null && cached && cached.rhr >= 30 && cached.rhr <= 120) {
+            out.resting_hr = cached.rhr;
+          }
+          if (out.resting_hr_avg_7d == null && cached && cached.rhr7d >= 30 && cached.rhr7d <= 120) {
+            out.resting_hr_avg_7d = cached.rhr7d;
+          }
+          if (out.worn_min == null && cached && cached.worn > 0) {
+            out.worn_min = cached.worn;
+          }
+          return out;
+        });
+        harvestRhrCache(merged, state.rhrCache);
+        // Prune cache to latest 90 dates so localStorage stays compact
+        const keys = Object.keys(state.rhrCache).sort((a, b) => b.localeCompare(a));
+        if (keys.length > 90) {
+          keys.slice(90).forEach((k) => { delete state.rhrCache[k]; });
+        }
+        return merged;
       }
 
       function getShoes() {
@@ -5829,8 +5896,9 @@
           if (raw && raw.ok === false && raw.error) throw new Error(raw.error);
 
           const norm = normalizeWorkerPayload(raw);
+          const wasDemo = Boolean(state.isDemo);
           state.runs = norm.runs;
-          state.recovery = norm.recovery;
+          state.recovery = mergeRecoveryWithRhrCache(norm.recovery, state.recovery, wasDemo);
           state.vo2 = norm.vo2;
           state.inspector = norm.inspector;
           state.isDemo = false;
