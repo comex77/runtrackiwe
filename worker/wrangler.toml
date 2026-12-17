@@ -1,0 +1,14 @@
+name = "garmin-sync"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+# IMPORTANT:
+# Never commit secrets, passwords, OAuth tokens, or admin PINs to this file.
+# Keep all secrets in Cloudflare Dashboard -> Workers & Pages -> garmin-sync -> Settings -> Variables and Secrets.
+#
+# If your Worker uses a KV namespace (e.g. for Garmin OAuth tokens or cache),
+# uncomment and fill in the binding name and ID from Cloudflare Dashboard -> Bindings:
+#
+# [[kv_namespaces]]
+# binding = "GARMIN_KV"
+# id = "your-kv-namespace-id"
