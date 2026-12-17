@@ -716,9 +716,58 @@
     .pr-toggle.excluded .pr-switch::after { transform: translateX(16px); }
 
     .z-bar { width: 100%; height: 14px; border-radius: 4px; overflow: hidden; display: flex; background: var(--bg-deep); border: 1px solid var(--border); margin: 7px 0; }
-    .split-row { display: grid; grid-template-columns: 34px 1fr 56px 54px; align-items: center; gap: 7px; margin-top: 6px; font-size: 0.73rem; }
-    .split-track { height: 11px; background: var(--bg-deep); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
-    .split-fill { height: 100%; border-radius: 3px; }
+    .split-row {
+      display: grid; grid-template-columns: 44px 1fr 44px 36px 46px; align-items: center; gap: 6px;
+      margin-top: 5px; padding: 3px 5px; border-radius: 6px; font-size: 0.72rem;
+      border: 1px solid transparent;
+    }
+    .split-row.is-fastest {
+      background: var(--emerald-bg); border-color: rgba(22, 163, 74, 0.28);
+    }
+    .split-row.is-tail { opacity: 0.62; }
+    .split-km { font-weight: 800; color: var(--muted); white-space: nowrap; font-size: 0.69rem; }
+    .split-row.is-fastest .split-km { color: var(--emerald); }
+    .split-track { height: 10px; background: var(--bg-deep); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--recess); }
+    .split-fill { height: 100%; border-radius: 3px; transition: width 0.25s ease; }
+    .split-delta { text-align: right; font-size: 0.64rem; font-weight: 800; color: var(--muted); }
+
+    /* Expandable 14-Day Recovery Log Row Detail Drawer */
+    tr.rec-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    tr.rec-row:hover td { background: var(--elevated); }
+    tr.rec-row.is-open td { background: var(--elevated); border-bottom-color: transparent; }
+    .rec-caret {
+      display: inline-block; width: 10px; font-size: 0.58rem; color: var(--muted);
+      margin-right: 3px; transition: transform 0.16s ease;
+    }
+    tr.rec-row.is-open .rec-caret { transform: rotate(90deg); color: var(--te-orange); }
+    tr.rec-exp-row td {
+      padding: 0 8px 9px !important; background: var(--elevated);
+      border-bottom: 1px solid var(--border); white-space: normal !important;
+    }
+    .rec-exp-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      box-shadow: var(--recess); padding: 8px 10px;
+    }
+    .sleep-stage-bar {
+      width: 100%; height: 8px; border-radius: 4px; overflow: hidden; display: flex;
+      background: var(--surface-3); border: 1px solid var(--border); gap: 1px;
+    }
+    .ss-deep  { background: var(--cyan); height: 100%; }
+    .ss-rem   { background: var(--purple); height: 100%; }
+    .ss-light { background: var(--muted); opacity: 0.45; height: 100%; }
+    .sleep-stage-leg {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-top: 5px; font-size: 0.63rem; font-weight: 700; color: var(--muted);
+    }
+    .sleep-stage-leg span { display: inline-flex; align-items: center; gap: 4px; }
+    .rec-exp-metrics {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+      margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border);
+    }
+    @media (min-width: 480px) { .rec-exp-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .rec-exp-kv { display: flex; flex-direction: column; min-width: 0; }
+    .rec-exp-k { font-size: 0.57rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .rec-exp-v { font-size: 0.74rem; font-weight: 800; color: var(--text); margin-top: 1px; }
 
     /* Settings Form & Payload Inspector */
     .field { margin-bottom: 10px; }
@@ -2372,13 +2421,13 @@
           }
         ],
         recovery: [
-          { date: "2026-11-29", sleep_score: 83, sleep_min: 361, body_battery_wake: 84, body_battery_charged: 79, resting_hr: 52, hrv: 67, hrv_status: "BALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, steps: 9840, stress_avg: 24, worn_min: 1380 },
-          { date: "2026-11-28", sleep_score: 50, sleep_min: 261, body_battery_wake: 47, body_battery_charged: 36, resting_hr: 52, hrv: 55, hrv_status: "UNBALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, steps: 6420, stress_avg: 34, worn_min: 1320 },
-          { date: "2026-11-27", sleep_score: 30, sleep_min: 126, body_battery_wake: 33, body_battery_charged: 22, resting_hr: 53, hrv: 64, hrv_status: "BALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, steps: 11250, stress_avg: 31, worn_min: 1390 },
-          { date: "2026-11-26", sleep_score: null, sleep_min: null, body_battery_wake: null, resting_hr: 57, hrv: null, steps: 3210, stress_avg: 29, worn_min: 480, partial_wear: true },
-          { date: "2026-11-25", sleep_score: 74, sleep_min: 408, body_battery_wake: 80, body_battery_charged: 61, resting_hr: 52, hrv: 62, hrv_status: "BALANCED", steps: 8740, stress_avg: 26, worn_min: 1340 },
-          { date: "2026-11-24", sleep_score: 76, sleep_min: 424, body_battery_wake: 82, body_battery_charged: 58, resting_hr: 52, hrv: 59, hrv_status: "BALANCED", steps: 7190, stress_avg: 22, worn_min: 1410 },
-          { date: "2026-11-23", sleep_score: 82, sleep_min: 455, body_battery_wake: 88, body_battery_charged: 64, resting_hr: 51, hrv: 61, hrv_status: "BALANCED", steps: 10430, stress_avg: 21, worn_min: 1425 }
+          { date: "2026-11-29", sleep_score: 83, sleep_min: 361, deep_min: 88, light_min: 196, rem_min: 77, body_battery_wake: 84, body_battery_low: 14, body_battery_charged: 79, body_battery_drained: 66, resting_hr: 52, resting_hr_avg_7d: 52, hrv: 67, hrv_status: "BALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, steps: 9840, stress_avg: 24, worn_min: 1380 },
+          { date: "2026-11-28", sleep_score: 50, sleep_min: 261, deep_min: 127, light_min: 121, rem_min: 13, body_battery_wake: 47, body_battery_low: 5, body_battery_charged: 36, body_battery_drained: 73, resting_hr: 52, resting_hr_avg_7d: 52, hrv: 55, hrv_status: "UNBALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, steps: 6420, stress_avg: 34, worn_min: 1320 },
+          { date: "2026-11-27", sleep_score: 30, sleep_min: 126, deep_min: 35, light_min: 67, rem_min: 24, body_battery_wake: 33, body_battery_low: 5, body_battery_charged: 22, body_battery_drained: 59, resting_hr: 53, resting_hr_avg_7d: 52, hrv: 64, hrv_status: "BALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, steps: 11250, stress_avg: 31, worn_min: 1390 },
+          { date: "2026-11-26", sleep_score: null, sleep_min: null, body_battery_wake: null, body_battery_low: 6, body_battery_charged: 0, body_battery_drained: 33, resting_hr: 57, resting_hr_avg_7d: 52, hrv: null, steps: 3210, stress_avg: 29, worn_min: 480, partial_wear: true },
+          { date: "2026-11-25", sleep_score: 74, sleep_min: 408, deep_min: 86, light_min: 233, rem_min: 89, body_battery_wake: 80, body_battery_low: 8, body_battery_charged: 61, body_battery_drained: 74, resting_hr: 52, resting_hr_avg_7d: 52, hrv: 62, hrv_status: "BALANCED", steps: 8740, stress_avg: 26, worn_min: 1340 },
+          { date: "2026-11-24", sleep_score: 76, sleep_min: 424, deep_min: 106, light_min: 242, rem_min: 76, body_battery_wake: 82, body_battery_low: 8, body_battery_charged: 58, body_battery_drained: 85, resting_hr: 52, resting_hr_avg_7d: 52, hrv: 59, hrv_status: "BALANCED", steps: 7190, stress_avg: 22, worn_min: 1410 },
+          { date: "2026-11-23", sleep_score: 82, sleep_min: 455, deep_min: 118, light_min: 262, rem_min: 75, body_battery_wake: 88, body_battery_low: 16, body_battery_charged: 64, body_battery_drained: 78, resting_hr: 51, resting_hr_avg_7d: 51, hrv: 61, hrv_status: "BALANCED", steps: 10430, stress_avg: 21, worn_min: 1425 }
         ],
         vo2max_history: SEED_VO2
       };
@@ -2417,6 +2466,7 @@
       let showRetiredShoes = false;
       let simLowRec = false;
       let activeRunKey = null;
+      let expandedRecDate = null;
       let toastTimer = null;
 
       let state = {
@@ -5139,7 +5189,65 @@
           tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);">No recovery records synced yet.</td></tr>`;
           return;
         }
+        const buildRecExpRow = (r) => {
+          const deep = r.deep_min || 0, rem = r.rem_min || 0, light = r.light_min || 0;
+          const stageTot = deep + rem + light;
+          let stageHtml = "";
+          if (stageTot > 0) {
+            const dPct = (deep / stageTot) * 100;
+            const rPct = (rem / stageTot) * 100;
+            const lPct = Math.max(0, 100 - dPct - rPct);
+            stageHtml = `
+              <div class="sleep-stage-bar" aria-label="Sleep stages">
+                ${deep > 0 ? `<div class="ss-deep" style="width:${dPct.toFixed(1)}%;"></div>` : ""}
+                ${rem > 0 ? `<div class="ss-rem" style="width:${rPct.toFixed(1)}%;"></div>` : ""}
+                ${light > 0 ? `<div class="ss-light" style="width:${lPct.toFixed(1)}%;"></div>` : ""}
+              </div>
+              <div class="sleep-stage-leg">
+                <span><i class="dot-sw" style="background:var(--cyan);"></i>Deep ${fmtDurMin(deep)}</span>
+                <span><i class="dot-sw" style="background:var(--purple);"></i>REM ${fmtDurMin(rem)}</span>
+                <span><i class="dot-sw" style="background:var(--muted); opacity:0.55;"></i>Light ${fmtDurMin(light)}</span>
+              </div>`;
+          } else {
+            stageHtml = `<div style="font-size:0.65rem; font-weight:700; color:var(--muted);">No sleep stage breakdown recorded for ${fmtDate(r.date)}.</div>`;
+          }
+
+          const stepsVal = r.steps != null ? r.steps.toLocaleString("en-US") : "—";
+          const stv = r.stress_avg;
+          const stCls = stv == null ? "" : stv <= 25 ? "c-emerald" : stv <= 40 ? "" : stv <= 60 ? "c-amber" : "c-rose";
+          const stTxt = stv == null ? "—" : `${stv} · ${stv <= 25 ? "Low" : stv <= 40 ? "Norm" : stv <= 60 ? "Mod" : "High"}`;
+
+          const bbParts = [];
+          if (r.body_battery_charged != null) bbParts.push(`+${r.body_battery_charged}`);
+          if (r.body_battery_drained != null) bbParts.push(`-${Math.abs(r.body_battery_drained)}`);
+          const bbFlowStr = bbParts.length
+            ? `${bbParts.join(" / ")}${r.body_battery_low != null ? ` (lo ${r.body_battery_low})` : ""}`
+            : (r.body_battery_low != null ? `Low ${r.body_battery_low}` : "—");
+
+          const dayBase = r.resting_hr_avg_7d || valid7dRhr;
+          const rhrDiff = (r.resting_hr != null && dayBase > 0) ? r.resting_hr - dayBase : null;
+          const rhrBaseStr = dayBase > 0
+            ? `${dayBase} bpm${rhrDiff != null ? ` (${rhrDiff >= 0 ? "+" : ""}${rhrDiff})` : ""}`
+            : "—";
+          const rhrBaseCls = rhrDiff != null && rhrDiff >= 3 ? "c-rose" : rhrDiff != null && rhrDiff <= -2 ? "c-emerald" : "";
+
+          return `<tr class="rec-exp-row">
+            <td colspan="7">
+              <div class="rec-exp-box">
+                ${stageHtml}
+                <div class="rec-exp-metrics">
+                  <div class="rec-exp-kv"><span class="rec-exp-k">Steps</span><span class="rec-exp-v">${stepsVal}</span></div>
+                  <div class="rec-exp-kv"><span class="rec-exp-k">Avg Stress</span><span class="rec-exp-v ${stCls}">${stTxt}</span></div>
+                  <div class="rec-exp-kv"><span class="rec-exp-k">BB Chg / Drn</span><span class="rec-exp-v">${bbFlowStr}</span></div>
+                  <div class="rec-exp-kv"><span class="rec-exp-k">7d RHR Base</span><span class="rec-exp-v ${rhrBaseCls}">${rhrBaseStr}</span></div>
+                </div>
+              </div>
+            </td>
+          </tr>`;
+        };
+
         tbody.innerHTML = last14.map((r) => {
+          const isOpen = expandedRecDate === r.date;
           const bbStr = r.body_battery == null ? "—" : r.bb_is_delta ? `+${r.body_battery}` : String(r.body_battery);
           const isTodayAwaitingSleep = r.date === todayIso && r.sleep_score == null && r.sleep_min == null;
           const stPill = isTodayAwaitingSleep
@@ -5149,17 +5257,26 @@
             : (r.sleep_score != null && r.sleep_score < 55)
             ? `<span class="pill pill-rose">Low Sleep</span>`
             : `<span class="pill pill-emerald">Valid</span>`;
-          const rhrHigh = r.resting_hr != null && valid7dRhr > 0 && r.resting_hr >= valid7dRhr + 3;
-          return `<tr class="${r.partial_wear ? "partial-row" : ""}">
-            <td style="font-weight:700;">${fmtDate(r.date)}</td>
+          const dayBase = r.resting_hr_avg_7d || valid7dRhr;
+          const rhrHigh = r.resting_hr != null && dayBase > 0 && r.resting_hr >= dayBase + 3;
+          return `<tr class="rec-row ${r.partial_wear ? "partial-row" : ""} ${isOpen ? "is-open" : ""}" data-rec-date="${esc(r.date)}" aria-expanded="${isOpen ? "true" : "false"}">
+            <td style="font-weight:700;"><span class="rec-caret">▸</span>${fmtDate(r.date)}</td>
             <td style="font-weight:800;" class="${r.sleep_score >= 75 ? "c-emerald" : r.sleep_score >= 55 ? "c-amber" : r.sleep_score != null ? "c-rose" : ""}">${r.sleep_score ?? "—"}</td>
             <td class="c-cyan">${fmtDurMin(r.sleep_min)}</td>
             <td class="${r.body_battery >= 70 || r.bb_is_delta ? "c-emerald" : ""}">${bbStr}</td>
             <td class="${rhrHigh ? "c-rose" : ""}" style="${rhrHigh ? "font-weight:800;" : ""}">${r.resting_hr ? `${r.resting_hr}` : "—"}</td>
             <td class="${r.hrv >= 57 ? "c-emerald" : ""}">${r.hrv ? `${r.hrv} ms` : "—"}</td>
             <td>${stPill}</td>
-          </tr>`;
+          </tr>${isOpen ? buildRecExpRow(r) : ""}`;
         }).join("");
+
+        tbody.querySelectorAll("tr.rec-row").forEach((tr) => {
+          tr.onclick = () => {
+            const d = tr.dataset.recDate;
+            expandedRecDate = expandedRecDate === d ? null : d;
+            renderRecoveryTab(recs, todayIso, valid7dRhr);
+          };
+        });
       }
 
       function renderInspector() {
@@ -5864,16 +5981,25 @@
         const spWrap = document.getElementById("rmSplits");
         if (run.splits && run.splits.length) {
           const sp = run.splits;
-          const minP = Math.min(...sp.map((s) => s.pace_sec));
-          const maxP = Math.max(...sp.map((s) => s.pace_sec));
+          const isTailSplit = (s) => s.distance_km != null && s.distance_km < 0.5;
+          const fullSp = sp.filter((s) => !isTailSplit(s));
+          const evalSp = fullSp.length >= 1 ? fullSp : sp;
+          const minP = Math.min(...evalSp.map((s) => s.pace_sec));
+          const maxP = Math.max(...evalSp.map((s) => s.pace_sec));
+          const avgSpPace = evalSp.reduce((sum, s) => sum + s.pace_sec, 0) / evalSp.length;
+          const firstFullHr = evalSp.find((s) => s.avg_hr > 0)?.avg_hr || null;
+          let fastestKm = null;
+          for (const s of evalSp) {
+            if (s.pace_sec === minP) { fastestKm = s.km; break; }
+          }
 
-          // 1st-Half vs 2nd-Half Pa:HR Decoupling & Pacing Split Verdict
+          // 1st-Half vs 2nd-Half Pa:HR Decoupling & Pacing Split Verdict (full kms only)
           let decoupPct = run.drift;
           let paceVerdict = null;
-          if (sp.length >= 2) {
-            const mid = Math.floor(sp.length / 2);
-            const h1 = sp.slice(0, mid);
-            const h2 = sp.slice(mid);
+          if (evalSp.length >= 2) {
+            const mid = Math.floor(evalSp.length / 2);
+            const h1 = evalSp.slice(0, mid);
+            const h2 = evalSp.slice(evalSp.length - mid);
             const p1 = h1.reduce((s, x) => s + x.pace_sec, 0) / h1.length;
             const p2 = h2.reduce((s, x) => s + x.pace_sec, 0) / h2.length;
             const diffP = Math.round(p2 - p1);
@@ -5892,34 +6018,34 @@
             }
           }
 
-          // Best Rolling 1K / 3K / 5K Segments
+          // Best Rolling 1K / 3K / 5K Segments (full kms only so 0.05k tail laps don't skew)
           const bestWindow = (win) => {
-            if (sp.length < win) return null;
+            if (evalSp.length < win) return null;
             let bestAvg = Infinity, bestStart = 0;
-            for (let i = 0; i <= sp.length - win; i++) {
-              const avg = sp.slice(i, i + win).reduce((s, x) => s + x.pace_sec, 0) / win;
+            for (let i = 0; i <= evalSp.length - win; i++) {
+              const avg = evalSp.slice(i, i + win).reduce((s, x) => s + x.pace_sec, 0) / win;
               if (avg < bestAvg) { bestAvg = avg; bestStart = i; }
             }
-            return { pace: bestAvg, range: win === 1 ? `K${sp[bestStart].km}` : `K${sp[bestStart].km}–K${sp[bestStart + win - 1].km}` };
+            return { pace: bestAvg, range: win === 1 ? `K${evalSp[bestStart].km}` : `K${evalSp[bestStart].km}–K${evalSp[bestStart + win - 1].km}` };
           };
           const best1k = bestWindow(1);
           const best3k = bestWindow(3);
           const best5k = bestWindow(5);
 
-          // Dual-Axis Pace + HR Split SVG Chart (when >= 2 splits)
+          // Dual-Axis Pace + HR Split SVG Chart (when >= 2 full splits)
           let splitChartHtml = "";
-          if (sp.length >= 2) {
+          if (evalSp.length >= 2) {
             const SW = 460, SH = 136, SL = 38, SR = 34, ST = 16, SB = 22;
             const spW = SW - SL - SR, spH = SH - ST - SB;
             const pLo = minP - 8, pHi = maxP + 8;
-            const hrs = sp.map((s) => s.avg_hr).filter((h) => h > 0);
+            const hrs = evalSp.map((s) => s.avg_hr).filter((h) => h > 0);
             const hLo = hrs.length ? Math.min(...hrs, z2Cap) - 5 : 120;
             const hHi = hrs.length ? Math.max(...hrs, z2Cap) + 5 : 170;
-            const sx = (i) => SL + (i / (sp.length - 1)) * spW;
+            const sx = (i) => SL + (i / (evalSp.length - 1)) * spW;
             const syp = (p) => ST + ((p - pLo) / (pHi - pLo || 1)) * spH;
             const syh = (h) => ST + (1 - (h - hLo) / (hHi - hLo || 1)) * spH;
-            const pPath = sp.map((s, i) => `${i ? "L" : "M"} ${sx(i).toFixed(1)} ${syp(s.pace_sec).toFixed(1)}`).join(" ");
-            const hPts = sp.map((s, i) => s.avg_hr > 0 ? { i, h: s.avg_hr } : null).filter(Boolean);
+            const pPath = evalSp.map((s, i) => `${i ? "L" : "M"} ${sx(i).toFixed(1)} ${syp(s.pace_sec).toFixed(1)}`).join(" ");
+            const hPts = evalSp.map((s, i) => s.avg_hr > 0 ? { i, h: s.avg_hr } : null).filter(Boolean);
             const hPath = hPts.map((pt, idx) => `${idx ? "L" : "M"} ${sx(pt.i).toFixed(1)} ${syh(pt.h).toFixed(1)}`).join(" ");
             const z2LineY = syh(z2Cap);
 
@@ -5942,10 +6068,10 @@
                   ${hPts.length ? `<line x1="${SL}" y1="${z2LineY.toFixed(1)}" x2="${SW - SR}" y2="${z2LineY.toFixed(1)}" stroke="var(--amber)" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.85"/>` : ""}
                   ${hPts.length ? `<path d="${hPath}" fill="none" stroke="var(--cyan)" stroke-width="1.9" stroke-linecap="round"/>` : ""}
                   <path d="${pPath}" fill="none" stroke="var(--emerald)" stroke-width="2.4" stroke-linecap="round"/>
-                  ${sp.map((s, i) => `
+                  ${evalSp.map((s, i) => `
                     <circle cx="${sx(i).toFixed(1)}" cy="${syp(s.pace_sec).toFixed(1)}" r="3.4" fill="var(--emerald)" stroke="var(--surface)" stroke-width="1.5"/>
                     ${s.avg_hr > 0 ? `<circle cx="${sx(i).toFixed(1)}" cy="${syh(s.avg_hr).toFixed(1)}" r="2.8" fill="var(--cyan)" stroke="var(--surface)" stroke-width="1.2"/>` : ""}
-                    ${(sp.length <= 10 || i === 0 || i === sp.length - 1 || i % 2 === 0) ? `<text x="${sx(i).toFixed(1)}" y="${SH - 5}" text-anchor="middle" fill="var(--muted)" font-size="9" font-weight="700">K${s.km}</text>` : ""}
+                    ${(evalSp.length <= 10 || i === 0 || i === evalSp.length - 1 || i % 2 === 0) ? `<text x="${sx(i).toFixed(1)}" y="${SH - 5}" text-anchor="middle" fill="var(--muted)" font-size="9" font-weight="700">K${s.km}</text>` : ""}
                   `).join("")}
                 </svg>
               </div>`;
@@ -5985,13 +6111,22 @@
             ${segCardsHtml}
             <div class="tabular">
               ${sp.map((s) => {
-                const wPct = maxP === minP ? 75 : clamp(95 - ((s.pace_sec - minP) / (maxP - minP)) * 45, 45, 95);
-                const col = !s.avg_hr ? "var(--cyan)" : s.avg_hr <= z2Cap ? "var(--emerald)" : s.avg_hr <= z2Cap + 7 ? "var(--amber)" : "var(--rose)";
-                return `<div class="split-row">
-                  <span style="color:var(--muted); font-weight:700;">K${s.km}</span>
-                  <div class="split-track"><div class="split-fill" style="width:${wPct.toFixed(0)}%; background:${col};"></div></div>
-                  <strong style="text-align:right;">${fmtPace(s.pace_sec)}</strong>
-                  <span style="text-align:right; color:${col}; font-weight:700;">${s.avg_hr ? `${s.avg_hr}♥` : "—"}</span>
+                const isTail = isTailSplit(s);
+                const isFast = !isTail && fastestKm === s.km && evalSp.length >= 2;
+                const wPct = maxP === minP ? 76 : clamp(96 - ((s.pace_sec - minP) / (maxP - minP)) * 56, 34, 96);
+                const hrCol = !s.avg_hr ? "var(--cyan)" : s.avg_hr <= z2Cap ? "var(--emerald)" : s.avg_hr <= z2Cap + 7 ? "var(--amber)" : "var(--rose)";
+                const barCol = isFast ? "var(--emerald)" : hrCol;
+                const dSec = Math.round(s.pace_sec - avgSpPace);
+                const dTxt = isTail ? `${s.distance_km.toFixed(2)}k` : dSec === 0 ? "0s" : `${dSec > 0 ? "+" : ""}${dSec}s`;
+                const dCls = isTail ? "" : dSec <= -3 ? "c-emerald" : dSec >= 4 ? "c-amber" : "";
+                const hrDriftUp = !isTail && firstFullHr && s.avg_hr && s.km > evalSp[0].km && (s.avg_hr - firstFullHr) >= 8;
+                const kmLbl = isTail ? `K${s.km}` : isFast ? `K${s.km} ★` : `K${s.km}`;
+                return `<div class="split-row ${isFast ? "is-fastest" : ""} ${isTail ? "is-tail" : ""}">
+                  <span class="split-km">${kmLbl}</span>
+                  <div class="split-track"><div class="split-fill" style="width:${wPct.toFixed(0)}%; background:${barCol};"></div></div>
+                  <strong style="text-align:right;${isFast ? " color:var(--emerald);" : ""}">${fmtPace(s.pace_sec)}</strong>
+                  <span class="split-delta ${dCls}">${dTxt}</span>
+                  <span style="text-align:right; color:${hrCol}; font-weight:${hrDriftUp ? "900" : "700"};">${s.avg_hr ? `${s.avg_hr}${hrDriftUp ? "↑" : "♥"}` : "—"}</span>
                 </div>`;
               }).join("")}
             </div>`;
