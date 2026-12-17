@@ -2,6 +2,12 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-17] — Persistent Local RHR Cache & Bulk Garmin RHR Parser (`5016f48`)
+
+### Added
+- **Persistent Local RHR Cache (`index.html`, `state.rhrCache`)**: Added `harvestRhrCache` and `mergeRecoveryWithRhrCache` in `syncWorker` and `loadState` so daily `resting_hr`, `resting_hr_avg_7d`, and `worn_min` values synced from Garmin are preserved in `localStorage` (up to 90 days) instead of being wiped to `null` once a date rolls past the Worker's 2-day daily-summary window. Demo Mode data is strictly isolated and never pollutes `rhrCache`.
+- **Future-Proof Bulk RHR Ingestion (`index.html`, `normalizeWorkerPayload`)**: Extended `SEPARATE_ARRAYS` (`rhr_history`, `rhrHistory`, `resting_hr_history`) and added direct parsing for Garmin's bulk `allMetrics.metricsMap.WELLNESS_RESTING_HEART_RATE` (`metricId=60`) payload shape so any future Worker bulk-RHR upgrade populates automatically.
+
 ## [2026-12-17] — Monthly Mileage on Overview & iOS Floating Dock Scroll Fix (`2443944`)
 
 ### Added
