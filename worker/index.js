@@ -967,6 +967,7 @@ export default {
     if (debugMode) {
       const latestFit = fitResults[0] || null;
       payload.debug = {
+        worker_version: '2026-12-17-rhr-v2',
         auth_mode: auth.mode,
         admin_pin_configured: Boolean((env.ADMIN_PIN || '').trim()),
         window: { from: PLAN_SYNC_START, short_from: shortStart, to_myt: today },
