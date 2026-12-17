@@ -1,6 +1,7 @@
 name = "garmin-sync"
 main = "index.js"
 compatibility_date = "2025-12-01"
+keep_vars = true
 
 # IMPORTANT:
 # Never commit secrets, passwords, OAuth tokens, or admin PINs to this file.
