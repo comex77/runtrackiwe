@@ -7,6 +7,7 @@ All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard
 ### Fixed
 - **Garmin Personal API `v2/dailysummaries` Parsing (`worker/index.js`, `mergeSummaryRow`)**: Added `numVal` unwrapper and support for Garmin Personal API v2's actual nested field names (`heartRate.restingValue`, `stress.avgLevel`, `movement.steps.value`, `bodyBattery.maxValue/minValue/chargedValue/drainedValue`) and switched the `v2/dailysummaries` query to the rolling 28-day `shortStart` window so it stays within Garmin's 28–31 day range cap.
 - **Automatic 14-Day RHR Backfill Fallback (`worker/index.js`)**: Added a conditional parallel backfill via `/usersummary-service/usersummary/daily?calendarDate=...` for any dates in the last 14 days still missing `resting_hr` (0 extra subrequests when `v2/dailysummaries` covers RHR; ≤ 12 subrequests otherwise, safely under Cloudflare's 50-subrequest limit), plus extra diagnostics in `?debug=1`.
+- **Cloudflare Dashboard Variables Preservation (`worker/wrangler.toml`, `5ccd01c`)**: Added `keep_vars = true` so `npx wrangler deploy` preserves all Cloudflare Dashboard environment variables and secrets on every push.
 
 ## [2026-12-17] — `garmin-sync` Cloudflare Worker Folder Scaffold (`5b8b772`)
 
