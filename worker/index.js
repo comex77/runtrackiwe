@@ -76,6 +76,98 @@ function writeCachedFit(id, entry, ctx) {
   }
 }
 
+// Cached pre-plan YTD summary (Jan 1 -> day before PLAN_SYNC_START) so repeat syncs cost 0 calls
+const ytdPrePlanCache = new Map();
+const YTD_CACHE_TTL_S = 24 * 60 * 60; // 24h (historical pre-plan runs rarely change)
+
+function ytdCacheKey(fromDate, toDate) {
+  return new Request(`https://ytd-cache.garmin-sync.internal/v1/preplan/${fromDate}_${toDate}`, { method: 'GET' });
+}
+
+async function fetchPrePlanYtdSummary(yearStart, prePlanEnd, token, env, ctx) {
+  const memKey = `${yearStart}_${prePlanEnd}`;
+  if (ytdPrePlanCache.has(memKey)) {
+    return { summary: ytdPrePlanCache.get(memKey), cached: true, pages: 0 };
+  }
+  if (typeof caches !== 'undefined' && caches?.default) {
+    try {
+      const hit = await caches.default.match(ytdCacheKey(yearStart, prePlanEnd));
+      if (hit) {
+        const parsed = await hit.json();
+        if (parsed && parsed.monthly) {
+          ytdPrePlanCache.set(memKey, parsed);
+          return { summary: parsed, cached: true, pages: 0 };
+        }
+      }
+    } catch {
+      // Fall through to live pagination
+    }
+  }
+
+  const PAGE_SIZE = 50;
+  const MAX_PAGES = 8; // Up to 400 pre-plan runs
+  const monthly = {};
+  const seenIds = new Set();
+  let pages = 0;
+
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const start = page * PAGE_SIZE;
+    const res = await garminGet(
+      `/activitylist-service/activities/search/activities?start=${start}&limit=${PAGE_SIZE}&startDate=${yearStart}&endDate=${prePlanEnd}&activityType=running`,
+      token,
+      env
+    );
+    pages++;
+    if (!res.ok) break;
+    const batch = unwrapList(res.data, ['activities']);
+    if (!batch.length) break;
+
+    for (const a of batch) {
+      const id = a?.activityId;
+      if (id != null) {
+        if (seenIds.has(id)) continue;
+        seenIds.add(id);
+      }
+      const d = extractMytDate(a);
+      if (!d || d < yearStart || d > prePlanEnd) continue;
+      const distKm = Number(a.distance || 0) / 1000;
+      if (!Number.isFinite(distKm) || distKm <= 0) continue;
+      const durS = Math.round(Number(a.duration || 0));
+      const mk = d.slice(0, 7);
+      if (!monthly[mk]) monthly[mk] = { km: 0, runs: 0, duration_s: 0 };
+      monthly[mk].km += distKm;
+      monthly[mk].runs += 1;
+      monthly[mk].duration_s += Number.isFinite(durS) && durS > 0 ? durS : 0;
+    }
+
+    if (batch.length < PAGE_SIZE) break;
+  }
+
+  // Round monthly km cleanly
+  for (const mk of Object.keys(monthly)) {
+    monthly[mk].km = Number(monthly[mk].km.toFixed(2));
+  }
+  const summary = { from: yearStart, to: prePlanEnd, monthly };
+
+  ytdPrePlanCache.set(memKey, summary);
+  if (typeof caches !== 'undefined' && caches?.default) {
+    try {
+      const resp = new Response(JSON.stringify(summary), {
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': `public, max-age=${YTD_CACHE_TTL_S}`,
+        },
+      });
+      const putPromise = caches.default.put(ytdCacheKey(yearStart, prePlanEnd), resp).catch(() => {});
+      if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(putPromise);
+    } catch {
+      // Ignore cache write error
+    }
+  }
+
+  return { summary, cached: false, pages };
+}
+
 // --- Admin PIN Constant-Time Verification -----------------------------------
 async function verifyPin(sent, expected) {
   if (!sent || !expected) return false;
@@ -583,8 +675,12 @@ export default {
     const yesterday = formatDate(addDays(nowMyt, -1));
     const rolling28Start = formatDate(addDays(nowMyt, -28));
     const shortStart = rolling28Start > PLAN_SYNC_START ? rolling28Start : PLAN_SYNC_START;
+    const currentYear = Number(today.slice(0, 4));
+    const yearStart = `${currentYear}-01-01`;
+    const prePlanEnd = formatDate(addDays(new Date(`${PLAN_SYNC_START}T00:00:00Z`), -1));
+    const needPrePlanYtd = yearStart < PLAN_SYNC_START;
 
-    // 1. Core Personal API calls in parallel (10 subrequests)
+    // 1. Core Personal API calls in parallel (10 core + cached pre-plan YTD)
     //    Use rolling 28-day shortStart for v2/dailysummaries to stay within Garmin's 28-31d range cap
     const [
       actRes,
@@ -597,6 +693,7 @@ export default {
       sleepTodayRes,
       hrTodayRes,
       vo2Res,
+      prePlanYtdRes,
     ] = await Promise.all([
       garminGet(
         `/activitylist-service/activities/search/activities?start=0&limit=60&startDate=${PLAN_SYNC_START}&endDate=${today}&activityType=running`,
@@ -624,6 +721,9 @@ export default {
       garminGet(`/sleep-service/sleep/dailySleep?date=${today}`, token, env),
       garminGet(`/wellness-service/wellness/dailyHeartRate?date=${today}`, token, env),
       garminGet(`/metrics-service/metrics/maxmet/daily/${PLAN_SYNC_START}/${today}`, token, env),
+      needPrePlanYtd
+        ? fetchPrePlanYtdSummary(yearStart, prePlanEnd, token, env, ctx)
+        : Promise.resolve({ summary: { from: yearStart, to: prePlanEnd, monthly: {} }, cached: true, pages: 0 }),
     ]);
 
     // 2. Cache-first .FIT lap decode (checks isolate + Cloudflare edge cache for all runs;
@@ -1055,6 +1155,50 @@ export default {
       a.date > b.date ? 1 : -1
     );
 
+    // 5b. Year-to-Date (Jan 1 -> today MYT) running mileage & 12-month breakdown
+    const yearPrefix = `${currentYear}-`;
+    const curMonthNum = Math.max(1, Math.min(12, Number(today.slice(5, 7))));
+    const ytdMonthlyMap = new Map();
+    for (let m = 1; m <= curMonthNum; m++) {
+      const mk = `${currentYear}-${String(m).padStart(2, '0')}`;
+      ytdMonthlyMap.set(mk, { month: mk, km: 0, runs: 0, duration_s: 0 });
+    }
+    const preMonthly = prePlanYtdRes?.summary?.monthly || {};
+    for (const [mk, bucket] of Object.entries(preMonthly)) {
+      if (!mk.startsWith(yearPrefix)) continue;
+      if (!ytdMonthlyMap.has(mk)) ytdMonthlyMap.set(mk, { month: mk, km: 0, runs: 0, duration_s: 0 });
+      const b = ytdMonthlyMap.get(mk);
+      b.km += Number(bucket.km || 0);
+      b.runs += Number(bucket.runs || 0);
+      b.duration_s += Number(bucket.duration_s || 0);
+    }
+    for (const r of runs) {
+      if (!r.date || !r.date.startsWith(yearPrefix) || r.date < PLAN_SYNC_START) continue;
+      const mk = r.date.slice(0, 7);
+      if (!ytdMonthlyMap.has(mk)) ytdMonthlyMap.set(mk, { month: mk, km: 0, runs: 0, duration_s: 0 });
+      const b = ytdMonthlyMap.get(mk);
+      b.km += Number(r.distance_km || 0);
+      b.runs += 1;
+      b.duration_s += Number(r.duration_s || 0);
+    }
+    const ytdMonthly = Array.from(ytdMonthlyMap.values())
+      .sort((a, b) => (a.month > b.month ? 1 : -1))
+      .map((b) => ({
+        month: b.month,
+        km: Number(b.km.toFixed(1)),
+        runs: b.runs,
+        duration_s: Math.round(b.duration_s),
+      }));
+    const ytd = {
+      year: currentYear,
+      from: yearStart,
+      to: today,
+      total_km: Number(ytdMonthly.reduce((s, m) => s + m.km, 0).toFixed(1)),
+      run_count: ytdMonthly.reduce((s, m) => s + m.runs, 0),
+      total_duration_s: ytdMonthly.reduce((s, m) => s + m.duration_s, 0),
+      monthly: ytdMonthly,
+    };
+
     // 6. Response payload
     const payload = {
       ok: true,
@@ -1065,11 +1209,12 @@ export default {
       runs,
       recovery,
       vo2max_history,
+      ytd,
     };
 
     if (debugMode) {
       payload.debug = {
-        worker_version: '2026-12-18-rhr-fitcache-v3',
+        worker_version: '2026-12-18-ytd-v4',
         auth_mode: auth.mode,
         admin_pin_configured: Boolean((env.ADMIN_PIN || '').trim()),
         window: { from: PLAN_SYNC_START, short_from: shortStart, to_myt: today },
@@ -1090,6 +1235,8 @@ export default {
         rhr_backfill_calls: missingRhrDates.length,
         fit_cache_hits: fitCacheHits,
         fit_downloads: fitDownloads.length,
+        ytd_preplan_cached: Boolean(prePlanYtdRes?.cached),
+        ytd_preplan_pages: prePlanYtdRes?.pages ?? 0,
         latest_run_splits_count: latestFit?.splits?.length ?? 0,
         latest_run_drift: latestFit?.drift ?? null,
         counts: {
@@ -1101,6 +1248,8 @@ export default {
           recovery_days_with_rhr: recovery.filter((r) => r.resting_hr != null).length,
           recovery_days_with_rhr7d: recovery.filter((r) => r.resting_hr_avg_7d != null).length,
           vo2max_points: vo2max_history.length,
+          ytd_runs: ytd.run_count,
+          ytd_total_km: ytd.total_km,
         },
       };
     }

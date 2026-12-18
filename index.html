@@ -1548,6 +1548,59 @@
       font-family: var(--font-mono); font-size: 1.04rem; font-weight: 900;
       color: var(--te-orange); white-space: nowrap; letter-spacing: -0.02em;
     }
+
+    /* Year-to-Date (Jan -> YTD) Expandable Mileage Strip inside Block Progress */
+    .ytd-foot {
+      margin-top: 7px; padding: 9px 11px; border-radius: var(--radius-sm);
+      width: 100%; text-align: left; font-family: inherit;
+      background: var(--bg); border: 1px solid var(--border); box-shadow: var(--recess);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .ytd-foot:hover { border-color: var(--te-orange); background: var(--elevated); }
+    .ytd-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .ytd-val {
+      font-family: var(--font-mono); font-size: 1.04rem; font-weight: 900;
+      color: var(--cyan); white-space: nowrap; letter-spacing: -0.02em;
+    }
+    .ytd-chev {
+      font-size: 0.65rem; color: var(--muted); transition: transform 0.16s ease;
+    }
+    .ytd-foot.is-open .ytd-chev { transform: rotate(90deg); color: var(--te-orange); }
+    .ytd-drawer {
+      margin-top: 7px; padding: 10px 10px 8px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border); box-shadow: var(--recess);
+    }
+    .ytd-bars {
+      display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px;
+      align-items: end; height: 68px; padding-top: 14px;
+    }
+    .ytd-col {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      height: 100%; min-width: 0;
+    }
+    .ytd-bar-num {
+      font-family: var(--font-mono); font-size: 0.52rem; font-weight: 800; color: var(--muted);
+      line-height: 1; margin-bottom: 3px; white-space: nowrap;
+    }
+    .ytd-bar-num.cur { color: var(--te-orange); }
+    .ytd-bar {
+      width: 100%; max-width: 18px; border-radius: 3px 3px 1px 1px;
+      background: var(--cyan); min-height: 2px; transition: height 0.25s ease;
+    }
+    .ytd-bar.cur { background: var(--te-orange); }
+    .ytd-bar.zero { background: var(--border-hi); opacity: 0.45; }
+    .ytd-bar-mo {
+      font-family: var(--font-mono); font-size: 0.56rem; font-weight: 800; color: var(--muted);
+      margin-top: 4px; text-transform: uppercase;
+    }
+    .ytd-bar-mo.cur { color: var(--te-orange); }
+    .ytd-drawer-foot {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+      margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--border);
+      font-size: 0.64rem; font-weight: 700; color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -1785,6 +1838,18 @@
           </div>
           <div id="ovMonthVal" class="month-val">0.0 km</div>
         </div>
+
+        <button id="ovYtdBtn" type="button" class="ytd-foot tabular" aria-expanded="false" aria-controls="ovYtdDrawer">
+          <div style="min-width:0;">
+            <div id="ovYtdLbl" class="stab-lbl">YTD Mileage</div>
+            <div id="ovYtdSub" class="stab-sub">Jan – YTD · 0 runs</div>
+          </div>
+          <span class="ytd-right">
+            <span id="ovYtdVal" class="ytd-val">0.0 km</span>
+            <span class="ytd-chev" aria-hidden="true">▸</span>
+          </span>
+        </button>
+        <div id="ovYtdDrawer" class="ytd-drawer tabular hidden"></div>
       </section>
 
       <!-- Goal Pace Mini-Bar (Pace @ 145 bpm + inline sparkline, taps to Fixed-HR chart) -->
@@ -2429,7 +2494,28 @@
           { date: "2026-11-24", sleep_score: 76, sleep_min: 424, deep_min: 106, light_min: 242, rem_min: 76, body_battery_wake: 82, body_battery_low: 8, body_battery_charged: 58, body_battery_drained: 85, resting_hr: 52, resting_hr_avg_7d: 52, hrv: 59, hrv_status: "BALANCED", steps: 7190, stress_avg: 22, worn_min: 1410 },
           { date: "2026-11-23", sleep_score: 82, sleep_min: 455, deep_min: 118, light_min: 262, rem_min: 75, body_battery_wake: 88, body_battery_low: 16, body_battery_charged: 64, body_battery_drained: 78, resting_hr: 51, resting_hr_avg_7d: 51, hrv: 61, hrv_status: "BALANCED", steps: 10430, stress_avg: 21, worn_min: 1425 }
         ],
-        vo2max_history: SEED_VO2
+        vo2max_history: SEED_VO2,
+        ytd: {
+          year: 2026,
+          from: "2026-01-01",
+          to: "2026-11-29",
+          total_km: 618.4,
+          run_count: 92,
+          total_duration_s: 268200,
+          monthly: [
+            { month: "2026-01", km: 48.2, runs: 8, duration_s: 21100 },
+            { month: "2026-02", km: 52.0, runs: 8, duration_s: 22800 },
+            { month: "2026-03", km: 61.5, runs: 9, duration_s: 26700 },
+            { month: "2026-04", km: 44.8, runs: 7, duration_s: 19400 },
+            { month: "2026-05", km: 58.3, runs: 9, duration_s: 25300 },
+            { month: "2026-06", km: 54.1, runs: 8, duration_s: 23400 },
+            { month: "2026-07", km: 63.4, runs: 9, duration_s: 27400 },
+            { month: "2026-08", km: 55.6, runs: 8, duration_s: 24100 },
+            { month: "2026-09", km: 62.0, runs: 9, duration_s: 26900 },
+            { month: "2026-10", km: 68.7, runs: 10, duration_s: 29500 },
+            { month: "2026-11", km: 49.8, runs: 7, duration_s: 21600 }
+          ]
+        }
       };
 
       const SETTINGS_LOCK_KEY = "ab_settings_unlocked";
@@ -2467,6 +2553,7 @@
       let simLowRec = false;
       let activeRunKey = null;
       let expandedRecDate = null;
+      let ytdDrawerOpen = false;
       let toastTimer = null;
 
       let state = {
@@ -2489,6 +2576,7 @@
         recovery: [],
         rhrCache: {},
         vo2: [...SEED_VO2],
+        ytd: null,
         inspector: null
       };
 
@@ -3191,9 +3279,45 @@
           rawSample: newest ? newest._raw : (outer || {})
         };
 
+        // 3b. Normalize Year-to-Date (`ytd`) summary from Worker
+        let ytd = null;
+        for (const { c } of containers) {
+          if (isObj(c.ytd) && (toNum(c.ytd.total_km) !== null || Array.isArray(c.ytd.monthly))) {
+            const rawM = Array.isArray(c.ytd.monthly) ? c.ytd.monthly : [];
+            const monthly = rawM
+              .filter((m) => isObj(m) && typeof m.month === "string" && m.month.length >= 7)
+              .map((m) => ({
+                month: m.month.slice(0, 7),
+                km: Number((toNum(m.km) || 0).toFixed(1)),
+                runs: Math.max(0, Math.round(toNum(m.runs) || 0)),
+                duration_s: Math.max(0, Math.round(toNum(m.duration_s) || 0))
+              }))
+              .sort((a, b) => a.month.localeCompare(b.month));
+            const totalKm = toNum(c.ytd.total_km) !== null
+              ? Number(toNum(c.ytd.total_km).toFixed(1))
+              : Number(monthly.reduce((s, m) => s + m.km, 0).toFixed(1));
+            const runCount = toNum(c.ytd.run_count) !== null
+              ? Math.round(toNum(c.ytd.run_count))
+              : monthly.reduce((s, m) => s + m.runs, 0);
+            const totalDur = toNum(c.ytd.total_duration_s) !== null
+              ? Math.round(toNum(c.ytd.total_duration_s))
+              : monthly.reduce((s, m) => s + m.duration_s, 0);
+            ytd = {
+              year: Number(c.ytd.year) || Number(fallbackToday.slice(0, 4)),
+              from: toIsoDate(c.ytd.from) || `${fallbackToday.slice(0, 4)}-01-01`,
+              to: toIsoDate(c.ytd.to) || fallbackToday,
+              total_km: totalKm,
+              run_count: runCount,
+              total_duration_s: totalDur,
+              monthly
+            };
+            break;
+          }
+        }
+
         // Strip bulky _raw/_src from persisted recovery rows
         const cleanRecovery = recovery.map(({ _raw, _src, ...rest }) => rest);
-        return { runs, recovery: cleanRecovery, vo2, inspector };
+        return { runs, recovery: cleanRecovery, vo2, ytd, inspector };
       }
 
       /* =======================================================================
@@ -3344,7 +3468,8 @@
             activeBlock: isObj(saved.activeBlock) ? saved.activeBlock : null,
             blockArchives: Array.isArray(saved.blockArchives) ? saved.blockArchives : [],
             rhrCache: isObj(saved.rhrCache) ? saved.rhrCache : {},
-            vo2: Array.isArray(saved.vo2) && saved.vo2.length ? saved.vo2 : [...SEED_VO2]
+            vo2: Array.isArray(saved.vo2) && saved.vo2.length ? saved.vo2 : [...SEED_VO2],
+            ytd: isObj(saved.ytd) ? saved.ytd : null
           };
           if (!state.isDemo && Array.isArray(state.recovery) && state.recovery.length) {
             harvestRhrCache(state.recovery, state.rhrCache);
@@ -5786,13 +5911,20 @@
         const curMonthKey = todayIso.slice(0, 7);
         const curMoIdx = Math.max(0, Math.min(11, Number(curMonthKey.slice(5, 7)) - 1));
         const curYr = curMonthKey.slice(0, 4);
+        const curYrNum = Number(curYr);
+        const ytdData = isObj(state.ytd) && Number(state.ytd.year) === curYrNum ? state.ytd : null;
+        const ytdMonthMap = new Map((ytdData && Array.isArray(ytdData.monthly) ? ytdData.monthly : []).map((m) => [m.month, m]));
+
         const monthRuns = runs.filter((r) => r.date && r.date.startsWith(curMonthKey));
         const monthKm = monthRuns.reduce((s, r) => s + r.distKm, 0);
         const monthPlanKm = effWeeks.reduce((tot, w) => tot + w.runs.filter(([d]) => d.startsWith(curMonthKey)).reduce((s, r) => s + Number(r[2] || 0), 0), 0);
         const prevMonthIso = addDays(`${curMonthKey}-01`, -1);
         const prevMonthKey = prevMonthIso.slice(0, 7);
         const prevMoName = MONTH_NAMES[Math.max(0, Math.min(11, Number(prevMonthKey.slice(5, 7)) - 1))];
-        const prevMonthKm = runs.filter((r) => r.date && r.date.startsWith(prevMonthKey)).reduce((s, r) => s + r.distKm, 0);
+        const prevYtdMo = ytdMonthMap.get(prevMonthKey);
+        const prevMonthKm = prevYtdMo && prevYtdMo.km > 0
+          ? prevYtdMo.km
+          : runs.filter((r) => r.date && r.date.startsWith(prevMonthKey)).reduce((s, r) => s + r.distKm, 0);
 
         const mLbl = document.getElementById("ovMonthLbl");
         const mSub = document.getElementById("ovMonthSub");
@@ -5805,6 +5937,72 @@
           else if (monthRuns.length > 0) parts.push(`${(monthKm / monthRuns.length).toFixed(1)} km avg`);
           if (prevMonthKm > 0) parts.push(`vs ${prevMoName} ${prevMonthKm.toFixed(1)}k`);
           mSub.textContent = parts.join(" · ");
+        }
+
+        // Year-to-Date (Jan -> YTD) Expandable Mileage Strip inside Block Progress
+        const ytdBtn = document.getElementById("ovYtdBtn");
+        const ytdLbl = document.getElementById("ovYtdLbl");
+        const ytdSub = document.getElementById("ovYtdSub");
+        const ytdVal = document.getElementById("ovYtdVal");
+        const ytdDrawer = document.getElementById("ovYtdDrawer");
+        if (ytdBtn && ytdLbl && ytdSub && ytdVal && ytdDrawer) {
+          const yrRunsFallback = runs.filter((r) => r.date && r.date.startsWith(`${curYr}-`));
+          const ytdKm = ytdData ? Number(ytdData.total_km || 0) : yrRunsFallback.reduce((s, r) => s + r.distKm, 0);
+          const ytdCount = ytdData ? Number(ytdData.run_count || 0) : yrRunsFallback.length;
+          const ytdDurS = ytdData ? Number(ytdData.total_duration_s || 0) : yrRunsFallback.reduce((s, r) => s + (r.durSec || 0), 0);
+
+          ytdLbl.textContent = `${curYr} YTD Mileage`;
+          ytdVal.textContent = `${ytdKm.toFixed(1)} km`;
+          const ytdParts = [`Jan – ${fmtDate(todayIso)}`, `${ytdCount} run${ytdCount === 1 ? "" : "s"}`];
+          if (ytdCount > 0) ytdParts.push(`${(ytdKm / ytdCount).toFixed(1)} km avg`);
+          if (!ytdData) ytdParts.push("Tap Sync for full Jan–YTD");
+          ytdSub.textContent = ytdParts.join(" · ");
+
+          // Build 12-month Jan-Dec breakdown for expandable drawer
+          const months12 = MONTH_NAMES.map((abbr, idx) => {
+            const mk = `${curYr}-${String(idx + 1).padStart(2, "0")}`;
+            const hit = ytdMonthMap.get(mk);
+            const fallbackKm = !ytdData
+              ? runs.filter((r) => r.date && r.date.startsWith(mk)).reduce((s, r) => s + r.distKm, 0)
+              : 0;
+            const km = hit ? Number(hit.km || 0) : Number(fallbackKm.toFixed(1));
+            const cnt = hit ? Number(hit.runs || 0) : (!ytdData ? runs.filter((r) => r.date && r.date.startsWith(mk)).length : 0);
+            return { idx, abbr, mk, km, runs: cnt, isCur: idx === curMoIdx, isFuture: idx > curMoIdx };
+          });
+          const maxMoKm = Math.max(1, ...months12.map((m) => m.km));
+          const activeMonths = months12.filter((m) => !m.isFuture);
+          const peakMo = activeMonths.reduce((best, m) => (m.km > best.km ? m : best), { abbr: "—", km: 0 });
+          const elapsedMos = Math.max(1, curMoIdx + 1);
+          const moAvgKm = ytdKm / elapsedMos;
+          const hrsTot = ytdDurS > 0 ? `${Math.floor(ytdDurS / 3600)}h ${Math.round((ytdDurS % 3600) / 60)}m` : null;
+
+          const renderYtdDrawer = () => {
+            ytdBtn.classList.toggle("is-open", ytdDrawerOpen);
+            ytdBtn.setAttribute("aria-expanded", ytdDrawerOpen ? "true" : "false");
+            ytdDrawer.classList.toggle("hidden", !ytdDrawerOpen);
+            if (!ytdDrawerOpen) return;
+            ytdDrawer.innerHTML = `
+              <div class="ytd-bars">
+                ${months12.map((m) => {
+                  const hPx = m.km > 0 ? Math.max(4, Math.round((m.km / maxMoKm) * 40)) : 2;
+                  const numTxt = m.km >= 10 ? Math.round(m.km) : m.km > 0 ? m.km.toFixed(0) : "";
+                  return `<div class="ytd-col" title="${m.abbr} ${curYr}: ${m.km.toFixed(1)} km (${m.runs} runs)">
+                    <span class="ytd-bar-num ${m.isCur ? "cur" : ""}">${numTxt}</span>
+                    <div class="ytd-bar ${m.isCur ? "cur" : m.km <= 0 ? "zero" : ""}" style="height:${hPx}px;"></div>
+                    <span class="ytd-bar-mo ${m.isCur ? "cur" : ""}">${m.abbr[0]}</span>
+                  </div>`;
+                }).join("")}
+              </div>
+              <div class="ytd-drawer-foot">
+                <span>${peakMo.km > 0 ? `Peak: ${peakMo.abbr} ${peakMo.km.toFixed(1)} km` : "No runs yet"}</span>
+                <span>Avg ${moAvgKm.toFixed(1)} km/mo${hrsTot ? ` · ${hrsTot}` : ""}</span>
+              </div>`;
+          };
+          renderYtdDrawer();
+          ytdBtn.onclick = () => {
+            ytdDrawerOpen = !ytdDrawerOpen;
+            renderYtdDrawer();
+          };
         }
 
         renderGoalPaceStrip(baseRuns, goalSec, goalLbl);
@@ -6248,6 +6446,7 @@
           state.runs = norm.runs;
           state.recovery = mergeRecoveryWithRhrCache(norm.recovery, state.recovery, wasDemo);
           state.vo2 = norm.vo2;
+          state.ytd = norm.ytd;
           state.inspector = norm.inspector;
           state.isDemo = false;
           simLowRec = false;
@@ -6277,6 +6476,7 @@
         state.runs = norm.runs;
         state.recovery = norm.recovery;
         state.vo2 = norm.vo2;
+        state.ytd = norm.ytd;
         state.inspector = norm.inspector;
         state.isDemo = true;
         simLowRec = false;
