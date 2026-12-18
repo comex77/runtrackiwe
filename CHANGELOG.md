@@ -2,6 +2,12 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-18] — Year-to-Date (Jan → YTD) Mileage & 12-Month Breakdown (`d07da83`)
+
+### Added
+- **True Jan 1 → YTD Garmin Mileage Aggregation (`worker/index.js`, `fetchPrePlanYtdSummary`)**: Paginates pre-plan running activities (`Jan 1 → Nov 15`, cached 24h in isolate memory + Cloudflare `caches.default` so repeat syncs make 0 extra Garmin calls) and merges them with live plan runs (`Nov 16 → today MYT`) into `payload.ytd` (`total_km`, `run_count`, `total_duration_s`, and 12-month `monthly` array).
+- **Expandable YTD Mileage Strip (`index.html` — Overview Block Progress, `#ovYtdBtn`, `#ovYtdDrawer`)**: Added a compact recessed **`<YYYY> YTD Mileage`** strip right beneath Monthly Mileage showing `Jan – <Today>`, total run count, average km/run, and total km — tapping it expands a clean 12-month **J–D** bar chart with per-month km labels, current-month accent highlight, peak month, monthly average, and total running time. Also upgraded Monthly Mileage's prior-month comparison (`vs Nov`) to use the full month total from `ytd.monthly`.
+
 ## [2026-12-18] — Expandable Recovery Day Breakdown & Enhanced Run Split Bars (`d0a20c6`)
 
 ### Added
