@@ -2,6 +2,11 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-19] — iPhone Home & Lock Screen Block Progress Widget (`05c3869`)
+
+### Added
+- **OP-1 iPhone Block Progress Widget (`widget/RunTrackWidget.js`, `widget/README.md`)**: Built a native Scriptable iOS widget matching the dashboard's OP-1 Teenage Engineering aesthetic (auto Light Chassis / OLED Night via `Color.dynamic`, `@3x` Retina anti-aliased rings via `DrawContext`, offline local JSON cache, and tap-to-open dashboard). Supports **Medium (4×2)** 3-ring Block Progress (`Week km`, `Zone 2 %`, `Block Total` + `Month · YTD` footer), **Small (2×2)**, and **Lock Screen** (`Rectangular` & `Circular`) widgets synced live from `garmin-sync.syazwan-ghani.workers.dev`.
+
 ## [2026-12-18] — Year-to-Date (Jan → YTD) Mileage & 12-Month Breakdown (`d07da83`)
 
 ### Added
