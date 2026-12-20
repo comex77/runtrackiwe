@@ -1629,8 +1629,8 @@
       background: var(--te-orange);
     }
     html.view-readonly .view-only-pill { display: inline-flex; }
+    html.view-force-readonly #settingsBtn { display: none !important; }
     html.view-readonly #syncBtn,
-    html.view-readonly #settingsBtn,
     html.view-readonly #simLowRecBtn,
     html.view-readonly #editPlanBtn,
     html.view-readonly #resetAllPlanBtn,
@@ -2599,17 +2599,50 @@
       const CLOUD_PIN_KEY = "runtrackiwe_cloud_pin";
       const _viewParams = new URLSearchParams(window.location.search || "");
       const _viewModeRaw = (_viewParams.get("view") || "").trim().toLowerCase();
-      const IS_LOCKED_VIEW = _viewModeRaw === "locked" || _viewModeRaw === "kiosk" || _viewParams.get("kiosk") === "1";
-      const IS_READONLY_VIEW = IS_LOCKED_VIEW || _viewModeRaw === "1" || _viewModeRaw === "true" || _viewModeRaw === "readonly" || _viewParams.get("readonly") === "1";
-      function initViewMode() {
-        if (!IS_READONLY_VIEW) return;
-        document.documentElement.classList.add("view-readonly");
-        if (IS_LOCKED_VIEW) {
-          document.documentElement.classList.add("view-locked");
-          ytdDrawerOpen = true; // Auto-expand 12-month YTD bar chart in scroll-only showcase mode
+      const FORCE_LOCKED_VIEW = _viewModeRaw === "locked" || _viewModeRaw === "kiosk" || _viewParams.get("kiosk") === "1";
+      const FORCE_READONLY_VIEW = FORCE_LOCKED_VIEW || _viewModeRaw === "1" || _viewModeRaw === "true" || _viewModeRaw === "readonly" || _viewParams.get("readonly") === "1";
+      const ICON_LOCK_SVG = `<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+      const ICON_GEAR_SVG = `<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`;
+      let ptrInitialized = false;
+
+      function isOwnerUnlocked() {
+        if (FORCE_READONLY_VIEW) return false;
+        try {
+          return Boolean((localStorage.getItem(CLOUD_PIN_KEY) || "").trim()) || sessionStorage.getItem(SETTINGS_LOCK_KEY) === "1";
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function isReadOnlyMode() {
+        return FORCE_READONLY_VIEW || !isOwnerUnlocked();
+      }
+
+      function applyViewModeUI() {
+        const ro = isReadOnlyMode();
+        const root = document.documentElement;
+        root.classList.toggle("view-readonly", ro);
+        root.classList.toggle("view-force-readonly", FORCE_READONLY_VIEW);
+        root.classList.toggle("view-locked", FORCE_LOCKED_VIEW);
+        if (FORCE_LOCKED_VIEW) ytdDrawerOpen = true;
+        if (ro) {
+          editPlanMode = false;
+          shoeAddOpen = false;
+          shoeEditId = null;
+          sickPickerIso = null;
         }
         const pill = document.getElementById("viewOnlyPill");
-        if (pill) pill.textContent = IS_LOCKED_VIEW ? "Locked View" : "View Only";
+        if (pill) pill.textContent = FORCE_LOCKED_VIEW ? "Locked View" : "View Only";
+        const setBtn = document.getElementById("settingsBtn");
+        if (setBtn) {
+          setBtn.innerHTML = ro ? ICON_LOCK_SVG : ICON_GEAR_SVG;
+          setBtn.setAttribute("aria-label", ro ? "Admin Unlock" : "Open Settings");
+          setBtn.setAttribute("title", ro ? "Admin Unlock" : "Settings");
+        }
+      }
+
+      function initViewMode() {
+        applyViewModeUI();
       }
       const FIXED_HR_REF = 145;
       const SEED_SHOES = [
@@ -3550,7 +3583,7 @@
          STORAGE
          ======================================================================= */
       function loadState() {
-        if (IS_READONLY_VIEW) {
+        if (isReadOnlyMode()) {
           state.workerUrl = DEFAULT_WORKER_URL;
           lastCloudFp = computeCloudFingerprint(state);
           syncSettingsInputs();
@@ -3589,7 +3622,7 @@
       }
 
       function saveState(opts) {
-        if (IS_READONLY_VIEW) return;
+        if (isReadOnlyMode()) return;
         const skipCloud = Boolean(opts && opts.skipCloud);
         if (!skipCloud && !state.isDemo) {
           const fp = computeCloudFingerprint(state);
@@ -3718,7 +3751,7 @@
       }
 
       function scheduleCloudPush() {
-        if (IS_READONLY_VIEW) return;
+        if (isReadOnlyMode()) return;
         if (cloudPushTimer) clearTimeout(cloudPushTimer);
         cloudPushTimer = setTimeout(() => {
           cloudPushTimer = null;
@@ -3727,7 +3760,7 @@
       }
 
       async function pushCloudState({ force = false, silent = true } = {}) {
-        if (IS_READONLY_VIEW) return false;
+        if (isReadOnlyMode()) return false;
         if (state.isDemo) {
           if (!silent) showToast("Switch off Demo Data before pushing to Cloud");
           return false;
@@ -3770,7 +3803,9 @@
 
           if (res.status === 403) {
             clearSavedCloudPin();
-            if (!silent) showToast("Admin PIN expired — unlock Settings to reconnect Cloud Push");
+            try { sessionStorage.removeItem(SETTINGS_LOCK_KEY); } catch (_) {}
+            applyViewModeUI();
+            if (!silent) showToast("Admin PIN expired — locked to Read-Only mode");
             return false;
           }
 
@@ -4880,7 +4915,7 @@
       }
 
       function markDaySick(iso, mode) {
-        if (IS_READONLY_VIEW) return;
+        if (isReadOnlyMode()) return;
         if (!iso) return;
         if (!isObj(state.sickDays)) state.sickDays = {};
         if (state.sickDays[iso]) return;
@@ -5031,7 +5066,7 @@
       }
 
       function undoSickDay(iso) {
-        if (IS_READONLY_VIEW) return;
+        if (isReadOnlyMode()) return;
         if (!isObj(state.sickDays) || !state.sickDays[iso]) return;
         const entry = state.sickDays[iso];
         const effWeeks = getEffectivePlanWeeks();
@@ -5226,7 +5261,7 @@
       }
 
       function saveWeekOverride(weekNum, runsArr) {
-        if (IS_READONLY_VIEW) return;
+        if (isReadOnlyMode()) return;
         if (!isObj(state.planOverrides)) state.planOverrides = {};
         state.planOverrides[String(weekNum)] = runsArr;
         saveState();
@@ -6403,7 +6438,7 @@
          RUN DETAILS MODAL (SPEEDWORK TOGGLE + HR ZONES + KM SPLITS)
          ======================================================================= */
       function openRunModal(runKey) {
-        if (IS_LOCKED_VIEW) return;
+        if (FORCE_LOCKED_VIEW) return;
         const run = state.runs.find((r) => r.key === runKey);
         if (!run) return;
         activeRunKey = runKey;
@@ -6723,11 +6758,11 @@
          SETTINGS LOCK MODAL (#lockModal — POST /verify-admin with X-Admin-Pin)
          ======================================================================= */
       function isSettingsUnlocked() {
-        try { return sessionStorage.getItem(SETTINGS_LOCK_KEY) === "1"; } catch (e) { return false; }
+        return isOwnerUnlocked();
       }
 
       function openSettingsDirectly() {
-        if (IS_READONLY_VIEW) return;
+        if (FORCE_READONLY_VIEW || !isOwnerUnlocked()) return;
         syncSettingsInputs();
         updateCloudSyncUI();
         renderInspector();
@@ -6735,7 +6770,7 @@
       }
 
       function openLockModal() {
-        if (IS_READONLY_VIEW) return;
+        if (FORCE_READONLY_VIEW) return;
         const modal = document.getElementById("lockModal");
         const input = document.getElementById("lockPinInput");
         const errEl = document.getElementById("lockError");
@@ -6796,10 +6831,13 @@
 
           try { sessionStorage.setItem(SETTINGS_LOCK_KEY, "1"); } catch (_) {}
           setSavedCloudPin(pin);
+          applyViewModeUI();
+          initPullToRefresh();
+          renderAll();
           input.value = "";
           closeLockModal();
           openSettingsDirectly();
-          showToast("Settings unlocked for this session");
+          showToast("Admin mode unlocked & remembered on this device");
           reconcileCloudAfterUnlock();
         } catch (err) {
           showErr(`Worker unreachable (${err.message}).`);
@@ -7022,8 +7060,11 @@
         // Manual Lock Button inside Settings
         document.getElementById("lockSettingsBtn").onclick = () => {
           try { sessionStorage.removeItem(SETTINGS_LOCK_KEY); } catch (_) {}
+          clearSavedCloudPin();
+          applyViewModeUI();
           document.getElementById("settingsModal").classList.add("hidden");
-          showToast("Settings locked");
+          renderAll();
+          showToast("Locked — switched to Read-Only mode");
         };
 
         document.getElementById("closeSettingsModal").onclick = () => document.getElementById("settingsModal").classList.add("hidden");
@@ -7226,11 +7267,12 @@
       }
 
       function initPullToRefresh() {
-        if (IS_READONLY_VIEW) return;
+        if (ptrInitialized || FORCE_READONLY_VIEW) return;
         const bar = document.getElementById("ptrBar");
         const icon = document.getElementById("ptrIcon");
         const text = document.getElementById("ptrText");
         if (!bar || !icon || !text) return;
+        ptrInitialized = true;
 
         let startY = 0;
         let startX = 0;
@@ -7251,7 +7293,7 @@
         };
 
         document.addEventListener("touchstart", (e) => {
-          if (e.touches.length !== 1 || isSyncing || hasOpenModal()) return;
+          if (isReadOnlyMode() || e.touches.length !== 1 || isSyncing || hasOpenModal()) return;
           if ((window.scrollY || document.documentElement.scrollTop || 0) > 2) return;
           startY = e.touches[0].clientY;
           startX = e.touches[0].clientX;

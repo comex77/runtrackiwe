@@ -85,11 +85,11 @@ flowchart LR
 
 ## Privacy & Public Sharing
 
+- **Read-Only by Default:** Anyone opening the dashboard automatically sees clean **View Only** mode with all edit controls hidden. Only the owner unlocks editing by entering `ADMIN_PIN` once per device (verified via constant-time SHA-256 on Cloudflare).
 - **Zero Secrets in Git:** `GARMIN_API_KEY` and `ADMIN_PIN` live exclusively in Cloudflare Encrypted Secrets (never exposed to the frontend).
-- **PIN-Protected Writes:** Settings and Cloud KV writes (`POST /state`) require constant-time SHA-256 `ADMIN_PIN` verification on the Worker.
-- **Built-in Viewer Modes:**
-  - **Read-Only (`?view=1`):** Browse all 4 tabs, switch Light/Dark, inspect YTD & km splits — all edit controls hidden and blocked.
-  - **Scroll-Only (`?view=locked`):** Pure look-and-scroll showcase mode with the 12-month YTD chart auto-expanded.
+- **Share Links:**
+  - **Root URL / `?view=1`:** Read-only viewer mode (browse all 4 tabs, switch Light/Dark, inspect YTD & km splits — zero edits).
+  - **`?view=locked`:** Strict scroll-only showcase mode with the 12-month YTD chart auto-expanded.
 
 ---
 
