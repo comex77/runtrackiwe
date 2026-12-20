@@ -10,6 +10,7 @@ All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard
 - **Dashboard Auto-Sync & Settings Controls (`index.html`)**: Automatically detects mutations to shoes, run shoe assignments, run notes, Speedwork/PR toggles, sick days, HR calibration, and plan edits, debounces silent pushes to `POST /state` using the verified Admin PIN, merges newer snapshots safely on `syncWorker()`, and adds a **Cross-Device Cloud Sync** status strip with **Push Now** / **Pull from Cloud** buttons inside Settings.
 - **Widget Cloud Parity (`widget/RunTrackWidget.js`)**: Consumes `payload.cloud_state` (`prOverrides`, `autoMaxHr`, `manualMaxHr`, `manualRhr`, `planOverrides`, and `activeBlock`) so the iPhone widget's Zone 2 %, Karvonen Z2 Cap, Week target, and Block target match the web dashboard identically across devices.
 - **Activated `RUNTRACK_KV` Binding (`worker/wrangler.toml`, `9308410`)**: Bound the live Cloudflare KV namespace (`RUNTRACK_KV`) so `garmin-sync` automatically persists and serves cross-device dashboard state on every deployment.
+- **Full-Year Personal Bests (`worker/index.js`, `a20ef91`)**: Extended `fetchPrePlanYtdSummary` (`v2` edge cache) and YTD merge to compute `ytd.pbs` across all year-to-date runs (`longest_run`, `fastest_1k`, `fastest_3k`, `fastest_5k`, `fastest_10k`, `fastest_hm`, and Garmin `pr_runs`).
 
 ## [2026-12-19] — iPhone Home & Lock Screen Block Progress Widget (`05c3869`)
 
