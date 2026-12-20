@@ -84,11 +84,56 @@ const ytdPrePlanCache = new Map();
 const YTD_CACHE_TTL_S = 24 * 60 * 60; // 24h (historical pre-plan runs rarely change)
 
 function ytdCacheKey(fromDate, toDate) {
-  return new Request(`https://ytd-cache.garmin-sync.internal/v1/preplan/${fromDate}_${toDate}`, { method: 'GET' });
+  return new Request(`https://ytd-cache.garmin-sync.internal/v2/preplan/${fromDate}_${toDate}`, { method: 'GET' });
+}
+
+function emptyYtdPbs() {
+  return {
+    longest_run: null,
+    fastest_1k: null,
+    fastest_3k: null,
+    fastest_5k: null,
+    fastest_10k: null,
+    fastest_hm: null,
+    pr_runs: [],
+  };
+}
+
+function considerYtdPb(pbs, rec) {
+  if (!rec || !rec.date || !(rec.distance_km > 0)) return;
+  const pace = rec.pace_sec;
+  const betterPace = (cur, cand) => !cur || (cand.pace_sec && (!cur.pace_sec || cand.pace_sec < cur.pace_sec));
+
+  if (!pbs.longest_run || rec.distance_km > pbs.longest_run.distance_km) {
+    pbs.longest_run = rec;
+  }
+  if (pace && pace > 150 && pace < 900) {
+    if (rec.distance_km >= 0.95 && betterPace(pbs.fastest_1k, rec)) {
+      pbs.fastest_1k = { ...rec, est_time_s: Math.round(pace) };
+    }
+    if (rec.distance_km >= 2.95 && betterPace(pbs.fastest_3k, rec)) {
+      pbs.fastest_3k = { ...rec, est_time_s: Math.round(pace * 3) };
+    }
+    if (rec.distance_km >= 4.90 && betterPace(pbs.fastest_5k, rec)) {
+      const timeS = rec.distance_km <= 5.25 && rec.duration_s ? rec.duration_s : Math.round(pace * 5);
+      pbs.fastest_5k = { ...rec, est_time_s: timeS };
+    }
+    if (rec.distance_km >= 9.85 && betterPace(pbs.fastest_10k, rec)) {
+      const timeS = rec.distance_km <= 10.4 && rec.duration_s ? rec.duration_s : Math.round(pace * 10);
+      pbs.fastest_10k = { ...rec, est_time_s: timeS };
+    }
+    if (rec.distance_km >= 20.8 && betterPace(pbs.fastest_hm, rec)) {
+      const timeS = rec.distance_km <= 21.6 && rec.duration_s ? rec.duration_s : Math.round(pace * 21.0975);
+      pbs.fastest_hm = { ...rec, est_time_s: timeS };
+    }
+  }
+  if (rec.is_pr) {
+    pbs.pr_runs.push(rec);
+  }
 }
 
 async function fetchPrePlanYtdSummary(yearStart, prePlanEnd, token, env, ctx) {
-  const memKey = `${yearStart}_${prePlanEnd}`;
+  const memKey = `v2_${yearStart}_${prePlanEnd}`;
   if (ytdPrePlanCache.has(memKey)) {
     return { summary: ytdPrePlanCache.get(memKey), cached: true, pages: 0 };
   }
@@ -97,7 +142,7 @@ async function fetchPrePlanYtdSummary(yearStart, prePlanEnd, token, env, ctx) {
       const hit = await caches.default.match(ytdCacheKey(yearStart, prePlanEnd));
       if (hit) {
         const parsed = await hit.json();
-        if (parsed && parsed.monthly) {
+        if (parsed && parsed.monthly && parsed.pbs) {
           ytdPrePlanCache.set(memKey, parsed);
           return { summary: parsed, cached: true, pages: 0 };
         }
@@ -110,6 +155,7 @@ async function fetchPrePlanYtdSummary(yearStart, prePlanEnd, token, env, ctx) {
   const PAGE_SIZE = 50;
   const MAX_PAGES = 8; // Up to 400 pre-plan runs
   const monthly = {};
+  const pbs = emptyYtdPbs();
   const seenIds = new Set();
   let pages = 0;
 
@@ -133,14 +179,27 @@ async function fetchPrePlanYtdSummary(yearStart, prePlanEnd, token, env, ctx) {
       }
       const d = extractMytDate(a);
       if (!d || d < yearStart || d > prePlanEnd) continue;
-      const distKm = Number(a.distance || 0) / 1000;
+      const distM = Number(a.distance || 0);
+      const distKm = distM / 1000;
       if (!Number.isFinite(distKm) || distKm <= 0) continue;
       const durS = Math.round(Number(a.duration || 0));
+      const speedMps = Number(a.averageSpeed || (durS > 0 ? distM / durS : 0));
+      const paceSec = speedMps > 0 ? Math.round(1000 / speedMps) : null;
       const mk = d.slice(0, 7);
       if (!monthly[mk]) monthly[mk] = { km: 0, runs: 0, duration_s: 0 };
       monthly[mk].km += distKm;
       monthly[mk].runs += 1;
       monthly[mk].duration_s += Number.isFinite(durS) && durS > 0 ? durS : 0;
+
+      considerYtdPb(pbs, {
+        date: d,
+        name: a.activityName || 'Running',
+        distance_km: Number(distKm.toFixed(2)),
+        duration_s: durS,
+        pace_sec: paceSec,
+        avg_hr: a.averageHR ? Math.round(a.averageHR) : null,
+        is_pr: Boolean(a.pr),
+      });
     }
 
     if (batch.length < PAGE_SIZE) break;
@@ -150,7 +209,8 @@ async function fetchPrePlanYtdSummary(yearStart, prePlanEnd, token, env, ctx) {
   for (const mk of Object.keys(monthly)) {
     monthly[mk].km = Number(monthly[mk].km.toFixed(2));
   }
-  const summary = { from: yearStart, to: prePlanEnd, monthly };
+  pbs.pr_runs = pbs.pr_runs.slice(0, 12);
+  const summary = { from: yearStart, to: prePlanEnd, monthly, pbs };
 
   ytdPrePlanCache.set(memKey, summary);
   if (typeof caches !== 'undefined' && caches?.default) {
@@ -1386,6 +1446,19 @@ export default {
       b.runs += Number(bucket.runs || 0);
       b.duration_s += Number(bucket.duration_s || 0);
     }
+    const ytdPbs = emptyYtdPbs();
+    const prePbs = prePlanYtdRes?.summary?.pbs;
+    if (prePbs) {
+      if (prePbs.longest_run) considerYtdPb(ytdPbs, prePbs.longest_run);
+      if (prePbs.fastest_1k) considerYtdPb(ytdPbs, prePbs.fastest_1k);
+      if (prePbs.fastest_3k) considerYtdPb(ytdPbs, prePbs.fastest_3k);
+      if (prePbs.fastest_5k) considerYtdPb(ytdPbs, prePbs.fastest_5k);
+      if (prePbs.fastest_10k) considerYtdPb(ytdPbs, prePbs.fastest_10k);
+      if (prePbs.fastest_hm) considerYtdPb(ytdPbs, prePbs.fastest_hm);
+      if (Array.isArray(prePbs.pr_runs)) {
+        for (const pr of prePbs.pr_runs) considerYtdPb(ytdPbs, pr);
+      }
+    }
     for (const r of runs) {
       if (!r.date || !r.date.startsWith(yearPrefix) || r.date < PLAN_SYNC_START) continue;
       const mk = r.date.slice(0, 7);
@@ -1394,7 +1467,49 @@ export default {
       b.km += Number(r.distance_km || 0);
       b.runs += 1;
       b.duration_s += Number(r.duration_s || 0);
+
+      considerYtdPb(ytdPbs, {
+        date: r.date,
+        name: r.name,
+        distance_km: r.distance_km,
+        duration_s: r.duration_s,
+        pace_sec: r.pace_sec,
+        avg_hr: r.avg_hr,
+        is_pr: r.is_pr,
+      });
+
+      // Also check decoded full 1 km FIT splits for true fastest 1K split
+      if (Array.isArray(r.splits)) {
+        for (const sp of r.splits) {
+          if (sp && Number(sp.distance_km) >= 0.90 && sp.pace_sec && sp.pace_sec > 150) {
+            if (!ytdPbs.fastest_1k || sp.pace_sec < ytdPbs.fastest_1k.pace_sec) {
+              ytdPbs.fastest_1k = {
+                date: r.date,
+                name: r.name,
+                distance_km: 1.0,
+                duration_s: sp.pace_sec,
+                pace_sec: sp.pace_sec,
+                est_time_s: sp.pace_sec,
+                avg_hr: sp.avg_hr ?? r.avg_hr,
+                from_split: true,
+              };
+            }
+          }
+        }
+      }
     }
+    // Deduplicate pr_runs by date+distance
+    const prSeen = new Set();
+    ytdPbs.pr_runs = ytdPbs.pr_runs
+      .filter((p) => {
+        const k = `${p.date}_${p.distance_km}`;
+        if (prSeen.has(k)) return false;
+        prSeen.add(k);
+        return true;
+      })
+      .sort((a, b) => (a.date < b.date ? 1 : -1))
+      .slice(0, 12);
+
     const ytdMonthly = Array.from(ytdMonthlyMap.values())
       .sort((a, b) => (a.month > b.month ? 1 : -1))
       .map((b) => ({
@@ -1411,6 +1526,7 @@ export default {
       run_count: ytdMonthly.reduce((s, m) => s + m.runs, 0),
       total_duration_s: ytdMonthly.reduce((s, m) => s + m.duration_s, 0),
       monthly: ytdMonthly,
+      pbs: ytdPbs,
     };
 
     // 6. Response payload
@@ -1430,7 +1546,7 @@ export default {
 
     if (debugMode) {
       payload.debug = {
-        worker_version: '2026-12-20-cloudkv-v5',
+        worker_version: '2026-12-20-ytdpbs-v6',
         auth_mode: auth.mode,
         admin_pin_configured: Boolean((env.ADMIN_PIN || '').trim()),
         cloud_sync_enabled: cloudSyncEnabled,
