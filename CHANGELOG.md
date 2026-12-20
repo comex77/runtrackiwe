@@ -2,6 +2,14 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-20] — Auto-Updating iPhone Widget Loader & Cross-Device Cloud Sync (`760c298`)
+
+### Added
+- **Auto-Updating iPhone Widget Loader (`widget/RunTrackLoader.js`, `widget/README.md`)**: Added a compact, pure 7-bit ASCII 1-time Scriptable loader that fetches the latest `widget/RunTrackWidget.js` from Cloudflare (`https://iweruntrain.syazwan-ghani.workers.dev/widget/RunTrackWidget.js`), validates and caches the script locally for offline resilience, and executes it automatically so future widget updates roll out to iPhone without manual copy-paste.
+- **Cross-Device Cloud Sync Backend (`worker/index.js`, `worker/wrangler.toml`)**: Added optional Cloudflare KV (`env.RUNTRACK_KV`) persistence (`GET /state` and `ADMIN_PIN`-protected `POST /state` with strict field allowlist sanitization, 128 KB size limit, and `409` stale-timestamp conflict guard), plus inline `cloud_sync_enabled` & `cloud_state` delivery in the main `GET /` sync payload (gracefully degrading when `RUNTRACK_KV` is not bound yet).
+- **Dashboard Auto-Sync & Settings Controls (`index.html`)**: Automatically detects mutations to shoes, run shoe assignments, run notes, Speedwork/PR toggles, sick days, HR calibration, and plan edits, debounces silent pushes to `POST /state` using the verified Admin PIN, merges newer snapshots safely on `syncWorker()`, and adds a **Cross-Device Cloud Sync** status strip with **Push Now** / **Pull from Cloud** buttons inside Settings.
+- **Widget Cloud Parity (`widget/RunTrackWidget.js`)**: Consumes `payload.cloud_state` (`prOverrides`, `autoMaxHr`, `manualMaxHr`, `manualRhr`, `planOverrides`, and `activeBlock`) so the iPhone widget's Zone 2 %, Karvonen Z2 Cap, Week target, and Block target match the web dashboard identically across devices.
+
 ## [2026-12-19] — iPhone Home & Lock Screen Block Progress Widget (`05c3869`)
 
 ### Added
