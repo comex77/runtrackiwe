@@ -8,9 +8,6 @@ keep_vars = true
 # Keep all secrets in Cloudflare Dashboard -> Workers & Pages -> garmin-sync -> Settings -> Variables and Secrets.
 #
 # Cross-Device Cloud Sync (Shoes, Notes, PR Toggles, Sick Days & Plan):
-# 1. In Cloudflare Dashboard -> Storage & Databases -> KV -> Create a namespace named "RUNTRACK_KV"
-# 2. Uncomment below and paste the Namespace ID (or bind RUNTRACK_KV in Worker Settings -> Bindings):
-#
-# [[kv_namespaces]]
-# binding = "RUNTRACK_KV"
-# id = "your-kv-namespace-id"
+[[kv_namespaces]]
+binding = "RUNTRACK_KV"
+id = "ee990323c3ca4786a66e75dd41662e19"
