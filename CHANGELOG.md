@@ -9,6 +9,7 @@ All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard
 
 ### Fixed
 - **Safari Copy-Paste UTF-8 Mojibake & Ring Label Centering (`widget/RunTrackWidget.js`, `8be5501`)**: Replaced raw UTF-8 symbols (`●`, `≤`, `·`) with pure 7-bit ASCII JS Unicode escapes (`\u25cf`, `\u2264`, `\u00b7`) so copying the script from Safari never produces `â—` / `â‰¤` / `Â·`, centered the `WEEK` / `ZONE 2` / `BLOCK` captions symmetrically under each ring, and updated `widget/README.md` to use the live Cloudflare URL.
+- **iOS Dark Mode Ring Text & Track Contrast (`widget/RunTrackWidget.js`, `5fe7a40`)**: Moved ring center readouts (`21.1`, `30%`, `81`) out of static `DrawContext` PNGs into native Scriptable `WidgetText` layered over `ring.backgroundImage` (`addRingStack`), and switched ring/bar tracks to translucent neutral `Color("#888888", 0.22)` so Light Chassis and OLED Dark Mode both stay razor-crisp automatically.
 
 ## [2026-12-18] — Year-to-Date (Jan → YTD) Mileage & 12-Month Breakdown (`d07da83`)
 
