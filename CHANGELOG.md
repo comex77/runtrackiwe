@@ -12,6 +12,7 @@ All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard
 - **Activated `RUNTRACK_KV` Binding (`worker/wrangler.toml`, `9308410`)**: Bound the live Cloudflare KV namespace (`RUNTRACK_KV`) so `garmin-sync` automatically persists and serves cross-device dashboard state on every deployment.
 - **Full-Year Personal Bests (`worker/index.js`, `a20ef91`)**: Extended `fetchPrePlanYtdSummary` (`v2` edge cache) and YTD merge to compute `ytd.pbs` across all year-to-date runs (`longest_run`, `fastest_1k`, `fastest_3k`, `fastest_5k`, `fastest_10k`, `fastest_hm`, and Garmin `pr_runs`).
 - **Public Read-Only (`?view=1`) & Scroll-Only (`?view=locked`) Share Modes (`index.html`, `a4b35cc`)**: Added two clean public viewer URL modes. `?view=1` hides all mutating controls (Settings, Sync, Edit/Reset Plan, Sick-Day actions, Shoe editing/tagging, Run Notes, Speedwork/PR toggles, Pull-to-Refresh), displays a `VIEW ONLY` header pill, and blocks `localStorage` writes & cloud pushes while still letting visitors browse tabs, toggle Light/OLED Night, and inspect YTD & km splits. `?view=locked` additionally disables all clicks inside `<main>` and auto-expands the 12-month YTD chart for a pure scroll-and-switch-tabs showcase.
+- **GitHub Feature Documentation (`README.md`, `c7c9206`)**: Added root `README.md` summarizing all RunTrack dashboard, Cloudflare Worker, KV sync, share mode, and iPhone widget features plus project structure.
 
 ## [2026-12-19] — iPhone Home & Lock Screen Block Progress Widget (`05c3869`)
 
