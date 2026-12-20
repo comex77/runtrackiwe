@@ -7,6 +7,9 @@ All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard
 ### Added
 - **OP-1 iPhone Block Progress Widget (`widget/RunTrackWidget.js`, `widget/README.md`)**: Built a native Scriptable iOS widget matching the dashboard's OP-1 Teenage Engineering aesthetic (auto Light Chassis / OLED Night via `Color.dynamic`, `@3x` Retina anti-aliased rings via `DrawContext`, offline local JSON cache, and tap-to-open dashboard). Supports **Medium (4×2)** 3-ring Block Progress (`Week km`, `Zone 2 %`, `Block Total` + `Month · YTD` footer), **Small (2×2)**, and **Lock Screen** (`Rectangular` & `Circular`) widgets synced live from `garmin-sync.syazwan-ghani.workers.dev`.
 
+### Fixed
+- **Safari Copy-Paste UTF-8 Mojibake & Ring Label Centering (`widget/RunTrackWidget.js`, `8be5501`)**: Replaced raw UTF-8 symbols (`●`, `≤`, `·`) with pure 7-bit ASCII JS Unicode escapes (`\u25cf`, `\u2264`, `\u00b7`) so copying the script from Safari never produces `â—` / `â‰¤` / `Â·`, centered the `WEEK` / `ZONE 2` / `BLOCK` captions symmetrically under each ring, and updated `widget/README.md` to use the live Cloudflare URL.
+
 ## [2026-12-18] — Year-to-Date (Jan → YTD) Mileage & 12-Month Breakdown (`d07da83`)
 
 ### Added
