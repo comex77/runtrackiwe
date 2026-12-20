@@ -157,8 +157,8 @@ function computeStats(payload) {
   };
 }
 
-// --- Crisp Retina Ring Renderer (no addArc dependency) ----------------------
-function drawRingImage(pct, color, valText, subText, sizePx, isMonochrome) {
+// --- Crisp Retina Ring Arc Renderer (no Color.dynamic inside DrawContext!) --
+function drawRingArcImage(pct, color, sizePx, isMonochrome) {
   const scale = 3;
   const S = sizePx * scale;
   const ctx = new DrawContext();
@@ -172,9 +172,9 @@ function drawRingImage(pct, color, valText, subText, sizePx, isMonochrome) {
   const cy = S / 2;
   const r = S / 2 - pad;
 
-  // Background track
+  // Translucent neutral track blends cleanly on both Light Chassis & OLED Dark
   const trackRect = new Rect(cx - r, cy - r, r * 2, r * 2);
-  ctx.setStrokeColor(isMonochrome ? new Color("#ffffff", 0.25) : PALETTE.ringTrack);
+  ctx.setStrokeColor(isMonochrome ? new Color("#ffffff", 0.25) : new Color("#888888", 0.22));
   ctx.setLineWidth(strokeW);
   ctx.strokeEllipse(trackRect);
 
@@ -207,22 +207,48 @@ function drawRingImage(pct, color, valText, subText, sizePx, isMonochrome) {
     ctx.fillEllipse(new Rect(x1 - capR, y1 - capR, capR * 2, capR * 2));
   }
 
-  // Center readout
-  const valSize = Math.round(sizePx * 0.22) * scale;
-  const subSize = Math.round(sizePx * 0.135) * scale;
-  ctx.setTextAlignedCenter();
-  ctx.setTextColor(isMonochrome ? Color.white() : PALETTE.text);
-  ctx.setFont(Font.boldMonospacedSystemFont(valSize));
-  const valY = subText ? cy - valSize * 0.82 : cy - valSize * 0.58;
-  ctx.drawTextInRect(valText, new Rect(0, valY, S, valSize * 1.3));
+  return ctx.getImage();
+}
+
+// Native Scriptable Stack with ring backgroundImage + live Color.dynamic text
+function addRingStack(parent, pct, color, valText, subText, sizePx, isMonochrome) {
+  const wrap = parent.addStack();
+  wrap.layoutHorizontally();
+  wrap.addSpacer();
+
+  const ring = wrap.addStack();
+  ring.layoutVertically();
+  ring.size = new Size(sizePx, sizePx);
+  ring.backgroundImage = drawRingArcImage(pct, color, sizePx, isMonochrome);
+  ring.setPadding(0, 4, 0, 4);
+
+  ring.addSpacer();
+
+  const vRow = ring.addStack();
+  vRow.layoutHorizontally();
+  vRow.addSpacer();
+  const vTxt = vRow.addText(valText);
+  vTxt.font = Font.boldMonospacedSystemFont(Math.round(sizePx * 0.215));
+  vTxt.textColor = isMonochrome ? Color.white() : PALETTE.text;
+  vTxt.minimumScaleFactor = 0.72;
+  vTxt.lineLimit = 1;
+  vRow.addSpacer();
 
   if (subText) {
-    ctx.setTextColor(isMonochrome ? new Color("#ffffff", 0.72) : PALETTE.muted);
-    ctx.setFont(Font.semiboldMonospacedSystemFont(subSize));
-    ctx.drawTextInRect(subText, new Rect(0, cy + valSize * 0.22, S, subSize * 1.3));
+    const sRow = ring.addStack();
+    sRow.layoutHorizontally();
+    sRow.addSpacer();
+    const sTxt = sRow.addText(subText);
+    sTxt.font = Font.semiboldMonospacedSystemFont(Math.round(sizePx * 0.135));
+    sTxt.textColor = isMonochrome ? new Color("#ffffff", 0.75) : PALETTE.muted;
+    sTxt.minimumScaleFactor = 0.72;
+    sTxt.lineLimit = 1;
+    sRow.addSpacer();
   }
 
-  return ctx.getImage();
+  ring.addSpacer();
+  wrap.addSpacer();
+  return ring;
 }
 
 // --- Progress Bar Image (for Small & Lock Screen widgets) -------------------
@@ -238,7 +264,7 @@ function drawBarImage(pct, color, widthPx, heightPx, isMonochrome) {
 
   const track = new Path();
   track.addRoundedRect(new Rect(0, 0, W, H), r, r);
-  ctx.setFillColor(isMonochrome ? new Color("#ffffff", 0.25) : PALETTE.ringTrack);
+  ctx.setFillColor(isMonochrome ? new Color("#ffffff", 0.25) : new Color("#888888", 0.22));
   ctx.addPath(track);
   ctx.fillPath();
 
@@ -334,12 +360,7 @@ function buildMediumWidget(s, fromCache) {
     box.borderWidth = 1;
     box.setPadding(6, 4, 6, 4);
 
-    const imgWrap = box.addStack();
-    imgWrap.layoutHorizontally();
-    imgWrap.addSpacer();
-    const img = imgWrap.addImage(drawRingImage(t.pct, t.color, t.val, t.sub, 58, false));
-    img.imageSize = new Size(58, 58);
-    imgWrap.addSpacer();
+    addRingStack(box, t.pct, t.color, t.val, t.sub, 58, false);
 
     box.addSpacer(3);
     const lblWrap = box.addStack();
@@ -413,12 +434,7 @@ function buildSmallWidget(s, fromCache) {
   w.addSpacer(6);
 
   // Center Week Ring
-  const mid = w.addStack();
-  mid.layoutHorizontally();
-  mid.addSpacer();
-  const ring = mid.addImage(drawRingImage(s.wkPct, PALETTE.orange, s.wkKm.toFixed(1), `/${s.wkTarget}k`, 72, false));
-  ring.imageSize = new Size(72, 72);
-  mid.addSpacer();
+  addRingStack(w, s.wkPct, PALETTE.orange, s.wkKm.toFixed(1), `/${s.wkTarget}k`, 72, false);
 
   w.addSpacer(6);
 
@@ -472,8 +488,7 @@ function buildLockCircularWidget(s) {
   const w = new ListWidget();
   w.url = DASHBOARD_URL;
   w.setPadding(0, 0, 0, 0);
-  const img = w.addImage(drawRingImage(s.wkPct, Color.white(), `W${s.weekNum}`, `${s.wkPct}%`, 56, true));
-  img.imageSize = new Size(56, 56);
+  addRingStack(w, s.wkPct, Color.white(), `W${s.weekNum}`, `${s.wkPct}%`, 56, true);
   return w;
 }
 
