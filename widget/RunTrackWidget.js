@@ -75,45 +75,84 @@ async function fetchSyncPayload() {
   return { data: null, fromCache: true };
 }
 
-// --- Metrics Calculator (mirrors index.html) --------------------------------
+// --- Metrics Calculator (mirrors index.html + Cloud KV cloud_state) ---------
 function computeStats(payload) {
   const nowMyt = new Date(Date.now() + MYT_OFFSET_MS);
   const todayIso = (payload && payload.today_myt) || nowMyt.toISOString().slice(0, 10);
   const runs = Array.isArray(payload?.runs) ? payload.runs : [];
   const recs = Array.isArray(payload?.recovery) ? payload.recovery : [];
+  const cs = payload && payload.cloud_state && typeof payload.cloud_state === "object"
+    ? payload.cloud_state
+    : null;
+
+  // Effective plan weeks (supports cloud activeBlock & planOverrides)
+  const baseWeeks = cs && cs.activeBlock && Array.isArray(cs.activeBlock.weeks) && cs.activeBlock.weeks.length === 12
+    ? cs.activeBlock.weeks
+    : PLAN_WEEKS;
+  const planOv = cs && cs.planOverrides && typeof cs.planOverrides === "object" ? cs.planOverrides : {};
+  const planWeeks = baseWeeks.map((w) => {
+    const custom = planOv[String(w.w)];
+    if (!Array.isArray(custom)) return w;
+    const kmSum = Number(
+      custom
+        .filter((r) => Array.isArray(r) && r[0] && Number(r[2]) > 0)
+        .reduce((s, r) => s + Number(r[2]), 0)
+        .toFixed(1)
+    );
+    return { ...w, km: kmSum };
+  });
+  const blockStart = planWeeks[0].start;
+  const blockEnd = planWeeks[planWeeks.length - 1].end;
+  const blockTargetKm = Math.round(planWeeks.reduce((s, w) => s + Number(w.km || 0), 0)) || BLOCK_TARGET_KM;
 
   // Active plan week
-  let activeWk = PLAN_WEEKS[0];
-  for (const w of PLAN_WEEKS) {
+  let activeWk = planWeeks[0];
+  for (const w of planWeeks) {
     if (todayIso >= w.start && todayIso <= w.end) { activeWk = w; break; }
   }
-  if (todayIso > BLOCK_END) activeWk = PLAN_WEEKS[PLAN_WEEKS.length - 1];
+  if (todayIso > blockEnd) activeWk = planWeeks[planWeeks.length - 1];
 
-  // Valid 7-day RHR + Auto Max HR -> Karvonen Z2 Cap
+  // Valid 7-day RHR + Auto/Manual HR Calibration -> Karvonen Z2 Cap
   const validRhr = recs
     .filter((r) => !r.partial_wear && Number(r.resting_hr) > 25)
     .slice(0, 7);
   const rhr7 = validRhr.length
     ? Math.round(validRhr.reduce((s, r) => s + Number(r.resting_hr), 0) / validRhr.length)
     : DEFAULT_RHR;
+  const manualRhr = cs && Number(cs.manualRhr) >= 35 && Number(cs.manualRhr) <= 100
+    ? Math.round(Number(cs.manualRhr))
+    : null;
+  const effRhr = manualRhr || rhr7;
+
+  const autoMaxHr = cs && typeof cs.autoMaxHr === "boolean" ? cs.autoMaxHr : true;
+  const baseMaxHr = cs && Number(cs.manualMaxHr) >= 150 && Number(cs.manualMaxHr) <= 220
+    ? Math.round(Number(cs.manualMaxHr))
+    : DEFAULT_MAX_HR;
   const highestMaxHr = runs.reduce((m, r) => Math.max(m, Number(r.max_hr || 0)), 0);
-  const maxHr = Math.max(DEFAULT_MAX_HR, highestMaxHr > 160 && highestMaxHr <= 220 ? highestMaxHr : DEFAULT_MAX_HR);
-  const z2Cap = Math.round(rhr7 + 0.70 * (maxHr - rhr7));
+  const maxHr = autoMaxHr
+    ? Math.max(baseMaxHr, highestMaxHr > 160 && highestMaxHr <= 220 ? highestMaxHr : baseMaxHr)
+    : baseMaxHr;
+  const z2Cap = Math.round(effRhr + 0.70 * (maxHr - effRhr));
 
   // Plan runs & weekly / block totals
-  const planRuns = runs.filter((r) => r.date && r.date >= BLOCK_START && r.date <= BLOCK_END);
+  const planRuns = runs.filter((r) => r.date && r.date >= blockStart && r.date <= blockEnd);
   const wkRuns = planRuns.filter((r) => r.date >= activeWk.start && r.date <= activeWk.end);
   const wkKm = wkRuns.reduce((s, r) => s + Number(r.distance_km || 0), 0);
   const blockKm = planRuns.reduce((s, r) => s + Number(r.distance_km || 0), 0);
 
-  // Z2 compliance on non-PR base runs (mirrors index.html isPrExcluded)
+  // Z2 compliance on non-PR base runs (mirrors index.html isPrExcluded + cloud prOverrides)
+  const prOv = cs && cs.prOverrides && typeof cs.prOverrides === "object" ? cs.prOverrides : {};
   const prHrCutoff = Math.round(maxHr * 0.92);
   const baseWithHr = runs.filter((r) => {
     const hr = Number(r.avg_hr || 0);
     if (hr <= 0) return false;
-    if (r.is_pr) return false;
-    if (Number(r.max_hr || 0) >= prHrCutoff) return false;
-    return true;
+    const dist = Number(r.distance_km || 0);
+    const dur = Math.round(Number(r.duration_s || 0));
+    const rKey = String(r.id || r.activityId || `${r.date}_${dist}_${dur}`);
+    const isExcluded = Object.prototype.hasOwnProperty.call(prOv, rKey)
+      ? Boolean(prOv[rKey])
+      : Boolean(r.is_pr || Number(r.max_hr || 0) >= prHrCutoff);
+    return !isExcluded;
   });
   const nTarget = baseWithHr.filter((r) => Number(r.avg_hr) <= z2Cap).length;
   const z2Pct = baseWithHr.length ? Math.round((nTarget / baseWithHr.length) * 100) : 0;
@@ -148,8 +187,8 @@ function computeStats(payload) {
     nTarget,
     nBase: baseWithHr.length,
     blockKm,
-    blockTarget: BLOCK_TARGET_KM,
-    blockPct: Math.min(100, Math.round((blockKm / BLOCK_TARGET_KM) * 100)),
+    blockTarget: blockTargetKm,
+    blockPct: blockTargetKm > 0 ? Math.min(100, Math.round((blockKm / blockTargetKm) * 100)) : 0,
     monthLbl: MONTH_NAMES[curMoIdx],
     monthKm,
     ytdKm,

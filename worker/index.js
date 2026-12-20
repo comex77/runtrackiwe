@@ -3,8 +3,9 @@
 // Features: ApiKey -> JWT Token Exchange, personal.connectapi.garmin.com host,
 //           UTC+8 (MYT) Date Alignment, RHR (v2 + 14-day backfill) + Body Battery
 //           + Sleep DUR fallbacks, HR Zones (hrTimeInZone_1..5),
-//           True Km Splits & Cardiac Drift from FIT,
-//           Admin Settings Passphrase Verification (POST /verify-admin)
+//           True Km Splits & Cardiac Drift from FIT, YTD Jan-Dec Totals,
+//           Admin Settings Passphrase Verification (POST /verify-admin),
+//           Cross-Device Cloud Sync via Cloudflare KV (GET/POST /state)
 // ============================================================================
 
 const GARMIN_API_BASE = 'https://personal.connectapi.garmin.com';
@@ -13,6 +14,8 @@ const MYT_OFFSET_MS = 8 * 60 * 60 * 1000; // UTC+8 (Malaysia Time)
 const PLAN_SYNC_START = '2026-11-16';     // Baseline week + 12-week plan start
 const SPLIT_FETCH_LIMIT = 10;             // 10 FIT downloads + 10 core = 20 subrequests (< 50 cap)
 const RHR_BACKFILL_DAYS = 14;             // Guarantee full 14-day RHR coverage
+const CLOUD_STATE_KEY = 'dashboard_state_v1';
+const CLOUD_STATE_MAX_BYTES = 131072;     // 128 KB cap for personal dashboard state
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -633,6 +636,129 @@ function extractHrZonesFromActivity(a) {
   }));
 }
 
+// --- Cross-Device Cloud State Sanitizer (Cloudflare KV: RUNTRACK_KV) --------
+function isPlainObject(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+function sanitizeCloudState(raw) {
+  if (!isPlainObject(raw)) return null;
+  const out = { version: 1 };
+
+  const ts = Number(raw.updatedAt);
+  out.updatedAt = Number.isFinite(ts) && ts > 0 ? Math.round(ts) : Date.now();
+
+  if (typeof raw.autoMaxHr === 'boolean') out.autoMaxHr = raw.autoMaxHr;
+
+  if (raw.manualMaxHr === null) {
+    out.manualMaxHr = null;
+  } else {
+    const mx = numOrNull(raw.manualMaxHr);
+    if (mx !== null && mx >= 140 && mx <= 230) out.manualMaxHr = Math.round(mx);
+  }
+
+  if (raw.manualRhr === null) {
+    out.manualRhr = null;
+  } else {
+    const rh = numOrNull(raw.manualRhr);
+    if (rh !== null && rh >= 30 && rh <= 110) out.manualRhr = Math.round(rh);
+  }
+
+  if (Array.isArray(raw.shoes)) {
+    out.shoes = raw.shoes
+      .filter((s) => isPlainObject(s) && typeof s.id === 'string' && s.id.trim())
+      .slice(0, 30)
+      .map((s) => {
+        const clean = {
+          id: String(s.id).slice(0, 64),
+          name: String(s.name || 'Running Shoe').slice(0, 80),
+          retired: Boolean(s.retired),
+        };
+        if (typeof s.short === 'string' && s.short.trim()) clean.short = s.short.slice(0, 40);
+        const baseKm = numOrNull(s.baseKm);
+        if (baseKm !== null && baseKm >= 0) clean.baseKm = Number(baseKm.toFixed(1));
+        if (typeof s.tag === 'string' && s.tag.trim()) clean.tag = s.tag.slice(0, 40);
+        if (typeof s.isDefault === 'boolean') clean.isDefault = s.isDefault;
+        if (s.brand != null) clean.brand = String(s.brand).slice(0, 48);
+        if (s.model != null) clean.model = String(s.model).slice(0, 64);
+        const maxKm = numOrNull(s.maxKm);
+        if (maxKm !== null && maxKm > 0) clean.maxKm = Math.round(maxKm);
+        const initKm = numOrNull(s.initialKm);
+        if (initKm !== null && initKm >= 0) clean.initialKm = Number(initKm.toFixed(1));
+        if (typeof s.color === 'string') clean.color = s.color.slice(0, 24);
+        if (typeof s.notes === 'string') clean.notes = s.notes.slice(0, 240);
+        if (typeof s.addedDate === 'string') clean.addedDate = s.addedDate.slice(0, 16);
+        return clean;
+      });
+  }
+
+  if (isPlainObject(raw.runShoes)) {
+    const map = {};
+    for (const [k, v] of Object.entries(raw.runShoes)) {
+      if (typeof k === 'string' && typeof v === 'string' && k.length <= 80 && v.length <= 64) {
+        map[k] = v;
+      }
+    }
+    out.runShoes = map;
+  }
+
+  if (isPlainObject(raw.runNotes)) {
+    const map = {};
+    for (const [k, v] of Object.entries(raw.runNotes)) {
+      if (typeof k === 'string' && typeof v === 'string' && k.length <= 80) {
+        const trimmed = v.slice(0, 2000);
+        if (trimmed) map[k] = trimmed;
+      }
+    }
+    out.runNotes = map;
+  }
+
+  if (isPlainObject(raw.prOverrides)) {
+    const map = {};
+    for (const [k, v] of Object.entries(raw.prOverrides)) {
+      if (typeof k === 'string' && k.length <= 80) map[k] = Boolean(v);
+    }
+    out.prOverrides = map;
+  }
+
+  if (isPlainObject(raw.planOverrides)) {
+    const map = {};
+    for (const [k, v] of Object.entries(raw.planOverrides)) {
+      if (typeof k === 'string' && k.length <= 8 && Array.isArray(v)) {
+        map[k] = v
+          .filter((r) => Array.isArray(r) && typeof r[0] === 'string' && Number(r[2]) > 0)
+          .slice(0, 14)
+          .map(([d, day, km]) => [String(d).slice(0, 10), String(day || '').slice(0, 8), Number(Number(km).toFixed(1))]);
+      }
+    }
+    out.planOverrides = map;
+  }
+
+  if (isPlainObject(raw.sickDays)) {
+    out.sickDays = raw.sickDays;
+  }
+
+  if (raw.activeBlock === null || isPlainObject(raw.activeBlock)) {
+    out.activeBlock = raw.activeBlock;
+  }
+
+  if (Array.isArray(raw.blockArchives)) {
+    out.blockArchives = raw.blockArchives.slice(0, 25);
+  }
+
+  return out;
+}
+
+async function readCloudState(env) {
+  if (!env || !env.RUNTRACK_KV) return null;
+  try {
+    const saved = await env.RUNTRACK_KV.get(CLOUD_STATE_KEY, 'json');
+    return isPlainObject(saved) ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
 // --- Main Worker Handler ----------------------------------------------------
 export default {
   async fetch(request, env, ctx) {
@@ -659,6 +785,91 @@ export default {
       });
     }
 
+    // Cross-Device Cloud Sync State (GET /state)
+    if (url.pathname === '/state' && request.method === 'GET') {
+      const enabled = Boolean(env && env.RUNTRACK_KV);
+      const state = enabled ? await readCloudState(env) : null;
+      return new Response(
+        JSON.stringify({ ok: true, enabled, state }),
+        { status: 200, headers: CORS_HEADERS }
+      );
+    }
+
+    // Cross-Device Cloud Sync Save (POST /state — protected by X-Admin-Pin)
+    if (url.pathname === '/state' && request.method === 'POST') {
+      const sentPin = (request.headers.get('X-Admin-Pin') || '').trim();
+      const validPin = (env.ADMIN_PIN || '').trim();
+      if (!validPin) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'ADMIN_PIN secret is not configured in Cloudflare.' }),
+          { status: 500, headers: CORS_HEADERS }
+        );
+      }
+      const ok = await verifyPin(sentPin, validPin);
+      if (!ok) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'Invalid Admin PIN.' }),
+          { status: 403, headers: CORS_HEADERS }
+        );
+      }
+      if (!env.RUNTRACK_KV) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            enabled: false,
+            error: 'RUNTRACK_KV namespace is not bound yet in Cloudflare Worker settings.',
+          }),
+          { status: 503, headers: CORS_HEADERS }
+        );
+      }
+
+      const rawText = await request.text();
+      if (rawText.length > CLOUD_STATE_MAX_BYTES) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'Cloud state payload exceeds 128 KB limit.' }),
+          { status: 413, headers: CORS_HEADERS }
+        );
+      }
+
+      let body = null;
+      try {
+        body = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        body = null;
+      }
+      const src = isPlainObject(body?.state) ? body.state : body;
+      const clean = sanitizeCloudState(src);
+      if (!clean) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'Invalid cloud state JSON body.' }),
+          { status: 400, headers: CORS_HEADERS }
+        );
+      }
+
+      const force = Boolean(body && body.force);
+      if (!force) {
+        const existing = await readCloudState(env);
+        if (existing && Number(existing.updatedAt || 0) > clean.updatedAt) {
+          return new Response(
+            JSON.stringify({
+              ok: false,
+              conflict: true,
+              enabled: true,
+              updatedAt: existing.updatedAt,
+              state: existing,
+            }),
+            { status: 409, headers: CORS_HEADERS }
+          );
+        }
+      }
+
+      await env.RUNTRACK_KV.put(CLOUD_STATE_KEY, JSON.stringify(clean));
+      return new Response(
+        JSON.stringify({ ok: true, enabled: true, updatedAt: clean.updatedAt, state: clean }),
+        { status: 200, headers: CORS_HEADERS }
+      );
+    }
+
     const debugMode = url.searchParams.get('debug') === '1';
 
     const auth = await getBearerToken(env);
@@ -679,8 +890,9 @@ export default {
     const yearStart = `${currentYear}-01-01`;
     const prePlanEnd = formatDate(addDays(new Date(`${PLAN_SYNC_START}T00:00:00Z`), -1));
     const needPrePlanYtd = yearStart < PLAN_SYNC_START;
+    const cloudSyncEnabled = Boolean(env && env.RUNTRACK_KV);
 
-    // 1. Core Personal API calls in parallel (10 core + cached pre-plan YTD)
+    // 1. Core Personal API calls in parallel (10 core + cached pre-plan YTD + optional KV state)
     //    Use rolling 28-day shortStart for v2/dailysummaries to stay within Garmin's 28-31d range cap
     const [
       actRes,
@@ -694,6 +906,7 @@ export default {
       hrTodayRes,
       vo2Res,
       prePlanYtdRes,
+      cloudState,
     ] = await Promise.all([
       garminGet(
         `/activitylist-service/activities/search/activities?start=0&limit=60&startDate=${PLAN_SYNC_START}&endDate=${today}&activityType=running`,
@@ -724,6 +937,7 @@ export default {
       needPrePlanYtd
         ? fetchPrePlanYtdSummary(yearStart, prePlanEnd, token, env, ctx)
         : Promise.resolve({ summary: { from: yearStart, to: prePlanEnd, monthly: {} }, cached: true, pages: 0 }),
+      cloudSyncEnabled ? readCloudState(env) : Promise.resolve(null),
     ]);
 
     // 2. Cache-first .FIT lap decode (checks isolate + Cloudflare edge cache for all runs;
@@ -1210,13 +1424,17 @@ export default {
       recovery,
       vo2max_history,
       ytd,
+      cloud_sync_enabled: cloudSyncEnabled,
+      cloud_state: cloudState || null,
     };
 
     if (debugMode) {
       payload.debug = {
-        worker_version: '2026-12-18-ytd-v4',
+        worker_version: '2026-12-20-cloudkv-v5',
         auth_mode: auth.mode,
         admin_pin_configured: Boolean((env.ADMIN_PIN || '').trim()),
+        cloud_sync_enabled: cloudSyncEnabled,
+        cloud_state_updated_at: cloudState?.updatedAt ?? null,
         window: { from: PLAN_SYNC_START, short_from: shortStart, to_myt: today },
         statuses: {
           activities: actRes.status,

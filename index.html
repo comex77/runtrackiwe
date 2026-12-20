@@ -2299,6 +2299,21 @@
         <button id="clearCacheBtn" type="button" class="btn btn-danger">Clear Cache</button>
       </div>
 
+      <!-- Cross-Device Cloud Sync (Cloudflare KV: RUNTRACK_KV) -->
+      <div style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:14px;">
+        <div class="row-between" style="margin-bottom:6px;">
+          <strong style="font-size:0.83rem; color:var(--text);">Cross-Device Cloud Sync</strong>
+          <span id="cloudSyncStatusPill" class="pill tabular">Checking…</span>
+        </div>
+        <div id="cloudSyncNote" style="font-size:0.69rem; color:var(--muted); margin-bottom:9px; line-height:1.45;">
+          Syncs shoes, run notes, Speedwork/PR toggles, sick days, HR calibration &amp; plan edits across iPhone, Mac &amp; widget.
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:7px;">
+          <button id="cloudPushBtn" type="button" class="btn btn-sm">Push Now</button>
+          <button id="cloudPullBtn" type="button" class="btn btn-sm">Pull from Cloud</button>
+        </div>
+      </div>
+
       <!-- Heart Rate Settings -->
       <div style="border-top:1px solid var(--border); padding-top:12px;">
         <div class="row-between" style="margin-bottom:8px;">
@@ -2519,6 +2534,7 @@
       };
 
       const SETTINGS_LOCK_KEY = "ab_settings_unlocked";
+      const CLOUD_PIN_KEY = "runtrackiwe_cloud_pin";
       const FIXED_HR_REF = 145;
       const SEED_SHOES = [
         { id: "evo-sl", name: "Adidas Adizero Evo SL",            short: "Evo SL",       baseKm: 456, maxKm: 650, tag: "Run · Daily",    retired: false },
@@ -2555,12 +2571,17 @@
       let expandedRecDate = null;
       let ytdDrawerOpen = false;
       let toastTimer = null;
+      let cloudPushTimer = null;
+      let lastCloudFp = null;
+      let isCloudPushing = false;
 
       let state = {
         workerUrl: DEFAULT_WORKER_URL,
         token: "",
         isDemo: false,
         lastSyncTs: null,
+        cloudUpdatedAt: 0,
+        cloudSyncEnabled: false,
         autoMaxHr: true,
         manualMaxHr: DEFAULT_MAX_HR,
         manualRhr: null,
@@ -3459,6 +3480,8 @@
             ...state,
             ...saved,
             workerUrl: saved.workerUrl || DEFAULT_WORKER_URL,
+            cloudUpdatedAt: Number(saved.cloudUpdatedAt) > 0 ? Number(saved.cloudUpdatedAt) : 0,
+            cloudSyncEnabled: Boolean(saved.cloudSyncEnabled),
             prOverrides: isObj(saved.prOverrides) ? saved.prOverrides : {},
             planOverrides: isObj(saved.planOverrides) ? saved.planOverrides : {},
             sickDays: isObj(saved.sickDays) ? saved.sickDays : {},
@@ -3477,11 +3500,282 @@
         } catch (e) {
           state.workerUrl = DEFAULT_WORKER_URL;
         }
+        lastCloudFp = computeCloudFingerprint(state);
         syncSettingsInputs();
+        updateCloudSyncUI();
       }
 
-      function saveState() {
+      function saveState(opts) {
+        const skipCloud = Boolean(opts && opts.skipCloud);
+        if (!skipCloud && !state.isDemo) {
+          const fp = computeCloudFingerprint(state);
+          if (lastCloudFp !== null && fp !== lastCloudFp) {
+            lastCloudFp = fp;
+            state.cloudUpdatedAt = Date.now();
+            if (state.cloudSyncEnabled && getSavedCloudPin()) {
+              scheduleCloudPush();
+            }
+            updateCloudSyncUI();
+          }
+        }
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      /* =======================================================================
+         CROSS-DEVICE CLOUD SYNC (CLOUDFLARE KV: RUNTRACK_KV)
+         ======================================================================= */
+      function getSavedCloudPin() {
+        try { return (localStorage.getItem(CLOUD_PIN_KEY) || "").trim(); } catch (e) { return ""; }
+      }
+
+      function setSavedCloudPin(pin) {
+        try {
+          if (pin && String(pin).trim()) localStorage.setItem(CLOUD_PIN_KEY, String(pin).trim());
+        } catch (e) {}
+      }
+
+      function clearSavedCloudPin() {
+        try { localStorage.removeItem(CLOUD_PIN_KEY); } catch (e) {}
+      }
+
+      function extractCloudState(st) {
+        return {
+          version: 1,
+          updatedAt: Number(st.cloudUpdatedAt || 0),
+          autoMaxHr: Boolean(st.autoMaxHr),
+          manualMaxHr: st.manualMaxHr != null ? Number(st.manualMaxHr) : DEFAULT_MAX_HR,
+          manualRhr: st.manualRhr != null ? Number(st.manualRhr) : null,
+          shoes: Array.isArray(st.shoes) ? st.shoes : [],
+          runShoes: isObj(st.runShoes) ? st.runShoes : {},
+          runNotes: isObj(st.runNotes) ? st.runNotes : {},
+          prOverrides: isObj(st.prOverrides) ? st.prOverrides : {},
+          planOverrides: isObj(st.planOverrides) ? st.planOverrides : {},
+          sickDays: isObj(st.sickDays) ? st.sickDays : {},
+          activeBlock: isObj(st.activeBlock) ? st.activeBlock : null,
+          blockArchives: Array.isArray(st.blockArchives) ? st.blockArchives : []
+        };
+      }
+
+      function computeCloudFingerprint(st) {
+        try {
+          const snap = extractCloudState(st);
+          delete snap.updatedAt;
+          return JSON.stringify(snap);
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function applyCloudState(cs) {
+        if (!isObj(cs)) return false;
+        if (typeof cs.autoMaxHr === "boolean") state.autoMaxHr = cs.autoMaxHr;
+        if (cs.manualMaxHr === null || Number.isFinite(Number(cs.manualMaxHr))) {
+          state.manualMaxHr = cs.manualMaxHr === null ? DEFAULT_MAX_HR : Number(cs.manualMaxHr);
+        }
+        if (cs.manualRhr === null || Number.isFinite(Number(cs.manualRhr))) {
+          state.manualRhr = cs.manualRhr === null ? null : Number(cs.manualRhr);
+        }
+        if (Array.isArray(cs.shoes) && cs.shoes.length) state.shoes = cs.shoes;
+        if (isObj(cs.runShoes)) state.runShoes = cs.runShoes;
+        if (isObj(cs.runNotes)) state.runNotes = cs.runNotes;
+        if (isObj(cs.prOverrides)) state.prOverrides = cs.prOverrides;
+        if (isObj(cs.planOverrides)) state.planOverrides = cs.planOverrides;
+        if (isObj(cs.sickDays)) state.sickDays = cs.sickDays;
+        if (cs.activeBlock === null || isObj(cs.activeBlock)) state.activeBlock = cs.activeBlock;
+        if (Array.isArray(cs.blockArchives)) state.blockArchives = cs.blockArchives;
+        state.cloudUpdatedAt = Number(cs.updatedAt) > 0 ? Number(cs.updatedAt) : Date.now();
+        lastCloudFp = computeCloudFingerprint(state);
+        saveState({ skipCloud: true });
+        return true;
+      }
+
+      function updateCloudSyncUI() {
+        const pill = document.getElementById("cloudSyncStatusPill");
+        const note = document.getElementById("cloudSyncNote");
+        const pushBtn = document.getElementById("cloudPushBtn");
+        const pullBtn = document.getElementById("cloudPullBtn");
+        if (!pill || !note) return;
+
+        const hasPin = Boolean(getSavedCloudPin());
+        const enabled = Boolean(state.cloudSyncEnabled);
+        if (pushBtn) pushBtn.disabled = isCloudPushing;
+        if (pullBtn) pullBtn.disabled = isCloudPushing;
+
+        if (isCloudPushing) {
+          pill.className = "pill pill-amber tabular";
+          pill.textContent = "Syncing…";
+          return;
+        }
+
+        if (!enabled) {
+          pill.className = "pill pill-amber tabular";
+          pill.textContent = "KV Not Bound";
+          note.textContent = "Worker is ready — create & bind a free RUNTRACK_KV namespace in Cloudflare to turn on live cross-device sync.";
+          return;
+        }
+
+        if (!hasPin) {
+          pill.className = "pill tabular";
+          pill.textContent = "Read-Only";
+          note.textContent = "Cloud pull is active. Unlock Settings with your Admin PIN on this device to auto-push shoes, notes, PR & plan edits.";
+          return;
+        }
+
+        pill.className = "pill pill-emerald tabular";
+        if (state.cloudUpdatedAt > 0) {
+          const d = new Date(state.cloudUpdatedAt + MYT_OFFSET_MS);
+          const hhmm = d.toISOString().slice(11, 16);
+          pill.textContent = `Synced · ${hhmm}`;
+          note.textContent = "Auto-syncing shoes, notes, Speedwork/PR toggles, sick days, HR calibration & plan edits across iPhone, Mac & widget.";
+        } else {
+          pill.textContent = "KV Ready";
+          note.textContent = "Connected to RUNTRACK_KV. Tap Push Now or edit any run/shoe to save your first cloud snapshot.";
+        }
+      }
+
+      function scheduleCloudPush() {
+        if (cloudPushTimer) clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(() => {
+          cloudPushTimer = null;
+          pushCloudState({ force: false, silent: true });
+        }, 900);
+      }
+
+      async function pushCloudState({ force = false, silent = true } = {}) {
+        if (state.isDemo) {
+          if (!silent) showToast("Switch off Demo Data before pushing to Cloud");
+          return false;
+        }
+        const pin = getSavedCloudPin();
+        if (!pin) {
+          if (!silent) showToast("Unlock Settings with your Admin PIN to push to Cloud");
+          updateCloudSyncUI();
+          return false;
+        }
+        const base = (state.workerUrl || DEFAULT_WORKER_URL).trim().replace(/\/+$/, "");
+        if (!state.cloudUpdatedAt || force) {
+          state.cloudUpdatedAt = Date.now();
+          saveState({ skipCloud: true });
+        }
+
+        isCloudPushing = true;
+        updateCloudSyncUI();
+        try {
+          const res = await fetch(`${base}/state`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Admin-Pin": pin,
+              Accept: "application/json"
+            },
+            body: JSON.stringify({ state: extractCloudState(state), force })
+          });
+          let data = null;
+          try { data = await res.json(); } catch (_) {}
+
+          if (res.status === 409 && data && data.conflict && isObj(data.state)) {
+            state.cloudSyncEnabled = true;
+            applyCloudState(data.state);
+            syncSettingsInputs();
+            renderAll();
+            if (!silent) showToast("Newer cloud snapshot found — merged automatically");
+            return true;
+          }
+
+          if (res.status === 403) {
+            clearSavedCloudPin();
+            if (!silent) showToast("Admin PIN expired — unlock Settings to reconnect Cloud Push");
+            return false;
+          }
+
+          if (res.status === 503) {
+            state.cloudSyncEnabled = false;
+            saveState({ skipCloud: true });
+            if (!silent) showToast("Bind RUNTRACK_KV in Cloudflare Worker settings first");
+            return false;
+          }
+
+          if (!res.ok || (data && data.ok === false)) {
+            if (!silent) showToast((data && data.error) || `Cloud push failed (HTTP ${res.status})`);
+            return false;
+          }
+
+          state.cloudSyncEnabled = true;
+          if (data && Number(data.updatedAt) > 0) state.cloudUpdatedAt = Number(data.updatedAt);
+          lastCloudFp = computeCloudFingerprint(state);
+          saveState({ skipCloud: true });
+          if (!silent) showToast("Cloud snapshot saved to RUNTRACK_KV");
+          return true;
+        } catch (err) {
+          if (!silent) showToast(`Cloud push failed: ${err.message}`);
+          return false;
+        } finally {
+          isCloudPushing = false;
+          updateCloudSyncUI();
+        }
+      }
+
+      async function pullCloudState(silent = false) {
+        const base = (state.workerUrl || DEFAULT_WORKER_URL).trim().replace(/\/+$/, "");
+        isCloudPushing = true;
+        updateCloudSyncUI();
+        try {
+          const res = await fetch(`${base}/state`, {
+            method: "GET",
+            headers: { Accept: "application/json" },
+            cache: "no-store"
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          state.cloudSyncEnabled = Boolean(data && data.enabled);
+          if (data && isObj(data.state)) {
+            applyCloudState(data.state);
+            syncSettingsInputs();
+            renderAll();
+            if (!silent) showToast("Pulled latest state from Cloud KV");
+            return true;
+          }
+          saveState({ skipCloud: true });
+          if (!silent) {
+            showToast(state.cloudSyncEnabled ? "No cloud snapshot saved yet — tap Push Now" : "RUNTRACK_KV is not bound in Cloudflare yet");
+          }
+          return false;
+        } catch (err) {
+          if (!silent) showToast(`Cloud pull failed: ${err.message}`);
+          return false;
+        } finally {
+          isCloudPushing = false;
+          updateCloudSyncUI();
+        }
+      }
+
+      async function reconcileCloudAfterUnlock() {
+        if (state.isDemo || !getSavedCloudPin()) return;
+        const base = (state.workerUrl || DEFAULT_WORKER_URL).trim().replace(/\/+$/, "");
+        try {
+          const res = await fetch(`${base}/state`, { method: "GET", headers: { Accept: "application/json" }, cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          state.cloudSyncEnabled = Boolean(data && data.enabled);
+          if (!state.cloudSyncEnabled) {
+            saveState({ skipCloud: true });
+            updateCloudSyncUI();
+            return;
+          }
+          const remote = isObj(data.state) ? data.state : null;
+          const remoteTs = remote ? Number(remote.updatedAt || 0) : 0;
+          const localTs = Number(state.cloudUpdatedAt || 0);
+          if (remote && remoteTs > localTs) {
+            applyCloudState(remote);
+            syncSettingsInputs();
+            renderAll();
+          } else if (!remote || localTs > remoteTs) {
+            await pushCloudState({ force: false, silent: true });
+          } else {
+            saveState({ skipCloud: true });
+            updateCloudSyncUI();
+          }
+        } catch (_) {}
       }
 
       function harvestRhrCache(rows, cache) {
@@ -6344,6 +6638,7 @@
 
       function openSettingsDirectly() {
         syncSettingsInputs();
+        updateCloudSyncUI();
         renderInspector();
         document.getElementById("settingsModal").classList.remove("hidden");
       }
@@ -6408,10 +6703,12 @@
           }
 
           try { sessionStorage.setItem(SETTINGS_LOCK_KEY, "1"); } catch (_) {}
+          setSavedCloudPin(pin);
           input.value = "";
           closeLockModal();
           openSettingsDirectly();
           showToast("Settings unlocked for this session");
+          reconcileCloudAfterUnlock();
         } catch (err) {
           showErr(`Worker unreachable (${err.message}).`);
         } finally {
@@ -6451,12 +6748,32 @@
           state.isDemo = false;
           simLowRec = false;
           state.lastSyncTs = Date.now();
+          if (typeof raw.cloud_sync_enabled === "boolean") {
+            state.cloudSyncEnabled = raw.cloud_sync_enabled;
+          }
+
+          let shouldAutoPushCloud = false;
+          if (isObj(raw.cloud_state)) {
+            const remoteTs = Number(raw.cloud_state.updatedAt || 0);
+            const localTs = Number(state.cloudUpdatedAt || 0);
+            if (remoteTs > localTs) {
+              applyCloudState(raw.cloud_state);
+              syncSettingsInputs();
+            } else if (localTs > remoteTs && state.cloudSyncEnabled && getSavedCloudPin()) {
+              shouldAutoPushCloud = true;
+            }
+          } else if (state.cloudSyncEnabled && getSavedCloudPin() && Number(state.cloudUpdatedAt || 0) > 0) {
+            shouldAutoPushCloud = true;
+          }
+
           pinnedFixedHrIdx = null;
           pinnedPmcIdx = null;
           preRunCustomKm = null;
-          saveState();
+          saveState({ skipCloud: true });
           isSyncing = false;
+          updateCloudSyncUI();
           renderAll();
+          if (shouldAutoPushCloud) scheduleCloudPush();
           if (!silent) showToast(`Synced ${norm.runs.length} runs & ${norm.recovery.length} recovery days`);
         } catch (err) {
           if (!state.runs.length && !state.recovery.length) {
@@ -6636,10 +6953,16 @@
           localStorage.removeItem(STORAGE_KEY);
           state.runs = []; state.recovery = []; state.vo2 = [...SEED_VO2];
           state.inspector = null; state.lastSyncTs = null; state.isDemo = false; state.prOverrides = {};
+          state.cloudUpdatedAt = 0;
+          lastCloudFp = computeCloudFingerprint(state);
           pinnedFixedHrIdx = null; pinnedPmcIdx = null; preRunCustomKm = null;
+          updateCloudSyncUI();
           renderAll();
           showToast("Local cache cleared");
         };
+
+        document.getElementById("cloudPushBtn").onclick = () => pushCloudState({ force: true, silent: false });
+        document.getElementById("cloudPullBtn").onclick = () => pullCloudState(false);
 
         document.getElementById("saveHrBtn").onclick = () => {
           state.autoMaxHr = document.getElementById("inAutoMaxHr").checked;
