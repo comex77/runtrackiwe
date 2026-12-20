@@ -1,5 +1,5 @@
 // ============================================================================
-// RunTrack — OP-1 Hardware iPhone Widget (Scriptable)
+// RunTrack -- OP-1 Hardware iPhone Widget (Scriptable)
 // Displays live 12-Week Block Progress (Week km, Zone 2 %, Block Total,
 // Monthly & YTD km) directly from garmin-sync.syazwan-ghani.workers.dev.
 //
@@ -270,7 +270,7 @@ function buildMediumWidget(s, fromCache) {
   head.layoutHorizontally();
   head.centerAlignContent();
 
-  const dot = head.addText("● ");
+  const dot = head.addText("\u25cf ");
   dot.font = Font.systemFont(9);
   dot.textColor = PALETTE.orange;
 
@@ -310,7 +310,7 @@ function buildMediumWidget(s, fromCache) {
       pct: s.z2Pct,
       color: z2ColorFor(s.z2Pct),
       val: s.z2HasData ? `${s.z2Pct}%` : "--%",
-      sub: `≤${s.z2Cap}`,
+      sub: `\u2264${s.z2Cap}`,
       label: "ZONE 2",
       meta: s.z2HasData ? `${s.nTarget}/${s.nBase} runs` : "No HR"
     },
@@ -342,15 +342,21 @@ function buildMediumWidget(s, fromCache) {
     imgWrap.addSpacer();
 
     box.addSpacer(3);
-    const lbl = box.addText(t.label);
+    const lblWrap = box.addStack();
+    lblWrap.layoutHorizontally();
+    lblWrap.addSpacer();
+    const lbl = lblWrap.addText(t.label);
     lbl.font = Font.boldMonospacedSystemFont(8.5);
     lbl.textColor = PALETTE.text;
-    lbl.centerAlignText();
+    lblWrap.addSpacer();
 
-    const meta = box.addText(t.meta);
+    const metaWrap = box.addStack();
+    metaWrap.layoutHorizontally();
+    metaWrap.addSpacer();
+    const meta = metaWrap.addText(t.meta);
     meta.font = Font.semiboldMonospacedSystemFont(8);
     meta.textColor = PALETTE.muted;
-    meta.centerAlignText();
+    metaWrap.addSpacer();
   }
 
   w.addSpacer(8);
@@ -367,7 +373,7 @@ function buildMediumWidget(s, fromCache) {
   mTxt.font = Font.boldMonospacedSystemFont(9);
   mTxt.textColor = PALETTE.orange;
 
-  const sep = foot.addText("  ·  ");
+  const sep = foot.addText("  \u00b7  ");
   sep.font = Font.boldMonospacedSystemFont(9);
   sep.textColor = PALETTE.muted;
 
@@ -393,7 +399,7 @@ function buildSmallWidget(s, fromCache) {
   const head = w.addStack();
   head.layoutHorizontally();
   head.centerAlignContent();
-  const dot = head.addText("● ");
+  const dot = head.addText("\u25cf ");
   dot.font = Font.systemFont(8.5);
   dot.textColor = PALETTE.orange;
   const lbl = head.addText(`W${s.weekNum}/12`);
@@ -432,10 +438,13 @@ function buildSmallWidget(s, fromCache) {
   barImg.imageSize = new Size(130, 5);
 
   w.addSpacer(4);
-  const foot = w.addText(`YTD ${s.ytdKm.toFixed(0)}k · ${fromCache ? "CACHE" : s.syncClock}`);
+  const footWrap = w.addStack();
+  footWrap.layoutHorizontally();
+  footWrap.addSpacer();
+  const foot = footWrap.addText(`YTD ${s.ytdKm.toFixed(0)}k \u00b7 ${fromCache ? "CACHE" : s.syncClock}`);
   foot.font = Font.semiboldMonospacedSystemFont(8);
   foot.textColor = PALETTE.muted;
-  foot.centerAlignText();
+  footWrap.addSpacer();
 
   return w;
 }
@@ -445,7 +454,7 @@ function buildLockRectangularWidget(s) {
   w.url = DASHBOARD_URL;
   w.setPadding(2, 2, 2, 2);
 
-  const l1 = w.addText(`W${s.weekNum}/12 · ${s.wkKm.toFixed(1)}/${s.wkTarget}k`);
+  const l1 = w.addText(`W${s.weekNum}/12 \u00b7 ${s.wkKm.toFixed(1)}/${s.wkTarget}k`);
   l1.font = Font.boldMonospacedSystemFont(12);
 
   w.addSpacer(3);
@@ -453,7 +462,7 @@ function buildLockRectangularWidget(s) {
   bar.imageSize = new Size(140, 6);
 
   w.addSpacer(3);
-  const l2 = w.addText(`BLK ${s.blockKm.toFixed(0)}/${s.blockTarget}k · Z2 ${s.z2Pct}%`);
+  const l2 = w.addText(`BLK ${s.blockKm.toFixed(0)}/${s.blockTarget}k \u00b7 Z2 ${s.z2Pct}%`);
   l2.font = Font.semiboldMonospacedSystemFont(10);
   l2.textOpacity = 0.8;
   return w;

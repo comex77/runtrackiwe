@@ -12,8 +12,8 @@ Automatically switches between **Light Chassis** and **OP-1 OLED Night** with iO
 ## 2-Minute iPhone Setup (Free, No Mac Required)
 
 1. Install **Scriptable** (free on the iOS App Store).
-2. Open this raw file on your iPhone and copy all of it:
-   `https://raw.githubusercontent.com/comex77/runtrackiwe/main/widget/RunTrackWidget.js`
+2. Open this link on your iPhone and copy all of it:
+   `https://iweruntrain.syazwan-ghani.workers.dev/widget/RunTrackWidget.js`
 3. Open **Scriptable** → tap **`+`** (top right) → paste the script → tap the title at the top and rename it to **`RunTrack`** → tap **Done**.
    *(Optional: tap the ▶ Play button once to preview the Medium widget immediately.)*
 4. Go to your **iPhone Home Screen** → long-press empty space → tap **`+`** (or **Edit → Add Widget**) → search **Scriptable** → pick **Medium** (or **Small**) → **Add Widget**.
