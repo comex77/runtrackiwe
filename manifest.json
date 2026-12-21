@@ -1,6 +1,6 @@
 {
-  "name": "12-Week Aerobic Base",
-  "short_name": "Aerobic Base",
+  "name": "RunTrack",
+  "short_name": "RunTrack",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
