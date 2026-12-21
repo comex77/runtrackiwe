@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>RunTrack</title>
+  <meta name="description" content="OP-1 inspired running dashboard auto-synced from Garmin — Zone 2 tracking, .FIT km splits, 14-day RHR/HRV recovery, shoe rotation, and live iPhone widget. Made by Wanji." />
+
+  <!-- Open Graph / Social Link Preview (Threads, WhatsApp, X, iMessage) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://run.wanji.my/" />
+  <meta property="og:title" content="RunTrack — Garmin Auto-Sync Running Dashboard" />
+  <meta property="og:description" content="12-Week Aerobic Base, Karvonen Zone 2, true .FIT km splits, 14-day RHR/HRV sparklines, YTD mileage & Personal Bests. Made by Wanji." />
+  <meta property="og:image" content="https://run.wanji.my/docs/hero_preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RunTrack — Garmin Auto-Sync Running Dashboard" />
+  <meta name="twitter:description" content="OP-1 inspired running dashboard auto-synced from Garmin. Made by Wanji." />
+  <meta name="twitter:image" content="https://run.wanji.my/docs/hero_preview.jpg" />
 
   <!-- PWA Standalone & Home Screen Metadata (TE Hardware Edition — Cloudflare Pages Ready) -->
   <link rel="manifest" href="manifest.json" />
@@ -615,11 +627,11 @@
       bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       max-width: 460px; margin: 0 auto; z-index: 45;
       background: var(--nav-bg);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(18px) saturate(165%); -webkit-backdrop-filter: blur(18px) saturate(165%);
       border: 1.5px solid var(--border-hi);
       border-radius: 18px;
       padding: 6px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18), 0 2px 0 var(--border), inset 0 1px 0 var(--inset-hi);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22), 0 2px 0 var(--border), inset 0 1px 0 var(--inset-hi);
       transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0);
       backface-visibility: hidden; -webkit-backface-visibility: hidden;
       will-change: transform;
@@ -1713,6 +1725,36 @@
     html.view-locked .ytd-foot .chev,
     html.view-locked #hmOpenRunBtn {
       display: none !important;
+    }
+
+    /* Mobile UI Micro-Polish: tighter Brief hero, compact pills & tactile press */
+    #freshTag { display: none !important; }
+    .brief-top {
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brief-kicker { white-space: nowrap; }
+    #briefStatus { flex-shrink: 0; white-space: nowrap; }
+    .ytd-foot:active,
+    .ytd-pb-tile:active,
+    .prerun-toggle:active,
+    .lastrun-strip:active,
+    .goal-pace-strip:active {
+      transform: scale(0.985);
+    }
+    .ytd-foot, .ytd-pb-tile, .prerun-toggle, .lastrun-strip, .goal-pace-strip {
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.08s ease;
+    }
+    @media (max-width: 480px) {
+      .view-only-pill {
+        height: 34px;
+        padding: 0 8px;
+        font-size: 0.58rem;
+        letter-spacing: 0.06em;
+        gap: 5px;
+      }
     }
   </style>
 </head>
@@ -5923,7 +5965,12 @@
         if (hdr) {
           const wk = getActiveWeekNum(getTodayMyt());
           const z2 = getZ2Cap(getEffectiveMaxHr(), getValid7dRhr(state.recovery));
-          hdr.textContent = `W${wk}/12 · Z2 ≤ ${z2} · ${txt}`;
+          const fullMeta = `W${wk}/12 · Z2 ≤ ${z2} · ${txt}`;
+          const isNarrow = typeof window !== "undefined" && window.innerWidth < 460;
+          hdr.textContent = isNarrow
+            ? (isSyncing ? `W${wk}/12 · Syncing…` : `W${wk}/12 · Z2 ≤ ${z2}`)
+            : fullMeta;
+          hdr.title = fullMeta;
         }
         const ft = document.getElementById("freshTag");
         if (ft && !isSyncing) ft.textContent = txt;
@@ -6123,9 +6170,9 @@
         const shoeId = isObj(state.runShoes) ? state.runShoes[latest.key] : "";
         const shoeObj = shoeId ? getShoeById(shoeId) : null;
         const shoeBadgeHtml = shoeObj
-          ? ` · <span style="color:var(--text-soft);">${esc(shoeObj.short)}</span>`
-          : ` · <span style="color:var(--te-orange);">+ Pick Shoe</span>`;
-        if (dateEl) dateEl.innerHTML = `Last Run · ${dowShort(latest.date)} ${fmtDate(latest.date)}${feelTag}${shoeBadgeHtml}`;
+          ? ` · <span style="color:var(--text-soft); white-space:nowrap;">${esc(shoeObj.short)}</span>`
+          : (!isReadOnlyMode() ? ` · <span style="color:var(--te-orange); white-space:nowrap;">+ Pick Shoe</span>` : "");
+        if (dateEl) dateEl.innerHTML = `Last Run · ${fmtDate(latest.date)}${feelTag}${shoeBadgeHtml}`;
         statsEl.innerHTML = `<strong>${latest.distKm.toFixed(2)} km</strong> · ${fmtPace(latest.paceSec)}/km${latest.avgHr ? ` · ${latest.avgHr} bpm` : ""}`;
         if (pillEl) {
           pillEl.className = `pill ${band.cls}`;
@@ -7671,6 +7718,7 @@
       renderAll();
       syncWorker(true);
       setInterval(updateSyncFreshnessUI, 60000);
+      window.addEventListener("resize", updateSyncFreshnessUI, { passive: true });
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) updateSyncFreshnessUI();
       });
