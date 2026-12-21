@@ -1601,6 +1601,57 @@
       margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--border);
       font-size: 0.64rem; font-weight: 700; color: var(--muted);
     }
+    .ytd-pbs-sec {
+      margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--border);
+    }
+    .ytd-pbs-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 7px; font-family: var(--font-mono); font-size: 0.61rem;
+      font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+    }
+    .ytd-pbs-title {
+      display: inline-flex; align-items: center; gap: 6px; color: var(--text);
+    }
+    .ytd-pbs-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--te-orange); flex-shrink: 0;
+    }
+    .ytd-pbs-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
+    }
+    @media (max-width: 520px) {
+      .ytd-pbs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ytd-pb-tile.span-full-sm { grid-column: 1 / -1; }
+    }
+    .ytd-pb-tile {
+      padding: 7px 8px; border-radius: 8px; text-align: left; font-family: inherit;
+      background: var(--surface); border: 1px solid var(--border);
+      cursor: pointer; min-width: 0; -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .ytd-pb-tile:hover, .ytd-pb-tile.active {
+      border-color: var(--te-orange); background: var(--elevated);
+    }
+    .ytd-pb-k {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-family: var(--font-mono); font-size: 0.56rem; font-weight: 800;
+      letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase;
+    }
+    .ytd-pb-star { color: var(--te-orange); }
+    .ytd-pb-v {
+      font-family: var(--font-mono); font-size: 0.86rem; font-weight: 900;
+      line-height: 1.15; margin-top: 2px; letter-spacing: -0.02em; white-space: nowrap;
+    }
+    .ytd-pb-s {
+      font-family: var(--font-mono); font-size: 0.57rem; font-weight: 700;
+      color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ytd-pb-detail {
+      margin-top: 7px; padding: 6px 9px; border-radius: 7px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700;
+      color: var(--muted); line-height: 1.4;
+    }
+    .ytd-pb-detail strong { color: var(--text); }
 
     /* Read-Only Share Mode (?view=1) & Strict Scroll-Only Mode (?view=locked) */
     .view-only-pill {
@@ -2680,6 +2731,7 @@
       let activeRunKey = null;
       let expandedRecDate = null;
       let ytdDrawerOpen = false;
+      let activeYtdPbId = null;
       let toastTimer = null;
       let cloudPushTimer = null;
       let lastCloudFp = null;
@@ -3440,7 +3492,8 @@
               total_km: totalKm,
               run_count: runCount,
               total_duration_s: totalDur,
-              monthly
+              monthly,
+              pbs: isObj(c.ytd.pbs) ? c.ytd.pbs : null
             };
             break;
           }
@@ -6395,11 +6448,93 @@
           const moAvgKm = ytdKm / elapsedMos;
           const hrsTot = ytdDurS > 0 ? `${Math.floor(ytdDurS / 3600)}h ${Math.round((ytdDurS % 3600) / 60)}m` : null;
 
+          // Build Personal Bests cards from live ytd.pbs (5K, 10K, Half, Fastest 1K, Longest)
+          const rawPbs = isObj(ytdData && ytdData.pbs) ? ytdData.pbs : null;
+          const pbCards = [];
+          if (rawPbs) {
+            const mkDetail = (p, extra) => {
+              const parts = [];
+              if (p.date) parts.push(fmtDate(p.date));
+              if (p.name) parts.push(p.name);
+              if (extra) parts.push(extra);
+              if (p.avg_hr) parts.push(`${p.avg_hr} bpm avg`);
+              return parts.join(" · ");
+            };
+            if (isObj(rawPbs.fastest_5k)) {
+              const p = rawPbs.fastest_5k;
+              pbCards.push({
+                id: "5k", lbl: "5K PB", val: fmtTimeSec(p.est_time_s || p.duration_s),
+                sub: `${fmtPace(p.pace_sec)}/km`, pr: Boolean(p.is_pr), color: "var(--te-orange)",
+                detail: mkDetail(p, p.distance_km ? `${Number(p.distance_km).toFixed(2)} km` : null)
+              });
+            }
+            if (isObj(rawPbs.fastest_10k)) {
+              const p = rawPbs.fastest_10k;
+              pbCards.push({
+                id: "10k", lbl: "10K PB", val: fmtTimeSec(p.est_time_s || p.duration_s),
+                sub: `${fmtPace(p.pace_sec)}/km`, pr: Boolean(p.is_pr), color: "var(--emerald)",
+                detail: mkDetail(p, p.distance_km ? `${Number(p.distance_km).toFixed(2)} km` : null)
+              });
+            }
+            if (isObj(rawPbs.fastest_hm)) {
+              const p = rawPbs.fastest_hm;
+              pbCards.push({
+                id: "hm", lbl: "Half M", val: fmtTimeSec(p.est_time_s || p.duration_s),
+                sub: `${fmtPace(p.pace_sec)}/km`, pr: Boolean(p.is_pr), color: "var(--cyan)",
+                detail: mkDetail(p, p.distance_km ? `${Number(p.distance_km).toFixed(2)} km` : null)
+              });
+            }
+            if (isObj(rawPbs.fastest_1k)) {
+              const p = rawPbs.fastest_1k;
+              pbCards.push({
+                id: "1k", lbl: "Fast 1K", val: fmtPace(p.pace_sec || p.est_time_s),
+                sub: p.from_split ? "/km split" : "/km pace", pr: Boolean(p.is_pr), color: "var(--purple)",
+                detail: mkDetail(p, p.from_split ? "Fastest full km .FIT split" : null)
+              });
+            }
+            if (isObj(rawPbs.longest_run)) {
+              const p = rawPbs.longest_run;
+              pbCards.push({
+                id: "lng", lbl: "Longest", val: `${Number(p.distance_km || 0).toFixed(1)} km`,
+                sub: p.duration_s ? fmtTimeSec(p.duration_s) : `${fmtPace(p.pace_sec)}/km`,
+                pr: Boolean(p.is_pr), color: "var(--te-orange)",
+                detail: mkDetail(p, p.pace_sec ? `${fmtPace(p.pace_sec)}/km` : null)
+              });
+            }
+          }
+
           const renderYtdDrawer = () => {
             ytdBtn.classList.toggle("is-open", ytdDrawerOpen);
             ytdBtn.setAttribute("aria-expanded", ytdDrawerOpen ? "true" : "false");
             ytdDrawer.classList.toggle("hidden", !ytdDrawerOpen);
             if (!ytdDrawerOpen) return;
+
+            let pbsHtml = "";
+            if (pbCards.length) {
+              if (!activeYtdPbId || !pbCards.some((c) => c.id === activeYtdPbId)) {
+                activeYtdPbId = pbCards[0].id;
+              }
+              const selPb = pbCards.find((c) => c.id === activeYtdPbId) || pbCards[0];
+              const oddLast = pbCards.length % 2 === 1;
+              const anyPr = pbCards.some((c) => c.pr);
+              pbsHtml = `
+                <div class="ytd-pbs-sec">
+                  <div class="ytd-pbs-head">
+                    <span class="ytd-pbs-title"><span class="ytd-pbs-dot" aria-hidden="true"></span>${curYr} Personal Bests</span>
+                    <span>${anyPr ? "Garmin PR ★" : "YTD Best"}</span>
+                  </div>
+                  <div class="ytd-pbs-grid">
+                    ${pbCards.map((p, idx) => `
+                      <button type="button" class="ytd-pb-tile ${p.id === selPb.id ? "active" : ""} ${oddLast && idx === pbCards.length - 1 ? "span-full-sm" : ""}" data-ytd-pb="${esc(p.id)}">
+                        <div class="ytd-pb-k"><span>${esc(p.lbl)}</span>${p.pr ? `<span class="ytd-pb-star" aria-label="Garmin PR">★</span>` : ""}</div>
+                        <div class="ytd-pb-v" style="color:${p.color};">${esc(p.val)}</div>
+                        <div class="ytd-pb-s">${esc(p.sub)}</div>
+                      </button>`).join("")}
+                  </div>
+                  <div class="ytd-pb-detail"><strong>${esc(selPb.lbl)}${selPb.pr ? " ★" : ""}</strong> · ${esc(selPb.detail)}</div>
+                </div>`;
+            }
+
             ytdDrawer.innerHTML = `
               <div class="ytd-bars">
                 ${months12.map((m) => {
@@ -6415,7 +6550,14 @@
               <div class="ytd-drawer-foot">
                 <span>${peakMo.km > 0 ? `Peak: ${peakMo.abbr} ${peakMo.km.toFixed(1)} km` : "No runs yet"}</span>
                 <span>Avg ${moAvgKm.toFixed(1)} km/mo${hrsTot ? ` · ${hrsTot}` : ""}</span>
-              </div>`;
+              </div>${pbsHtml}`;
+
+            ytdDrawer.querySelectorAll("[data-ytd-pb]").forEach((btn) => {
+              btn.onclick = () => {
+                activeYtdPbId = btn.dataset.ytdPb;
+                renderYtdDrawer();
+              };
+            });
           };
           renderYtdDrawer();
           ytdBtn.onclick = () => {
