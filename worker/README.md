@@ -1,6 +1,6 @@
 # `garmin-sync` Cloudflare Worker
 
-This folder holds the Cloudflare Worker backend for `https://garmin-sync.syazwan-ghani.workers.dev`.
+This folder holds the Cloudflare Worker backend for `https://api.wanji.my` (`garmin-sync`).
 
 ## Setup Steps
 

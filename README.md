@@ -16,7 +16,7 @@
 </p>
 
 <p>
-  <a href="https://iweruntrain.syazwan-ghani.workers.dev/?view=1"><strong>Live Read-Only Preview →</strong></a>
+  <a href="https://run.wanji.my/?view=1"><strong>Live Read-Only Preview (run.wanji.my) →</strong></a>
   &nbsp;·&nbsp;
   <a href="#features">Features</a>
   &nbsp;·&nbsp;

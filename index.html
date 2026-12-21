@@ -2348,7 +2348,7 @@
       <!-- Worker Config -->
       <div class="field">
         <label for="inWorkerUrl">Cloudflare Worker URL</label>
-        <input id="inWorkerUrl" type="url" placeholder="https://garmin-sync.syazwan-ghani.workers.dev" />
+        <input id="inWorkerUrl" type="url" placeholder="https://api.wanji.my" />
       </div>
       <div class="field">
         <label for="inToken">Optional Bearer Token</label>
@@ -2452,7 +2452,8 @@
       /* =======================================================================
          CONSTANTS, 12-WEEK PLAN & DEMO DATASET
          ======================================================================= */
-      const DEFAULT_WORKER_URL = "https://garmin-sync.syazwan-ghani.workers.dev";
+      const DEFAULT_WORKER_URL = "https://api.wanji.my";
+      const LEGACY_WORKER_URL = "https://garmin-sync.syazwan-ghani.workers.dev";
       const STORAGE_KEY = "aerobic_base_pwa_v11";
       const MYT_OFFSET_MS = 8 * 60 * 60 * 1000;
       const DEFAULT_MAX_HR = 187;
@@ -3595,7 +3596,7 @@
           state = {
             ...state,
             ...saved,
-            workerUrl: saved.workerUrl || DEFAULT_WORKER_URL,
+            workerUrl: (!saved.workerUrl || saved.workerUrl.replace(/\/+$/, "") === LEGACY_WORKER_URL) ? DEFAULT_WORKER_URL : saved.workerUrl,
             cloudUpdatedAt: Number(saved.cloudUpdatedAt) > 0 ? Number(saved.cloudUpdatedAt) : 0,
             cloudSyncEnabled: Boolean(saved.cloudSyncEnabled),
             prOverrides: isObj(saved.prOverrides) ? saved.prOverrides : {},

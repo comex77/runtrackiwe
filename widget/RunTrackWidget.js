@@ -1,15 +1,15 @@
 // ============================================================================
 // RunTrack -- OP-1 Hardware iPhone Widget (Scriptable)
 // Displays live 12-Week Block Progress (Week km, Zone 2 %, Block Total,
-// Monthly & YTD km) directly from garmin-sync.syazwan-ghani.workers.dev.
+// Monthly & YTD km) directly from api.wanji.my.
 //
 // Supported sizes: Medium (4x2, recommended), Small (2x2),
 //                  Lock Screen Rectangular & Circular.
 // Auto-switches between Light Chassis & OP-1 OLED Night with iOS appearance.
 // ============================================================================
 
-const WORKER_URL = "https://garmin-sync.syazwan-ghani.workers.dev";
-const DASHBOARD_URL = "https://iweruntrain.syazwan-ghani.workers.dev";
+const WORKER_URL = "https://api.wanji.my";
+const DASHBOARD_URL = "https://run.wanji.my";
 const REFRESH_MINUTES = 30;
 const MYT_OFFSET_MS = 8 * 60 * 60 * 1000;
 const DEFAULT_MAX_HR = 187;

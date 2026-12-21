@@ -4,7 +4,7 @@
 // offline resilience, and runs it automatically on every widget refresh.
 // ============================================================================
 
-const WIDGET_SRC_URL = "https://iweruntrain.syazwan-ghani.workers.dev/widget/RunTrackWidget.js";
+const WIDGET_SRC_URL = "https://run.wanji.my/widget/RunTrackWidget.js";
 const CACHE_FILENAME = "runtrack_widget_src_v1.js";
 const TIMEOUT_SEC = 6;
 

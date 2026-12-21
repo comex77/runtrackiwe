@@ -1,6 +1,6 @@
 # RunTrack iPhone Widget (Scriptable)
 
-An OP-1 Teenage Engineering–styled **iPhone Home Screen & Lock Screen widget** showing your live **12-Week Block Progress** (`Week km`, `Zone 2 %`, `Block Total`, `Monthly km`, and `YTD km`) synced directly from `https://garmin-sync.syazwan-ghani.workers.dev`.
+An OP-1 Teenage Engineering–styled **iPhone Home Screen & Lock Screen widget** showing your live **12-Week Block Progress** (`Week km`, `Zone 2 %`, `Block Total`, `Monthly km`, and `YTD km`) synced directly from `https://api.wanji.my`.
 
 ## Supported Widget Sizes
 - **Medium (4×2 — Recommended):** Full 3-ring **Block Progress** instrument (`Week km` · `Zone 2 %` · `Block Total`) + `Month · YTD` hardware footer.
@@ -13,8 +13,8 @@ Automatically switches between **Light Chassis** and **OP-1 OLED Night** with iO
 
 1. Install **Scriptable** (free on the iOS App Store).
 2. Open the **Auto-Updating Loader** link on your iPhone and copy all of it:
-   `https://iweruntrain.syazwan-ghani.workers.dev/widget/RunTrackLoader.js`
-   *(Prefer standalone without auto-updates? Copy `https://iweruntrain.syazwan-ghani.workers.dev/widget/RunTrackWidget.js` instead.)*
+   `https://run.wanji.my/widget/RunTrackLoader.js`
+   *(Prefer standalone without auto-updates? Copy `https://run.wanji.my/widget/RunTrackWidget.js` instead.)*
 3. Open **Scriptable** → tap **`+`** (top right) → paste the script → tap the title at the top and rename it to **`RunTrack`** → tap **Done**.
    *(Optional: tap the ▶ Play button once to preview the Medium widget immediately.)*
 4. Go to your **iPhone Home Screen** → long-press empty space → tap **`+`** (or **Edit → Add Widget**) → search **Scriptable** → pick **Medium** (or **Small**) → **Add Widget**.
