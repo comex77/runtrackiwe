@@ -1774,6 +1774,204 @@
         gap: 5px;
       }
     }
+
+    /* =========================================================================
+       UI POLISH V2: ZERO-CLIP RECOVERY TABLE, COMPACT RUN HERO, INLINE CHARTS,
+       STRUCTURED SCHEDULE HEADERS & DIRECTIONAL TAB TRANSITIONS
+       ========================================================================= */
+
+    /* 1. Zero-Clip 14-Day Recovery Table */
+    .rec-log-table { width: 100%; border-collapse: collapse; }
+    .rec-log-table th,
+    .rec-log-table td {
+      padding: 7px 4px;
+      font-size: 0.7rem;
+      white-space: nowrap;
+    }
+    .rec-log-table th:first-child,
+    .rec-log-table td:first-child { padding-left: 7px; }
+    .rec-log-table th:last-child,
+    .rec-log-table td:last-child { padding-right: 7px; text-align: right; }
+    .rec-log-table th:not(:first-child):not(:last-child),
+    .rec-log-table td:not(:first-child):not(:last-child) { text-align: center; }
+    .rec-log-table .pill {
+      font-size: 0.55rem;
+      padding: 2px 5px;
+      letter-spacing: 0.03em;
+    }
+    .rec-log-table .rec-caret { margin-right: 3px; font-size: 0.62rem; }
+    @media (min-width: 460px) {
+      .rec-log-table th, .rec-log-table td { padding: 8px 7px; font-size: 0.74rem; }
+    }
+
+    /* 2. Compact Run Details Hero + 4-Cell Dynamics Strip */
+    .rm-stats-wrap { display: flex; flex-direction: column; gap: 7px; }
+    .rm-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .rm-hero-tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--recess);
+      padding: 9px 8px 8px;
+      min-width: 0;
+    }
+    .rm-hero-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.57rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .rm-hero-val {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.15;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+    .rm-hero-sub {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rm-dyn-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .rm-dyn-strip.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rm-dyn-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--recess);
+      padding: 6px 5px;
+      text-align: center;
+      min-width: 0;
+    }
+    .rm-dyn-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.53rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .rm-dyn-val {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    /* 3. De-cluttered Charts: Single-line 80/20 + Inline Pinned Banners */
+    .split8020-foot {
+      gap: 6px;
+      font-size: 0.63rem;
+      white-space: nowrap;
+    }
+    .split8020-foot span { white-space: nowrap; }
+    .pin-banner {
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      font-size: 0.7rem;
+      line-height: 1.38;
+    }
+    .pin-banner-body { min-width: 0; flex: 1; }
+    .pin-banner .pin-act-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+      min-height: 30px;
+      padding: 4px 9px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    /* 4. Structured Schedule Week Headers + Jump to Active Week Pill */
+    details.wk-card > summary {
+      align-items: center;
+      padding: 10px 12px;
+    }
+    .wk-sum-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .wk-sum-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wk-sum-dates {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .wk-sum-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .sched-jump-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 28px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--te-orange-bd);
+      background: var(--te-orange-bg);
+      color: var(--te-orange);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.08s ease, background 0.14s ease;
+    }
+    .sched-jump-btn:active { transform: scale(0.95); }
+
+    /* 5. Directional Native-Feel Tab Transitions */
+    @keyframes tabSlideFromRight {
+      from { opacity: 0; transform: translate3d(14px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes tabSlideFromLeft {
+      from { opacity: 0; transform: translate3d(-14px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .tab-panel.tab-enter-right:not(.hidden) {
+      animation: tabSlideFromRight 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-panel.tab-enter-left:not(.hidden) {
+      animation: tabSlideFromLeft 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body>
@@ -2105,9 +2303,9 @@
             <div class="split8020-notch" title="80% Aerobic Base Target"></div>
           </div>
           <div class="split8020-foot">
-            <span id="split8020BaseLbl" class="c-emerald">Base 0.0 km (0%)</span>
-            <span style="color:var(--te-orange); font-size:0.61rem;">▲ 80% Target</span>
-            <span id="split8020SpeedLbl" style="color:var(--purple);">Speed 0.0 km (0%)</span>
+            <span id="split8020BaseLbl" class="c-emerald">Base 0.0k (0%)</span>
+            <span style="color:var(--te-orange); font-size:0.6rem;">▲ 80%</span>
+            <span id="split8020SpeedLbl" style="color:var(--purple);">Speed 0.0k (0%)</span>
           </div>
         </div>
         <div id="mileagePin" class="pin-banner tabular"><span>Tap any week bar to inspect Base vs. Speedwork mileage.</span></div>
@@ -2292,6 +2490,7 @@
           <button id="schedFilterSpeed" type="button" class="sched-chip" data-sf="speedwork">Speedwork</button>
         </div>
         <div style="display:flex; align-items:center; gap:6px;">
+          <button id="schedJumpActiveBtn" type="button" class="sched-jump-btn tabular hidden" title="Jump to active week">→ W1</button>
           <button id="resetAllPlanBtn" type="button" class="btn btn-sm btn-danger hidden">↺ Reset Plan</button>
           <span id="schedFilterMeta" style="font-size:0.68rem; font-weight:700; color:var(--muted);" class="tabular"></span>
         </div>
@@ -2326,12 +2525,12 @@
         </div>
         <div id="recTrendStrip" class="rec-trends-grid tabular hidden"></div>
         <div class="table-wrap table-bordered">
-          <table class="tabular">
+          <table class="tabular rec-log-table">
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Sleep</th>
-                <th>DUR</th>
+                <th>Slp</th>
+                <th>Dur</th>
                 <th>BB</th>
                 <th>RHR</th>
                 <th>HRV</th>
@@ -2398,7 +2597,7 @@
         </span>
       </button>
 
-      <div id="rmStats" class="grid-2 tabular"></div>
+      <div id="rmStats" class="rm-stats-wrap tabular"></div>
       <div id="rmShoeBox" class="feel-box"></div>
       <div id="rmFeelBox" class="feel-box"></div>
       <div id="rmZones" style="margin-top:12px;"></div>
@@ -4474,8 +4673,8 @@
 
         document.getElementById("split8020BaseBar").style.width = `${totSplitKm > 0 ? basePct : 0}%`;
         document.getElementById("split8020SpeedBar").style.width = `${totSplitKm > 0 ? speedPct : 0}%`;
-        document.getElementById("split8020BaseLbl").textContent = `Base ${totBaseKm.toFixed(1)} km (${basePct}%)`;
-        document.getElementById("split8020SpeedLbl").textContent = `Speed ${totSpeedKm.toFixed(1)} km (${speedPct}%)`;
+        document.getElementById("split8020BaseLbl").textContent = `Base ${totBaseKm.toFixed(1)}k (${basePct}%)`;
+        document.getElementById("split8020SpeedLbl").textContent = `Speed ${totSpeedKm.toFixed(1)}k (${speedPct}%)`;
         const splitPill = document.getElementById("split8020Pill");
         if (totSplitKm <= 0) {
           splitPill.className = "pill pill-cyan";
@@ -4510,15 +4709,16 @@
           const wkBasePct = pWk.actual > 0 ? Math.round((pWk.baseKm / pWk.actual) * 100) : 0;
           const wkSpeedPct = pWk.actual > 0 ? Math.max(0, 100 - wkBasePct) : 0;
           mPin.innerHTML = pWk.actual > 0
-            ? `<div>
-                 <strong>W${pWk.w}</strong> · <strong style="color:var(--te-orange);">${pWk.actual.toFixed(1)}</strong> / ${pWk.plan} km (${pctPlan}%)<br/>
-                 <span class="c-emerald">Base ${pWk.baseKm.toFixed(1)}k (${wkBasePct}%)</span> · <span style="color:var(--purple);">Speed ${pWk.speedKm.toFixed(1)}k (${wkSpeedPct}%)</span> · ${pWk.runCount} run${pWk.runCount === 1 ? "" : "s"}
+            ? `<div class="pin-banner-body">
+                 <strong>W${pWk.w}</strong> · <strong style="color:var(--te-orange);">${pWk.actual.toFixed(1)}</strong>/${pWk.plan} km (${pctPlan}%)<br/>
+                 <span class="c-emerald">Base ${pWk.baseKm.toFixed(1)}k (${wkBasePct}%)</span> · <span style="color:var(--purple);">Spd ${pWk.speedKm.toFixed(1)}k</span> · ${pWk.runCount}r
                </div>
-               <button type="button" class="btn btn-sm" id="pinMileageSchedBtn">Schedule</button>`
-            : `<div>
-                 <strong>W${pWk.w}</strong> (${fmtDate(pWk.start)}–${fmtDate(pWk.end)}) · Planned <strong>${pWk.plan} km</strong> · No runs logged yet
+               <button type="button" class="btn btn-sm pin-act-btn" id="pinMileageSchedBtn">Schedule →</button>`
+            : `<div class="pin-banner-body">
+                 <strong>W${pWk.w}</strong> (${fmtDate(pWk.start)}–${fmtDate(pWk.end)})<br/>
+                 Planned <strong>${pWk.plan} km</strong> · No runs logged yet
                </div>
-               <button type="button" class="btn btn-sm" id="pinMileageSchedBtn">Schedule</button>`;
+               <button type="button" class="btn btn-sm pin-act-btn" id="pinMileageSchedBtn">Schedule →</button>`;
           const schedJump = document.getElementById("pinMileageSchedBtn");
           if (schedJump) schedJump.onclick = () => switchTab("schedule");
         }
@@ -4942,13 +5142,13 @@
         const sel = pts[pinnedFixedHrIdx];
         const selGap = sel.pace145 - GOAL_SEC;
         pin.innerHTML = `
-          <div>
+          <div class="pin-banner-body">
             <strong>${fmtDate(sel.run.date)}</strong> · ${esc(sel.run.name)}<br/>
-            @ ${FIXED_HR_REF} bpm: <strong class="c-emerald">${fmtPace(sel.pace145)}/km</strong>
-            (raw ${fmtPace(sel.run.paceSec)} @ ${sel.run.avgHr} bpm) ·
-            <strong class="${selGap <= 0 ? "c-emerald" : "c-cyan"}">${selGap <= 0 ? "Goal met" : `+${fmtPace(selGap)} to 6:00`}</strong>
+            <strong class="c-emerald">${fmtPace(sel.pace145)}</strong>@145
+            <span style="color:var(--muted);">(${fmtPace(sel.run.paceSec)}/${sel.run.avgHr})</span> ·
+            <strong class="${selGap <= 0 ? "c-emerald" : "c-cyan"}">${selGap <= 0 ? "Goal met" : `+${fmtPace(selGap)}`}</strong>
           </div>
-          <button type="button" class="btn btn-sm" id="pinFixedOpenRun">Details</button>
+          <button type="button" class="btn btn-sm pin-act-btn" id="pinFixedOpenRun">Details →</button>
         `;
         document.getElementById("pinFixedOpenRun").onclick = () => openRunModal(sel.run.key);
 
@@ -5429,10 +5629,23 @@
         const sfMeta = document.getElementById("schedFilterMeta");
         if (sfMeta) {
           sfMeta.textContent = schedFilter === "all"
-            ? `${runs.length} logged`
+            ? ""
             : schedFilter === "base"
-              ? `Showing ${baseCount} Base run${baseCount === 1 ? "" : "s"}`
-              : `Showing ${speedCount} Speedwork run${speedCount === 1 ? "" : "s"}`;
+              ? `${baseCount} Base`
+              : `${speedCount} Speed`;
+        }
+        const jumpBtn = document.getElementById("schedJumpActiveBtn");
+        if (jumpBtn) {
+          const showJump = schedFilter === "all" && activeWk >= 1 && activeWk <= 12;
+          jumpBtn.classList.toggle("hidden", !showJump);
+          jumpBtn.textContent = `→ W${activeWk}`;
+          jumpBtn.onclick = () => {
+            const activeCard = document.querySelector("#scheduleList details.wk-card.active-wk");
+            if (activeCard) {
+              activeCard.open = true;
+              activeCard.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          };
         }
 
         const isFiltered = schedFilter !== "all";
@@ -5510,14 +5723,16 @@
           return `
             <details class="wk-card ${isActive ? "active-wk" : ""} ${isPast && !isFiltered ? "past-wk" : ""}" ${isActive || isFiltered || (editPlanMode && !isBase) || (sickPickerIso && sickPickerIso >= wk.start && sickPickerIso <= wk.end) ? "open" : ""}>
               <summary>
-                <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-                  <strong style="font-size:0.85rem; color:var(--text);">${isBase ? wk.label : `Week ${wk.w}`}</strong>
-                  <span style="font-size:0.7rem; color:var(--muted);">${fmtDate(wk.start)} – ${fmtDate(wk.end)}</span>
-                  ${tag}
-                  ${isEdited ? `<span class="pill pill-amber" style="font-size:0.56rem; padding:1px 5px;">Edited</span>` : ""}
+                <div class="wk-sum-left">
+                  <div class="wk-sum-top">
+                    <strong style="font-size:0.86rem; color:var(--text);">${isBase ? wk.label : `Week ${wk.w}`}</strong>
+                    ${tag}
+                    ${isEdited ? `<span class="pill pill-amber" style="font-size:0.55rem; padding:1px 5px;">Edited</span>` : ""}
+                  </div>
+                  <span class="wk-sum-dates">${fmtDate(wk.start)} – ${fmtDate(wk.end)}</span>
                 </div>
-                <div style="display:flex; align-items:center; gap:7px;">
-                  <span class="tabular" style="font-size:0.74rem; font-weight:800; color:${shownKm > 0 ? "var(--emerald-hi)" : "var(--muted)"};">${isFiltered ? `${shownKm.toFixed(1)} km` : `${wkKm.toFixed(1)} / ${wk.km} km`}</span>
+                <div class="wk-sum-right">
+                  <span class="tabular" style="font-size:0.75rem; font-weight:800; color:${shownKm > 0 ? "var(--emerald-hi)" : "var(--muted)"};">${isFiltered ? `${shownKm.toFixed(1)} km` : `${wkKm.toFixed(1)} / ${wk.km} km`}</span>
                   <span class="chev">▼</span>
                 </div>
               </summary>
@@ -5909,11 +6124,11 @@
           const bbStr = r.body_battery == null ? "—" : r.bb_is_delta ? `+${r.body_battery}` : String(r.body_battery);
           const isTodayAwaitingSleep = r.date === todayIso && r.sleep_score == null && r.sleep_min == null;
           const stPill = isTodayAwaitingSleep
-            ? `<span class="pill pill-cyan">Awaiting sleep</span>`
+            ? `<span class="pill pill-cyan">Pending</span>`
             : r.partial_wear
             ? `<span class="pill pill-amber">Partial</span>`
             : (r.sleep_score != null && r.sleep_score < 55)
-            ? `<span class="pill pill-rose">Low Sleep</span>`
+            ? `<span class="pill pill-rose">Low</span>`
             : `<span class="pill pill-emerald">Valid</span>`;
           const dayBase = r.resting_hr_avg_7d || valid7dRhr;
           const rhrHigh = r.resting_hr != null && dayBase > 0 && r.resting_hr >= dayBase + 3;
@@ -5923,7 +6138,7 @@
             <td class="c-cyan">${fmtDurMin(r.sleep_min)}</td>
             <td class="${r.body_battery >= 70 || r.bb_is_delta ? "c-emerald" : ""}">${bbStr}</td>
             <td class="${rhrHigh ? "c-rose" : ""}" style="${rhrHigh ? "font-weight:800;" : ""}">${r.resting_hr ? `${r.resting_hr}` : "—"}</td>
-            <td class="${r.hrv >= 57 ? "c-emerald" : ""}">${r.hrv ? `${r.hrv} ms` : "—"}</td>
+            <td class="${r.hrv >= 57 ? "c-emerald" : ""}" title="${r.hrv ? `${r.hrv} ms` : ""}">${r.hrv ? `${r.hrv}` : "—"}</td>
             <td>${stPill}</td>
           </tr>${isOpen ? buildRecExpRow(r) : ""}`;
         }).join("");
@@ -6671,19 +6886,37 @@
           : "✓ Counted as Aerobic Base Run";
         document.getElementById("rmPrState").textContent = excl ? "Speedwork On" : "Speedwork Off";
 
-        const formExtra = (run.strideM || run.gct)
-          ? `<div class="kpi"><div class="kpi-lbl">Stride Length</div><div class="kpi-val c-cyan">${run.strideM ? `${run.strideM.toFixed(2)} m` : "—"}</div></div>
-             <div class="kpi"><div class="kpi-lbl">Ground Contact</div><div class="kpi-val">${run.gct ? `${run.gct} ms` : "—"}</div></div>`
-          : "";
+        const hasForm = Boolean(run.strideM || run.gct);
+        const dynCells = [
+          `<div class="rm-dyn-cell"><div class="rm-dyn-lbl">Cadence</div><div class="rm-dyn-val">${run.cadence ? `${run.cadence}` : "—"}<span style="font-size:0.58rem; color:var(--muted); font-weight:700;">${run.cadence ? " spm" : ""}</span></div></div>`,
+          `<div class="rm-dyn-cell"><div class="rm-dyn-lbl">Eff. Factor</div><div class="rm-dyn-val">${run.ef ? run.ef.toFixed(2) : "—"}</div></div>`
+        ];
+        if (hasForm) {
+          dynCells.push(
+            `<div class="rm-dyn-cell"><div class="rm-dyn-lbl">Stride</div><div class="rm-dyn-val c-cyan">${run.strideM ? `${run.strideM.toFixed(2)}m` : "—"}</div></div>`,
+            `<div class="rm-dyn-cell"><div class="rm-dyn-lbl">GCT</div><div class="rm-dyn-val">${run.gct ? `${run.gct}ms` : "—"}</div></div>`
+          );
+        }
 
         document.getElementById("rmStats").innerHTML = `
-          <div class="kpi"><div class="kpi-lbl">Distance</div><div class="kpi-val c-emerald">${run.distKm.toFixed(2)} km</div></div>
-          <div class="kpi"><div class="kpi-lbl">Duration</div><div class="kpi-val c-cyan">${fmtTimeSec(run.durSec)}</div></div>
-          <div class="kpi"><div class="kpi-lbl">Avg Pace</div><div class="kpi-val">${fmtPace(run.paceSec)} /km</div></div>
-          <div class="kpi"><div class="kpi-lbl">Avg / Max HR</div><div class="kpi-val">${run.avgHr || "—"} / ${run.maxHr || "—"}</div></div>
-          <div class="kpi"><div class="kpi-lbl">Cadence</div><div class="kpi-val">${run.cadence ? `${run.cadence} spm` : "—"}</div></div>
-          <div class="kpi"><div class="kpi-lbl">Efficiency Factor</div><div class="kpi-val">${run.ef ? run.ef.toFixed(2) : "—"}</div></div>
-          ${formExtra}
+          <div class="rm-hero-grid">
+            <div class="rm-hero-tile">
+              <div class="rm-hero-lbl">Distance</div>
+              <div class="rm-hero-val c-emerald">${run.distKm.toFixed(2)}<span style="font-size:0.68rem; font-weight:800;"> km</span></div>
+              <div class="rm-hero-sub c-cyan">${fmtTimeSec(run.durSec)}</div>
+            </div>
+            <div class="rm-hero-tile">
+              <div class="rm-hero-lbl">Avg Pace</div>
+              <div class="rm-hero-val">${fmtPace(run.paceSec)}</div>
+              <div class="rm-hero-sub">min / km</div>
+            </div>
+            <div class="rm-hero-tile">
+              <div class="rm-hero-lbl">Avg HR</div>
+              <div class="rm-hero-val">${run.avgHr || "—"}<span style="font-size:0.64rem; color:var(--muted); font-weight:800;">${run.avgHr ? " bpm" : ""}</span></div>
+              <div class="rm-hero-sub">Max ${run.maxHr || "—"}</div>
+            </div>
+          </div>
+          <div class="rm-dyn-strip ${hasForm ? "" : "cols-2"}">${dynCells.join("")}</div>
         `;
 
         // Shoe Used Picker (persisted in state.runShoes, auto-adds run km to shoe mileage)
@@ -7169,9 +7402,22 @@
 
       function switchTab(tabName, opts) {
         const options = opts || {};
+        const prevIdx = TAB_ORDER.indexOf(activeTab);
+        const nextIdx = TAB_ORDER.indexOf(tabName);
+        const dirCls = prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx
+          ? (nextIdx > prevIdx ? "tab-enter-right" : "tab-enter-left")
+          : "";
         activeTab = tabName;
         TAB_ORDER.forEach((t) => {
-          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+          const el = document.getElementById(`tab-${t}`);
+          if (!el) return;
+          el.classList.remove("tab-enter-right", "tab-enter-left");
+          const isTarget = t === tabName;
+          el.classList.toggle("hidden", !isTarget);
+          if (isTarget && dirCls) {
+            void el.offsetWidth;
+            el.classList.add(dirCls);
+          }
         });
         document.querySelectorAll(".nav-btn").forEach((b) => {
           b.classList.toggle("active", b.dataset.tab === tabName);
