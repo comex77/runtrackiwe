@@ -2,6 +2,15 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-23] — Cross-Tab Mobile UI Upgrade (`92d6376`)
+
+### Improved
+- **Zero-Clip 14-Day Recovery Table (`index.html`, `.rec-log-table`, `renderRecoveryTab`)**: Tightened mobile column spacing, shortened headers (`Slp`, `Dur`) and status badges (`Pending`, `Partial`, `Low`, `Valid`), and removed repeated `ms` units in HRV cells so all 7 columns fit edge-to-edge on 390px iPhones with zero horizontal overflow.
+- **Compact Run Details Hero & Dynamics Strip (`index.html`, `#rmStats`, `openRunModal`)**: Replaced the 8 uniform stat tiles with a 3-column hero row (**Distance + Duration**, **Avg Pace**, **Avg / Max HR**) above a compact 4-cell running dynamics strip (**Cadence**, **Eff. Factor**, **Stride**, **GCT**), bringing the Garmin HR Zone 1–5 bar, Split & Decoupling chart, and km splits immediately into view on open.
+- **De-Cluttered Charts Cards (`index.html`, `.split8020-foot`, `.pin-banner`)**: Kept the `80/20 Intensity Split` summary on one clean single line and aligned the `Schedule →` and `Details →` buttons inline inside compact pinned banners so both charts sit higher above the fold.
+- **Structured Schedule Week Headers & `→ W#` Jump Pill (`index.html`, `#schedJumpActiveBtn`, `renderSchedule`)**: Switched week accordion summaries to a clean 2-tier layout (Week title + status badges over date range on the left; `km` readout + chevron right-aligned without wrapping) and added a one-tap `→ W#` pill in the filter bar to jump straight to and expand the active week.
+- **Directional Tab Transitions (`index.html`, `switchTab`)**: Added subtle `180ms` directional slide-fade transitions (`tabSlideFromRight` / `tabSlideFromLeft`) matching tab order while respecting `prefers-reduced-motion`.
+
 ## [2026-12-20] — Auto-Updating iPhone Widget Loader & Cross-Device Cloud Sync (`760c298`)
 
 ### Added
