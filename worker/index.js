@@ -518,16 +518,35 @@ function readFitUint(dv, u8, pos, size, le) {
   return null;
 }
 
+function readFitSint32(dv, pos, le) {
+  const v = dv.getInt32(pos, le);
+  return v === 0x7fffffff ? null : v;
+}
+
+const FIT_SEMICIRCLE_TO_DEG = 180 / 2147483648;
+
+function downsampleRoute(pts, maxPts = 140) {
+  if (!Array.isArray(pts) || pts.length === 0) return [];
+  if (pts.length <= maxPts) return pts;
+  const out = [];
+  const step = (pts.length - 1) / (maxPts - 1);
+  for (let i = 0; i < maxPts; i++) {
+    out.push(pts[Math.round(i * step)]);
+  }
+  return out;
+}
+
 function normalizeCadence(raw) {
   const n = numOrNull(raw);
   if (!n || n <= 0) return null;
   return n < 110 ? Math.round(n * 2) : Math.round(n);
 }
 
-function parseFitLaps(fitBytes) {
-  if (!isFitHeader(fitBytes, 0)) return [];
+function parseFitActivity(fitBytes) {
+  if (!isFitHeader(fitBytes, 0)) return { splits: [], route: [] };
   const dv = new DataView(fitBytes.buffer, fitBytes.byteOffset, fitBytes.byteLength);
   const rawLaps = [];
+  const rawPoints = [];
   let fileStart = 0;
 
   while (isFitHeader(fitBytes, fileStart)) {
@@ -606,6 +625,29 @@ function parseFitLaps(fitBytes) {
             fp += f.size;
           }
           rawLaps.push(lap);
+        } else if (def.globalMsgNum === 20) {
+          // FIT Global Message 20 = Record (GPS lat/lon + HR)
+          let lat = null;
+          let lon = null;
+          let hr = null;
+          let fp = pos;
+          for (const f of def.fields) {
+            if (f.id === 0 && f.size === 4) {
+              lat = readFitSint32(dv, fp, def.le);
+            } else if (f.id === 1 && f.size === 4) {
+              lon = readFitSint32(dv, fp, def.le);
+            } else if (f.id === 3 && f.size === 1) {
+              hr = readFitUint(dv, fitBytes, fp, 1, def.le);
+            }
+            fp += f.size;
+          }
+          if (lat !== null && lon !== null) {
+            const degLat = Number((lat * FIT_SEMICIRCLE_TO_DEG).toFixed(5));
+            const degLon = Number((lon * FIT_SEMICIRCLE_TO_DEG).toFixed(5));
+            if (Math.abs(degLat) <= 90 && Math.abs(degLon) <= 180 && (degLat !== 0 || degLon !== 0)) {
+              rawPoints.push([degLat, degLon, hr && hr > 30 ? hr : null]);
+            }
+          }
         }
 
         pos += def.totalSize + def.devSize;
@@ -615,7 +657,7 @@ function parseFitLaps(fitBytes) {
     fileStart = fileStart + headerSize + dataSize + 2; // advance past 2-byte CRC
   }
 
-  return rawLaps
+  const splits = rawLaps
     .filter((l) => (l[9] || 0) > 0 && ((l[8] || l[7]) || 0) > 0)
     .map((l, idx) => {
       const distM = l[9] / 100;
@@ -644,6 +686,8 @@ function parseFitLaps(fitBytes) {
         _speedMps: speedMps,
       };
     });
+
+  return { splits, route: downsampleRoute(rawPoints, 140) };
 }
 
 function computeCardiacDrift(splits) {
@@ -1020,7 +1064,14 @@ export default {
       if (!id) continue;
       if (hit) {
         fitCacheHits++;
-        detailById.set(id, { id, status: 200, cached: true, splits: hit.splits, drift: hit.drift });
+        detailById.set(id, {
+          id,
+          status: 200,
+          cached: true,
+          splits: hit.splits,
+          drift: hit.drift,
+          route: Array.isArray(hit.route) ? hit.route : [],
+        });
       } else {
         uncachedIds.push(id);
       }
@@ -1035,20 +1086,21 @@ export default {
           env
         );
         if (!fileRes.ok || !fileRes.bytes) {
-          return { id, status: fileRes.status, cached: false, splits: [], drift: null };
+          return { id, status: fileRes.status, cached: false, splits: [], drift: null, route: [] };
         }
 
         try {
           const fitBytes = await extractFitBytes(fileRes.bytes);
-          const parsedSplits = fitBytes ? parseFitLaps(fitBytes) : [];
-          const drift = computeCardiacDrift(parsedSplits);
-          const cleanSplits = parsedSplits.map(({ _distM, _speedMps, ...rest }) => rest);
+          const parsed = fitBytes ? parseFitActivity(fitBytes) : { splits: [], route: [] };
+          const drift = computeCardiacDrift(parsed.splits);
+          const cleanSplits = parsed.splits.map(({ _distM, _speedMps, ...rest }) => rest);
+          const route = Array.isArray(parsed.route) ? parsed.route : [];
           if (cleanSplits.length > 0) {
-            writeCachedFit(id, { splits: cleanSplits, drift }, ctx);
+            writeCachedFit(id, { splits: cleanSplits, drift, route }, ctx);
           }
-          return { id, status: fileRes.status, cached: false, splits: cleanSplits, drift };
+          return { id, status: fileRes.status, cached: false, splits: cleanSplits, drift, route };
         } catch {
-          return { id, status: fileRes.status, cached: false, splits: [], drift: null };
+          return { id, status: fileRes.status, cached: false, splits: [], drift: null, route: [] };
         }
       })
     );
@@ -1102,6 +1154,7 @@ export default {
             detail?.drift ??
             (a.aerobicDecoupling != null ? Number(Number(a.aerobicDecoupling).toFixed(1)) : null),
           splits: detail?.splits || [],
+          route: detail?.route || [],
           hr_zones: extractHrZonesFromActivity(a),
         };
       })

@@ -1972,6 +1972,413 @@
     .tab-panel.tab-enter-left:not(.hidden) {
       animation: tabSlideFromLeft 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    /* =========================================================================
+       UPGRADE SUITE V3: SYNC HAIRLINE, AUTO-COLLAPSE BRIEF, OLED RING GLOW,
+       GPS ROUTE MAP, GHOST PACER, SMART SHOE TAG, RACE COUNTDOWN & MILESTONES
+       ========================================================================= */
+
+    /* 1. 2px Top Sync Progress Bar */
+    .top-bar { position: sticky; }
+    .top-sync-bar {
+      position: absolute;
+      left: 0; right: 0; bottom: -1.5px;
+      height: 2px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .top-sync-bar.active { opacity: 1; }
+    .top-sync-bar::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -35%;
+      width: 35%; height: 100%;
+      background: linear-gradient(90deg, transparent, var(--te-orange), var(--te-orange-hi), transparent);
+      border-radius: 2px;
+      animation: topSyncGlide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes topSyncGlide {
+      0%   { left: -35%; }
+      100% { left: 100%; }
+    }
+
+    /* 2. Auto-Collapse Brief After Today's Run */
+    .brief-compact-bar {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .brief-compact-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .brief-done-dot {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-bd);
+      color: var(--emerald);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .brief-compact-txt {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brief-compact-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .brief-card.is-collapsed {
+      padding: 10px 13px 10px 16px;
+    }
+    .brief-card.is-collapsed .brief-compact-bar { display: flex; }
+    .brief-card.is-collapsed .brief-top,
+    .brief-card.is-collapsed .brief-main,
+    .brief-card.is-collapsed .brief-cue,
+    .brief-card.is-collapsed .brief-shoe-prompt,
+    .brief-card.is-collapsed .brief-actions { display: none !important; }
+    .brief-collapse-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .brief-collapse-btn:hover { color: var(--text); border-color: var(--border-hi); }
+
+    /* 3. Subtle OLED Night Ring Glow */
+    html[data-theme="night"] #ringWeekArc { filter: drop-shadow(0 0 5px rgba(255, 90, 20, 0.45)); }
+    html[data-theme="night"] #ringZ2Arc   { filter: drop-shadow(0 0 5px rgba(74, 222, 128, 0.35)); }
+    html[data-theme="night"] #ringBlockArc { filter: drop-shadow(0 0 5px rgba(45, 212, 191, 0.42)); }
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme="light"]) #ringWeekArc { filter: drop-shadow(0 0 5px rgba(255, 90, 20, 0.45)); }
+      html:not([data-theme="light"]) #ringZ2Arc   { filter: drop-shadow(0 0 5px rgba(74, 222, 128, 0.35)); }
+      html:not([data-theme="light"]) #ringBlockArc { filter: drop-shadow(0 0 5px rgba(45, 212, 191, 0.42)); }
+    }
+
+    /* 4. Touch-Scrub Charts */
+    .chart-scrub-svg { touch-action: pan-y; cursor: crosshair; }
+
+    /* 5. Minimalist GPS Route Silhouette (HR Zone Colored) */
+    .rm-route-card {
+      margin-top: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--recess);
+      padding: 9px 10px 8px;
+    }
+    .rm-route-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .rm-route-title {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .rm-route-leg {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .rm-route-svg {
+      display: block;
+      width: 100%;
+      height: 126px;
+      border-radius: 6px;
+      background: radial-gradient(circle at 50% 50%, var(--bar-ghost), transparent 72%);
+    }
+
+    /* 6. Ghost Pacer Run-vs-Run Comparison */
+    .rm-cmp-card {
+      margin-top: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--recess);
+      padding: 9px 10px;
+    }
+    .rm-cmp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .rm-cmp-select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 4px 6px;
+      max-width: 62%;
+    }
+    .rm-cmp-deltas {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .rm-cmp-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 5px;
+      text-align: center;
+    }
+    .rm-cmp-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.53rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .rm-cmp-val {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 900;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .rm-cmp-splits {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+    }
+    .rm-cmp-splits th, .rm-cmp-splits td {
+      padding: 4px 4px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .rm-cmp-splits th:first-child, .rm-cmp-splits td:first-child { text-align: left; }
+    .rm-cmp-splits th:last-child, .rm-cmp-splits td:last-child { text-align: right; }
+    .rm-cmp-splits tr:last-child td { border-bottom: none; }
+
+    /* 7. 1-Tap Smart Shoe Tag Pill on Last Run Strip */
+    .smart-shoe-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      margin-left: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--te-orange-bd);
+      background: var(--te-orange-bg);
+      color: var(--te-orange);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .smart-shoe-tag:active { transform: scale(0.95); }
+
+    /* 8. Race Countdown & Negative-Split Strategy Card */
+    .race-cd-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border-hi);
+      border-left: 3px solid var(--te-orange);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--recess);
+      padding: 9px 10px;
+      margin-bottom: 10px;
+    }
+    .race-cd-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .race-cd-name {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .race-cd-sub {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .race-cd-dtag {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--te-orange);
+      background: var(--te-orange-bg);
+      border: 1px solid var(--te-orange-bd);
+      border-radius: 7px;
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+    .race-cd-splits {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .race-cd-sp {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 5px;
+      text-align: center;
+    }
+    .race-cd-sp-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .race-cd-sp-val {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .race-cd-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .race-cd-form input, .race-cd-form select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      min-width: 0;
+    }
+    .race-cd-form .span-2 { grid-column: 1 / -1; }
+    html.view-readonly .race-cd-edit-only { display: none !important; }
+
+    /* 9. Hardware Milestone Badges Drawer */
+    .ms-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .ms-badge {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--recess);
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      opacity: 0.62;
+      transition: opacity 0.16s ease, border-color 0.16s ease;
+    }
+    .ms-badge.unlocked {
+      opacity: 1;
+      border-color: var(--emerald-bd);
+    }
+    .ms-badge-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .ms-badge-name {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+    .ms-led {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--border-hi);
+      flex-shrink: 0;
+    }
+    .ms-badge.unlocked .ms-led {
+      background: var(--emerald);
+      box-shadow: 0 0 7px var(--emerald);
+    }
+    .ms-badge-desc {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .ms-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .ms-bar-fill {
+      height: 100%;
+      background: var(--te-orange);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .ms-badge.unlocked .ms-bar-fill { background: var(--emerald); }
   </style>
 </head>
 <body>
@@ -2018,6 +2425,7 @@
         </button>
       </div>
     </div>
+    <div id="topSyncBar" class="top-sync-bar" aria-hidden="true"></div>
   </header>
 
   <!-- Pull-to-Refresh Indicator -->
@@ -2044,12 +2452,25 @@
       <!-- Today's Run Brief -->
       <article id="briefCard" class="brief-card st-emerald">
         <div class="brief-accent"></div>
+        <button id="briefCompactBar" type="button" class="brief-compact-bar" aria-expanded="false">
+          <span class="brief-compact-left">
+            <span class="brief-done-dot">✓</span>
+            <span id="briefCompactTxt" class="brief-compact-txt">Today's run logged</span>
+          </span>
+          <span class="brief-compact-right">
+            <span id="briefCompactPill" class="pill pill-emerald">DONE</span>
+            <span class="prerun-chev" style="font-size:0.65rem; color:var(--muted);">▼</span>
+          </span>
+        </button>
         <div class="brief-top">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
             <span id="briefKicker" class="brief-kicker">TODAY'S RUN BRIEF</span>
             <span id="freshTag" class="fresh-tag">Ready</span>
           </div>
-          <span id="briefStatus" class="pill pill-emerald">GREEN LIGHT</span>
+          <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+            <button id="briefCollapseBtn" type="button" class="brief-collapse-btn hidden" title="Compact view">▲</button>
+            <span id="briefStatus" class="pill pill-emerald">GREEN LIGHT</span>
+          </div>
         </div>
 
         <div class="brief-main">
@@ -2273,6 +2694,24 @@
         <div id="shoeBody" class="prerun-body hidden"></div>
       </section>
 
+      <!-- Hardware Milestone Badges Collapsible Drawer -->
+      <section id="milestoneStrip" class="prerun-strip" aria-label="Hardware Milestone Badges">
+        <button id="milestoneToggleBtn" type="button" class="prerun-toggle" aria-expanded="false" aria-controls="milestoneBody">
+          <div class="prerun-left">
+            <span class="prerun-title ico-row">
+              <svg class="ui-ico-sm" style="color:var(--emerald);" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5L7 22l5-2.5L17 22l-1.5-8.5"/></svg>
+              Milestones
+            </span>
+            <span id="milestoneCountPill" class="pill pill-emerald tabular">0 / 8</span>
+          </div>
+          <div class="prerun-right tabular">
+            <span id="milestoneSummary">Badges &amp; Streaks</span>
+            <span class="prerun-chev">▼</span>
+          </div>
+        </button>
+        <div id="milestoneBody" class="prerun-body hidden"></div>
+      </section>
+
     </main>
 
     <!-- =====================================================================
@@ -2420,6 +2859,7 @@
             <button id="predBaseBtn" type="button" class="seg-btn">Live Base</button>
           </div>
         </div>
+        <div id="raceCountdownWrap"></div>
         <div class="race-grid tabular">
           <div class="race-tile">
             <div class="race-dist">5K Race</div>
@@ -2600,8 +3040,10 @@
       <div id="rmStats" class="rm-stats-wrap tabular"></div>
       <div id="rmShoeBox" class="feel-box"></div>
       <div id="rmFeelBox" class="feel-box"></div>
+      <div id="rmRouteBox"></div>
       <div id="rmZones" style="margin-top:12px;"></div>
       <div id="rmSplits" style="margin-top:12px;"></div>
+      <div id="rmCompareBox"></div>
     </div>
   </div>
 
@@ -3015,6 +3457,7 @@
         runShoes: {},
         activeBlock: null,
         blockArchives: [],
+        raceTarget: null,
         runs: [],
         recovery: [],
         rhrCache: {},
@@ -3022,6 +3465,13 @@
         ytd: null,
         inspector: null
       };
+
+      let briefExpandedAfterRun = false;
+      let milestoneStripOpen = false;
+      let raceEditOpen = false;
+      let raceSplitsOpen = false;
+      let rmCompareKey = null;
+      let hasAnimatedOverview = false;
 
       /* =======================================================================
          UTILITIES & FORMATTING (MYT UTC+8)
@@ -3920,6 +4370,7 @@
             runShoes: isObj(saved.runShoes) ? saved.runShoes : {},
             activeBlock: isObj(saved.activeBlock) ? saved.activeBlock : null,
             blockArchives: Array.isArray(saved.blockArchives) ? saved.blockArchives : [],
+            raceTarget: isObj(saved.raceTarget) ? saved.raceTarget : null,
             rhrCache: isObj(saved.rhrCache) ? saved.rhrCache : {},
             vo2: Array.isArray(saved.vo2) && saved.vo2.length ? saved.vo2 : [...SEED_VO2],
             ytd: isObj(saved.ytd) ? saved.ytd : null
@@ -3983,7 +4434,8 @@
           planOverrides: isObj(st.planOverrides) ? st.planOverrides : {},
           sickDays: isObj(st.sickDays) ? st.sickDays : {},
           activeBlock: isObj(st.activeBlock) ? st.activeBlock : null,
-          blockArchives: Array.isArray(st.blockArchives) ? st.blockArchives : []
+          blockArchives: Array.isArray(st.blockArchives) ? st.blockArchives : [],
+          raceTarget: isObj(st.raceTarget) ? st.raceTarget : null
         };
       }
 
@@ -4014,6 +4466,7 @@
         if (isObj(cs.sickDays)) state.sickDays = cs.sickDays;
         if (cs.activeBlock === null || isObj(cs.activeBlock)) state.activeBlock = cs.activeBlock;
         if (Array.isArray(cs.blockArchives)) state.blockArchives = cs.blockArchives;
+        if (cs.raceTarget === null || isObj(cs.raceTarget)) state.raceTarget = cs.raceTarget;
         state.cloudUpdatedAt = Number(cs.updatedAt) > 0 ? Number(cs.updatedAt) : Date.now();
         lastCloudFp = computeCloudFingerprint(state);
         saveState({ skipCloud: true });
@@ -4429,8 +4882,19 @@
         const yestPlanned = getPlannedRun(yest);
         const makeup = !planned && !todaySick && dowShort(todayIso) === "Sun" && yestPlanned && !runs.some((r) => r.date === yest);
 
+        const compactBar = document.getElementById("briefCompactBar");
+        const compactTxt = document.getElementById("briefCompactTxt");
+        const compactPill = document.getElementById("briefCompactPill");
+        const collapseBtn = document.getElementById("briefCollapseBtn");
+        if (collapseBtn) collapseBtn.classList.add("hidden");
+
         if (todayRun) {
-          card.className = "brief-card st-emerald";
+          const assignedId = (isObj(state.runShoes) && state.runShoes[todayRun.key]) ? state.runShoes[todayRun.key] : "";
+          const assignedShoe = assignedId ? getShoeById(assignedId) : null;
+          const needsShoePrompt = !isReadOnlyMode() && !assignedShoe;
+          const shouldCollapse = !briefExpandedAfterRun && !needsShoePrompt;
+
+          card.className = `brief-card st-emerald${shouldCollapse ? " is-collapsed" : ""}`;
           stEl.className = "pill pill-emerald"; stEl.textContent = "COMPLETED";
           wkEl.textContent = `${todayRun.distKm.toFixed(2)} km Logged`;
           estEl.textContent = ` (${fmtTimeSec(todayRun.durSec)})`;
@@ -4438,10 +4902,25 @@
           capEl.textContent = todayRun.avgHr ? `Avg ${todayRun.avgHr} bpm` : `${fmtPace(todayRun.paceSec)}/km`;
           cueEl.textContent = `Pace ${fmtPace(todayRun.paceSec)}/km${todayRun.cadence ? ` · ${todayRun.cadence} spm` : ""}. Hydrate and refuel for recovery.`;
 
+          if (compactTxt) {
+            compactTxt.textContent = `Today's ${todayRun.distKm.toFixed(2)} km · ${fmtPace(todayRun.paceSec)}/km${todayRun.avgHr ? ` · ${todayRun.avgHr} bpm` : ""}`;
+          }
+          if (compactPill) {
+            const band = getZoneBand(todayRun, z2Cap, isPrExcluded(todayRun, getEffectiveMaxHr()));
+            compactPill.className = `pill ${band.cls}`;
+            compactPill.textContent = band.label;
+          }
+          if (compactBar) {
+            compactBar.setAttribute("aria-expanded", String(!shouldCollapse));
+            compactBar.onclick = () => { briefExpandedAfterRun = true; renderAll(); };
+          }
+          if (collapseBtn) {
+            collapseBtn.classList.remove("hidden");
+            collapseBtn.onclick = () => { briefExpandedAfterRun = false; renderAll(); };
+          }
+
           // Post-Run 1-Tap Shoe Picker inside Today's Run Brief
           if (shoePromptEl) {
-            const assignedId = (isObj(state.runShoes) && state.runShoes[todayRun.key]) ? state.runShoes[todayRun.key] : "";
-            const assignedShoe = assignedId ? getShoeById(assignedId) : null;
             const activeShoes = getShoes().filter((s) => !s.retired || s.id === assignedId);
             shoePromptEl.classList.remove("hidden");
 
@@ -4962,6 +5441,166 @@
             </div>
           `;
         }).join("");
+
+        renderRaceCountdown(activeVdot);
+      }
+
+      function renderRaceCountdown(activeVdot) {
+        const wrap = document.getElementById("raceCountdownWrap");
+        if (!wrap) return;
+        const rt = isObj(state.raceTarget) && state.raceTarget.name && state.raceTarget.date ? state.raceTarget : null;
+        const ro = isReadOnlyMode();
+
+        if (!rt && !raceEditOpen) {
+          if (ro) { wrap.innerHTML = ""; return; }
+          wrap.innerHTML = `
+            <div class="race-cd-wrap" style="border-left-color:var(--border-hi);">
+              <div class="race-cd-top">
+                <div>
+                  <div class="race-cd-name">Target Race Countdown</div>
+                  <div class="race-cd-sub">Set an upcoming 5K / 10K / Half for D-day &amp; negative-split pacing</div>
+                </div>
+                <button id="raceCdAddBtn" type="button" class="btn btn-sm race-cd-edit-only">+ Set Race</button>
+              </div>
+            </div>`;
+          const addBtn = document.getElementById("raceCdAddBtn");
+          if (addBtn) addBtn.onclick = () => { raceEditOpen = true; renderRaceCountdown(activeVdot); };
+          return;
+        }
+
+        const todayIso = getTodayMyt();
+        const distKm = rt ? Number(rt.distKm || 10) : 10;
+        const daysLeft = rt ? diffDays(rt.date, todayIso) : 0;
+        const dTag = !rt ? "NEW" : daysLeft > 0 ? `D-${daysLeft}` : daysLeft === 0 ? "RACE DAY" : `D+${Math.abs(daysLeft)}`;
+        const projSec = solveRaceTimeMin(activeVdot, distKm * 1000) * 60;
+        const avgPaceSec = projSec / Math.max(1, distKm);
+        const startPace = avgPaceSec + 6;
+        const midPace = avgPaceSec;
+        const kickPace = Math.max(180, avgPaceSec - 7);
+
+        const defaultDate = rt ? rt.date : addDays(todayIso, 60);
+        const formHtml = (!ro && raceEditOpen) ? `
+          <form id="raceCdForm" class="race-cd-form">
+            <input id="raceCdNameIn" class="span-2" type="text" maxlength="50" placeholder="Race name (e.g. KLSCM Half Marathon)" value="${esc(rt ? rt.name : "")}" required />
+            <input id="raceCdDateIn" type="date" value="${esc(defaultDate)}" required />
+            <select id="raceCdDistIn">
+              <option value="5" ${distKm === 5 ? "selected" : ""}>5K (5.0 km)</option>
+              <option value="10" ${distKm === 10 ? "selected" : ""}>10K (10.0 km)</option>
+              <option value="21.1" ${Math.abs(distKm - 21.1) < 0.2 ? "selected" : ""}>Half (21.1 km)</option>
+              <option value="42.2" ${Math.abs(distKm - 42.2) < 0.2 ? "selected" : ""}>Full (42.2 km)</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-primary">Save Race</button>
+            <div style="display:flex; gap:5px; justify-content:flex-end;">
+              ${rt ? `<button id="raceCdDelBtn" type="button" class="btn btn-sm btn-danger">Clear</button>` : ""}
+              <button id="raceCdCancelBtn" type="button" class="btn btn-sm">Cancel</button>
+            </div>
+          </form>` : "";
+
+        const splitsHtml = (rt && raceSplitsOpen) ? `
+          <div class="race-cd-splits tabular">
+            <div class="race-cd-sp">
+              <div class="race-cd-sp-lbl">1st Third · Easy</div>
+              <div class="race-cd-sp-val c-emerald">${fmtPace(startPace)}/km</div>
+            </div>
+            <div class="race-cd-sp">
+              <div class="race-cd-sp-lbl">Mid · Cruise</div>
+              <div class="race-cd-sp-val c-cyan">${fmtPace(midPace)}/km</div>
+            </div>
+            <div class="race-cd-sp">
+              <div class="race-cd-sp-lbl">Final · Kick</div>
+              <div class="race-cd-sp-val" style="color:var(--te-orange);">${fmtPace(kickPace)}/km</div>
+            </div>
+          </div>` : "";
+
+        wrap.innerHTML = `
+          <div class="race-cd-wrap tabular">
+            <div class="race-cd-top">
+              <div style="min-width:0; flex:1;">
+                <div class="race-cd-name">${rt ? esc(rt.name) : "Set Target Race"}</div>
+                <div class="race-cd-sub">
+                  ${rt ? `${fmtDate(rt.date)} · ${distKm} km · Est. <strong style="color:var(--text);">${fmtRaceTime(projSec)}</strong> (${fmtPace(avgPaceSec)}/km)` : "Pick your target race date & distance"}
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                ${rt ? `<span class="race-cd-dtag">${dTag}</span>` : ""}
+                ${rt ? `<button id="raceCdSplitBtn" type="button" class="btn btn-sm" title="Negative-split pacing">${raceSplitsOpen ? "▲" : "Splits"}</button>` : ""}
+                ${!ro && !raceEditOpen ? `<button id="raceCdEditBtn" type="button" class="btn btn-sm race-cd-edit-only" title="Edit race">✎</button>` : ""}
+              </div>
+            </div>
+            ${splitsHtml}
+            ${formHtml}
+          </div>`;
+
+        const spBtn = document.getElementById("raceCdSplitBtn");
+        if (spBtn) spBtn.onclick = () => { raceSplitsOpen = !raceSplitsOpen; renderRaceCountdown(activeVdot); };
+        const edBtn = document.getElementById("raceCdEditBtn");
+        if (edBtn) edBtn.onclick = () => { raceEditOpen = true; renderRaceCountdown(activeVdot); };
+        const cnBtn = document.getElementById("raceCdCancelBtn");
+        if (cnBtn) cnBtn.onclick = () => { raceEditOpen = false; renderRaceCountdown(activeVdot); };
+        const dlBtn = document.getElementById("raceCdDelBtn");
+        if (dlBtn) dlBtn.onclick = () => {
+          state.raceTarget = null;
+          raceEditOpen = false;
+          raceSplitsOpen = false;
+          saveState();
+          renderRaceCountdown(activeVdot);
+          showToast("Race target cleared");
+        };
+        const form = document.getElementById("raceCdForm");
+        if (form) {
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            const nm = (document.getElementById("raceCdNameIn")?.value || "").trim();
+            const dt = (document.getElementById("raceCdDateIn")?.value || "").trim();
+            const dk = Number(document.getElementById("raceCdDistIn")?.value || 10);
+            if (!nm || !dt) return;
+            state.raceTarget = { name: nm, date: dt, distKm: dk };
+            raceEditOpen = false;
+            raceSplitsOpen = true;
+            saveState();
+            renderRaceCountdown(activeVdot);
+            showToast(`Race target set: ${nm}`);
+          };
+        }
+      }
+
+      function attachChartScrub(wrapEl, count, padL, padR, vbW, onIndex) {
+        if (!wrapEl) return;
+        const svg = wrapEl.querySelector("svg");
+        if (svg) svg.classList.add("chart-scrub-svg");
+        if (count < 2) {
+          wrapEl.onpointerdown = null;
+          wrapEl.onpointermove = null;
+          wrapEl.onpointerup = null;
+          wrapEl.onpointercancel = null;
+          return;
+        }
+        const pickAt = (clientX) => {
+          const curSvg = wrapEl.querySelector("svg");
+          if (!curSvg) return;
+          const rect = curSvg.getBoundingClientRect();
+          if (!rect.width) return;
+          const relX = ((clientX - rect.left) / rect.width) * vbW;
+          const frac = clamp((relX - padL) / Math.max(1, vbW - padL - padR), 0, 1);
+          const idx = Math.round(frac * (count - 1));
+          if (idx !== wrapEl._scrubIdx) {
+            wrapEl._scrubIdx = idx;
+            onIndex(idx);
+          }
+        };
+        wrapEl.onpointerdown = (e) => {
+          if (e.button && e.button !== 0) return;
+          wrapEl._scrubbing = true;
+          try { wrapEl.setPointerCapture(e.pointerId); } catch (_) {}
+          pickAt(e.clientX);
+        };
+        wrapEl.onpointermove = (e) => {
+          if (!wrapEl._scrubbing) return;
+          pickAt(e.clientX);
+        };
+        const stop = () => { wrapEl._scrubbing = false; wrapEl._scrubIdx = -1; };
+        wrapEl.onpointerup = stop;
+        wrapEl.onpointercancel = stop;
       }
 
       /* =======================================================================
@@ -5208,7 +5847,11 @@
           </svg>`;
 
         wrap.querySelectorAll("[data-fhr]").forEach((g) => {
-          g.onclick = () => { pinnedFixedHrIdx = Number(g.dataset.fhr); renderAll(); };
+          g.onclick = () => { pinnedFixedHrIdx = Number(g.dataset.fhr); renderFixedHrChart(baseRuns, z2Cap); };
+        });
+        attachChartScrub(wrap, pts.length, L, R, W, (idx) => {
+          pinnedFixedHrIdx = idx;
+          renderFixedHrChart(baseRuns, z2Cap);
         });
       }
 
@@ -6375,6 +7018,51 @@
         `;
       }
 
+      function suggestShoeForRun(run, runs, maxHr) {
+        if (!run) return null;
+        const activeShoes = getShoes().filter((s) => !s.retired);
+        if (!activeShoes.length) return null;
+        const activeIds = new Set(activeShoes.map((s) => s.id));
+        const runShoes = isObj(state.runShoes) ? state.runShoes : {};
+        const isSpeed = isPrExcluded(run, maxHr);
+        const isLong = run.distKm >= 10;
+        const counts = new Map();
+        const recent = runs.slice().sort((a, b) => b.date.localeCompare(a.date));
+        for (const r of recent) {
+          const sid = runShoes[r.key];
+          if (!sid || !activeIds.has(sid)) continue;
+          const rSpeed = isPrExcluded(r, maxHr);
+          const rLong = r.distKm >= 10;
+          const weight = (rSpeed === isSpeed ? 3 : 0) + (rLong === isLong ? 2 : 0) + 1;
+          counts.set(sid, (counts.get(sid) || 0) + weight);
+        }
+        let bestId = null, bestScore = -1;
+        counts.forEach((sc, sid) => {
+          if (sc > bestScore) { bestScore = sc; bestId = sid; }
+        });
+        if (bestId) return activeShoes.find((s) => s.id === bestId) || activeShoes[0];
+        return activeShoes.find((s) => s.isDefault) || activeShoes[0];
+      }
+
+      function animateCountText(el, targetVal, fmtFn) {
+        if (!el || !Number.isFinite(targetVal)) return;
+        const reduced = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced || hasAnimatedOverview) {
+          el.textContent = fmtFn(targetVal);
+          return;
+        }
+        const dur = 480;
+        const start = performance.now();
+        const tick = (now) => {
+          const p = clamp((now - start) / dur, 0, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmtFn(targetVal * eased);
+          if (p < 1) requestAnimationFrame(tick);
+          else el.textContent = fmtFn(targetVal);
+        };
+        requestAnimationFrame(tick);
+      }
+
       function renderLastRunStrip(runs, z2Cap, maxHr) {
         const strip = document.getElementById("ovLastRunStrip");
         const dateEl = document.getElementById("ovLastRunDate");
@@ -6402,9 +7090,12 @@
         const feelTag = (noteRec && noteRec.feel && FEEL_NAMES[noteRec.feel]) ? ` · ${FEEL_NAMES[noteRec.feel]}` : "";
         const shoeId = isObj(state.runShoes) ? state.runShoes[latest.key] : "";
         const shoeObj = shoeId ? getShoeById(shoeId) : null;
+        const suggested = (!shoeObj && !isReadOnlyMode()) ? suggestShoeForRun(latest, runs, maxHr) : null;
         const shoeBadgeHtml = shoeObj
           ? ` · <span style="color:var(--text-soft); white-space:nowrap;">${esc(shoeObj.short)}</span>`
-          : (!isReadOnlyMode() ? ` · <span style="color:var(--te-orange); white-space:nowrap;">+ Pick Shoe</span>` : "");
+          : (suggested
+            ? ` · <span class="smart-shoe-tag" data-smart-shoe="${esc(suggested.id)}" role="button" tabindex="0">Tag ${esc(suggested.short)}?</span>`
+            : (!isReadOnlyMode() ? ` · <span style="color:var(--te-orange); white-space:nowrap;">+ Pick Shoe</span>` : ""));
         if (dateEl) dateEl.innerHTML = `Last Run · ${fmtDate(latest.date)}${feelTag}${shoeBadgeHtml}`;
         statsEl.innerHTML = `<strong>${latest.distKm.toFixed(2)} km</strong> · ${fmtPace(latest.paceSec)}/km${latest.avgHr ? ` · ${latest.avgHr} bpm` : ""}`;
         if (pillEl) {
@@ -6412,7 +7103,144 @@
           pillEl.textContent = band.label;
         }
         strip.disabled = false;
-        strip.onclick = () => openRunModal(latest.key);
+        strip.onclick = (e) => {
+          const tagBtn = e && e.target && e.target.closest ? e.target.closest("[data-smart-shoe]") : null;
+          if (tagBtn && !isReadOnlyMode()) {
+            e.stopPropagation();
+            e.preventDefault();
+            assignRunShoe(latest.key, tagBtn.dataset.smartShoe);
+            return;
+          }
+          openRunModal(latest.key);
+        };
+      }
+
+      function renderMilestoneStrip(runs, ytdData, z2Cap, maxHr, effWeeks, activeWk) {
+        const strip = document.getElementById("milestoneStrip");
+        const body = document.getElementById("milestoneBody");
+        const toggleBtn = document.getElementById("milestoneToggleBtn");
+        const pillEl = document.getElementById("milestoneCountPill");
+        const sumEl = document.getElementById("milestoneSummary");
+        if (!strip || !body || !toggleBtn) return;
+
+        strip.classList.toggle("open", milestoneStripOpen);
+        body.classList.toggle("hidden", !milestoneStripOpen);
+        toggleBtn.setAttribute("aria-expanded", String(milestoneStripOpen));
+
+        const baseRuns = runs.filter((r) => !isPrExcluded(r, maxHr));
+        const ytdKm = (ytdData && Number(ytdData.total_km) > 0)
+          ? Number(ytdData.total_km)
+          : runs.reduce((s, r) => s + r.distKm, 0);
+        const longestRun = Math.max(
+          Number(ytdData?.pbs?.longest_run?.distance_km || 0),
+          ...runs.map((r) => r.distKm || 0),
+          0
+        );
+        const z2Runs = baseRuns.filter((r) => r.avgHr > 0 && r.avgHr <= z2Cap);
+        const lowDriftRuns = runs.filter((r) => r.distKm >= 5 && r.drift != null && r.drift < 5);
+        const bestFixed145 = baseRuns
+          .map((r) => calcPaceAtFixedHr(r.paceSec, r.avgHr, FIXED_HR_REF))
+          .filter((p) => p != null && p > 180)
+          .reduce((mn, p) => Math.min(mn, p), Infinity);
+        const hasNegSplit = runs.some((r) => {
+          const full = (r.splits || []).filter((s) => (s.distance_km || 1) >= 0.5 && s.pace_sec > 0);
+          if (full.length < 4) return false;
+          const mid = Math.floor(full.length / 2);
+          const avg1 = full.slice(0, mid).reduce((a, s) => a + s.pace_sec, 0) / mid;
+          const avg2 = full.slice(full.length - mid).reduce((a, s) => a + s.pace_sec, 0) / mid;
+          return avg2 < avg1 - 1;
+        });
+        const maxShoeKm = getShoes().reduce((mx, s) => Math.max(mx, getShoeStats(s, runs).totalKm), 0);
+
+        // Consecutive weeks with >= 2 runs up to activeWk
+        let wkStreak = 0;
+        for (let w = activeWk; w >= 1; w--) {
+          const wk = effWeeks.find((x) => x.w === w);
+          if (!wk) break;
+          const cnt = runs.filter((r) => r.date >= wk.start && r.date <= wk.end).length;
+          if (cnt >= 2) wkStreak++;
+          else if (w < activeWk) break;
+        }
+
+        const totalKmAll = runs.reduce((s, r) => s + r.distKm, 0);
+        const baseKmAll = baseRuns.reduce((s, r) => s + r.distKm, 0);
+        const basePctAll = totalKmAll > 0 ? Math.round((baseKmAll / totalKmAll) * 100) : 0;
+
+        const badges = [
+          {
+            name: "1,000 km Club",
+            unlocked: ytdKm >= 1000,
+            pct: clamp((ytdKm / 1000) * 100, 0, 100),
+            desc: ytdKm >= 1000 ? `${ytdKm.toFixed(0)} km YTD achieved` : `${ytdKm.toFixed(0)} / 1,000 km YTD`
+          },
+          {
+            name: "Half Marathoner",
+            unlocked: longestRun >= 21.0,
+            pct: clamp((longestRun / 21.1) * 100, 0, 100),
+            desc: longestRun >= 21.0 ? `Longest ${longestRun.toFixed(1)} km` : `Best ${longestRun.toFixed(1)} / 21.1 km`
+          },
+          {
+            name: "80/20 Disciplined",
+            unlocked: totalKmAll >= 20 && basePctAll >= 78,
+            pct: clamp((basePctAll / 80) * 100, 0, 100),
+            desc: `${basePctAll}% aerobic base split`
+          },
+          {
+            name: "Sub-6:30 @ 145",
+            unlocked: bestFixed145 <= 390,
+            pct: bestFixed145 < Infinity ? clamp(((480 - bestFixed145) / (480 - 390)) * 100, 5, 100) : 0,
+            desc: bestFixed145 < Infinity ? `Best ${fmtPace(bestFixed145)}/km @ 145` : "Log base runs with HR"
+          },
+          {
+            name: "Cardiac Control",
+            unlocked: lowDriftRuns.length >= 1,
+            pct: lowDriftRuns.length >= 1 ? 100 : 25,
+            desc: lowDriftRuns.length ? `${lowDriftRuns.length} run${lowDriftRuns.length === 1 ? "" : "s"} < 5% drift` : "Run ≥5k with < 5% drift"
+          },
+          {
+            name: "Negative Split",
+            unlocked: hasNegSplit,
+            pct: hasNegSplit ? 100 : 20,
+            desc: hasNegSplit ? "2nd half faster unlocked" : "Finish 2nd half faster"
+          },
+          {
+            name: "Week Streak",
+            unlocked: wkStreak >= 4,
+            pct: clamp((wkStreak / 4) * 100, 0, 100),
+            desc: `${wkStreak} consecutive week${wkStreak === 1 ? "" : "s"} (≥2r)`
+          },
+          {
+            name: "500 km Shoe",
+            unlocked: maxShoeKm >= 500,
+            pct: clamp((maxShoeKm / 500) * 100, 0, 100),
+            desc: `Top pair ${maxShoeKm.toFixed(0)} / 500 km`
+          }
+        ];
+
+        const unlockedCount = badges.filter((b) => b.unlocked).length;
+        if (pillEl) {
+          pillEl.textContent = `${unlockedCount} / ${badges.length}`;
+          pillEl.className = `pill ${unlockedCount >= 5 ? "pill-emerald" : "pill-cyan"} tabular`;
+        }
+        if (sumEl) {
+          sumEl.textContent = wkStreak > 0 ? `${wkStreak}w streak · ${ytdKm.toFixed(0)}k YTD` : `${unlockedCount} unlocked`;
+        }
+
+        body.innerHTML = `<div class="ms-grid tabular">${badges.map((b) => `
+          <div class="ms-badge ${b.unlocked ? "unlocked" : ""}">
+            <div class="ms-badge-top">
+              <span class="ms-badge-name">${esc(b.name)}</span>
+              <span class="ms-led" aria-hidden="true"></span>
+            </div>
+            <div class="ms-badge-desc">${esc(b.desc)}</div>
+            <div class="ms-bar"><div class="ms-bar-fill" style="width:${b.pct.toFixed(0)}%;"></div></div>
+          </div>
+        `).join("")}</div>`;
+
+        toggleBtn.onclick = () => {
+          milestoneStripOpen = !milestoneStripOpen;
+          renderMilestoneStrip(runs, ytdData, z2Cap, maxHr, effWeeks, activeWk);
+        };
       }
 
       /* =======================================================================
@@ -6645,17 +7473,21 @@
         if (blockPill) blockPill.textContent = `Week ${activeWk} of 12`;
 
         setRing("ringWeekArc", wkObj.km > 0 ? (wkKm / wkObj.km) * 100 : 0, "var(--te-orange)");
-        document.getElementById("ringWeekVal").textContent = wkKm.toFixed(1);
+        animateCountText(document.getElementById("ringWeekVal"), wkKm, (v) => v.toFixed(1));
         document.getElementById("ringWeekPct").textContent = `${Math.round(clamp(wkObj.km > 0 ? (wkKm / wkObj.km) * 100 : 0, 0, 100))}%`;
         document.getElementById("ringWeekLbl").textContent = `Week ${activeWk} km`;
         document.getElementById("ringWeekSub").textContent = `${wkKm.toFixed(1)} / ${wkObj.km} km`;
 
         setRing("ringZ2Arc", z2Pct, z2Pct >= 75 ? "var(--emerald)" : z2Pct >= 50 ? "var(--amber)" : "var(--rose)");
-        document.getElementById("ringZ2Val").textContent = baseWithHr.length ? `${z2Pct}%` : "--%";
+        if (baseWithHr.length) {
+          animateCountText(document.getElementById("ringZ2Val"), z2Pct, (v) => `${Math.round(v)}%`);
+        } else {
+          document.getElementById("ringZ2Val").textContent = "--%";
+        }
         document.getElementById("ringZ2Sub").textContent = baseWithHr.length ? `${nTarget}/${baseWithHr.length} on target` : "Base runs only";
 
         setRing("ringBlockArc", (blockKm / blockTargetKm) * 100, "var(--cyan)");
-        document.getElementById("ringBlockVal").textContent = blockKm.toFixed(0);
+        animateCountText(document.getElementById("ringBlockVal"), blockKm, (v) => v.toFixed(0));
         document.getElementById("ringBlockPct").textContent = `${Math.round(clamp((blockKm / blockTargetKm) * 100, 0, 100))}%`;
         document.getElementById("ringBlockSub").textContent = `${blockKm.toFixed(1)} / ${blockTargetKm} km`;
 
@@ -6850,6 +7682,8 @@
         renderGoalPaceStrip(baseRuns, goalSec, goalLbl);
         renderLastRunStrip(runs, z2Cap, maxHr);
         renderShoeStrip(runs);
+        renderMilestoneStrip(runs, ytdData, z2Cap, maxHr, effWeeks, activeWk);
+        if (runs.length > 0) hasAnimatedOverview = true;
 
         // Tabs 2, 3, 4 & Inspector
         renderCharts(runs, baseRuns, planRuns, z2Cap, maxHr, activeWk, valid7dRhr, todayIso);
@@ -7193,7 +8027,161 @@
           spWrap.innerHTML = `<div style="font-size:0.71rem; color:var(--muted); padding-top:10px; border-top:1px solid var(--border);">Per-km splits not returned by the current Worker deployment.</div>`;
         }
 
+        renderRunRouteBox(run, z2Cap, excl);
+        renderRunCompareBox(run, z2Cap);
         document.getElementById("runModal").classList.remove("hidden");
+      }
+
+      function renderRunRouteBox(run, z2Cap, excl) {
+        const wrap = document.getElementById("rmRouteBox");
+        if (!wrap) return;
+        const pts = Array.isArray(run.route) ? run.route : [];
+        if (pts.length < 4) {
+          wrap.innerHTML = "";
+          return;
+        }
+        const lats = pts.map((p) => Number(p[0]));
+        const lons = pts.map((p) => Number(p[1]));
+        const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+        const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+        const midLatRad = ((minLat + maxLat) / 2) * (Math.PI / 180);
+        const cosLat = Math.max(0.2, Math.cos(midLatRad));
+        const spanX = Math.max(1e-5, (maxLon - minLon) * cosLat);
+        const spanY = Math.max(1e-5, maxLat - minLat);
+
+        const W = 320, H = 126, pad = 14;
+        const scale = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
+        const drawW = spanX * scale;
+        const drawH = spanY * scale;
+        const offX = (W - drawW) / 2;
+        const offY = (H - drawH) / 2;
+
+        const proj = pts.map((p) => ({
+          x: offX + (Number(p[1]) - minLon) * cosLat * scale,
+          y: offY + (maxLat - Number(p[0])) * scale,
+          hr: Number(p[2] || 0)
+        }));
+
+        const segs = [];
+        for (let i = 1; i < proj.length; i++) {
+          const a = proj[i - 1], b = proj[i];
+          const hr = b.hr || a.hr;
+          const col = !hr ? "var(--cyan)"
+            : excl ? "var(--purple)"
+            : hr <= z2Cap ? "var(--emerald)"
+            : hr <= z2Cap + 10 ? "var(--amber)"
+            : "var(--rose)";
+          segs.push(`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${col}" stroke-width="2.7" stroke-linecap="round"/>`);
+        }
+        const startPt = proj[0];
+        const endPt = proj[proj.length - 1];
+
+        wrap.innerHTML = `
+          <div class="rm-route-card">
+            <div class="rm-route-head">
+              <span class="rm-route-title">GPS Route · HR Colored</span>
+              <span class="rm-route-leg">
+                <span><i class="dot-sw" style="background:var(--emerald);"></i>Z2</span>
+                <span><i class="dot-sw" style="background:var(--amber);"></i>Drift</span>
+                <span><i class="dot-sw" style="background:var(--rose);"></i>Hard</span>
+              </span>
+            </div>
+            <svg class="rm-route-svg" viewBox="0 0 ${W} ${H}" aria-label="GPS Route Map">
+              ${segs.join("")}
+              <circle cx="${startPt.x.toFixed(1)}" cy="${startPt.y.toFixed(1)}" r="4.2" fill="var(--emerald)" stroke="var(--bg)" stroke-width="1.6"/>
+              <circle cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="4.2" fill="var(--te-orange)" stroke="var(--bg)" stroke-width="1.6"/>
+            </svg>
+          </div>`;
+      }
+
+      function renderRunCompareBox(run, z2Cap) {
+        const wrap = document.getElementById("rmCompareBox");
+        if (!wrap) return;
+        const others = state.runs
+          .filter((r) => r.key !== run.key && r.distKm > 0 && r.paceSec > 0)
+          .sort((a, b) => b.date.localeCompare(a.date));
+        if (!others.length) {
+          wrap.innerHTML = "";
+          return;
+        }
+
+        const similar = others.filter((r) => Math.abs(r.distKm - run.distKm) / Math.max(1, run.distKm) <= 0.25);
+        if (!rmCompareKey || rmCompareKey === run.key || !others.some((r) => r.key === rmCompareKey)) {
+          rmCompareKey = (similar[0] || others[0]).key;
+        }
+        const ghost = others.find((r) => r.key === rmCompareKey) || others[0];
+
+        const dPace = Math.round(run.paceSec - ghost.paceSec);
+        const paceTxt = dPace === 0 ? "Same" : `${dPace < 0 ? "−" : "+"}${Math.abs(dPace)}s/km`;
+        const paceCls = dPace < -1 ? "c-emerald" : dPace > 1 ? "c-amber" : "";
+
+        const hasBothHr = run.avgHr > 0 && ghost.avgHr > 0;
+        const dHr = hasBothHr ? Math.round(run.avgHr - ghost.avgHr) : null;
+        const hrTxt = dHr == null ? "—" : dHr === 0 ? "Same" : `${dHr < 0 ? "−" : "+"}${Math.abs(dHr)} bpm`;
+        const hrCls = dHr == null ? "" : dHr < 0 ? "c-emerald" : dHr > 2 ? "c-amber" : "";
+
+        const hasBothEf = run.ef > 0 && ghost.ef > 0;
+        const dEf = hasBothEf ? (run.ef - ghost.ef) : null;
+        const efTxt = dEf == null ? "—" : `${dEf >= 0 ? "+" : "−"}${Math.abs(dEf).toFixed(2)}`;
+        const efCls = dEf == null ? "" : dEf > 0.005 ? "c-emerald" : dEf < -0.005 ? "c-amber" : "";
+
+        const spA = (run.splits || []).filter((s) => (s.distance_km || 1) >= 0.5 && s.pace_sec > 0);
+        const spB = (ghost.splits || []).filter((s) => (s.distance_km || 1) >= 0.5 && s.pace_sec > 0);
+        const commonKms = Math.min(spA.length, spB.length, 10);
+
+        const splitsTableHtml = commonKms >= 2 ? `
+          <table class="rm-cmp-splits">
+            <thead>
+              <tr><th>KM</th><th>This Run</th><th>Ghost</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              ${Array.from({ length: commonKms }, (_, i) => {
+                const a = spA[i], b = spB[i];
+                const dp = Math.round(a.pace_sec - b.pace_sec);
+                const dpCls = dp <= -2 ? "c-emerald" : dp >= 2 ? "c-amber" : "";
+                const dpTxt = dp === 0 ? "0s" : `${dp < 0 ? "−" : "+"}${Math.abs(dp)}s`;
+                return `<tr>
+                  <td style="font-weight:800; color:var(--muted);">K${i + 1}</td>
+                  <td>${fmtPace(a.pace_sec)}${a.avg_hr ? ` <span style="color:var(--muted);">(${a.avg_hr})</span>` : ""}</td>
+                  <td style="color:var(--muted);">${fmtPace(b.pace_sec)}${b.avg_hr ? ` (${b.avg_hr})` : ""}</td>
+                  <td class="${dpCls}" style="font-weight:800;">${dpTxt}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>` : "";
+
+        wrap.innerHTML = `
+          <div class="rm-cmp-card tabular">
+            <div class="rm-cmp-head">
+              <span class="rm-route-title">Ghost Pacer · Compare</span>
+              <select id="rmCompareSel" class="rm-cmp-select" aria-label="Compare with run">
+                ${others.slice(0, 25).map((r) => `<option value="${esc(r.key)}" ${r.key === ghost.key ? "selected" : ""}>${fmtDate(r.date)} · ${r.distKm.toFixed(1)}k (${fmtPace(r.paceSec)})</option>`).join("")}
+              </select>
+            </div>
+            <div class="rm-cmp-deltas">
+              <div class="rm-cmp-tile">
+                <div class="rm-cmp-lbl">Pace Δ</div>
+                <div class="rm-cmp-val ${paceCls}">${paceTxt}</div>
+              </div>
+              <div class="rm-cmp-tile">
+                <div class="rm-cmp-lbl">Avg HR Δ</div>
+                <div class="rm-cmp-val ${hrCls}">${hrTxt}</div>
+              </div>
+              <div class="rm-cmp-tile">
+                <div class="rm-cmp-lbl">EF Δ</div>
+                <div class="rm-cmp-val ${efCls}">${efTxt}</div>
+              </div>
+            </div>
+            ${splitsTableHtml}
+          </div>`;
+
+        const sel = document.getElementById("rmCompareSel");
+        if (sel) {
+          sel.onchange = () => {
+            rmCompareKey = sel.value;
+            renderRunCompareBox(run, z2Cap);
+          };
+        }
       }
 
       /* =======================================================================
