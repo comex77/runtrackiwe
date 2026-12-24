@@ -2,6 +2,15 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-25] — Flagship 10-Point Visual UI Refresh (`326e1ca`)
+
+### Improved
+- **True OLED Black Contrast (`index.html`, `html[data-theme="night"]`)**: Deepened Night mode canvas to `#090908` with `#151513` elevated cards and `#040404` deep wells so orange, emerald, and cyan rings and sparklines pop cleanly on OLED screens.
+- **Pill De-Noise & Card Hierarchy (`index.html`)**: Softened informational badges (`WEEK 5 OF 12`, `5 PAIRS`, `5 / 8`, `14 DAYS`) into clean borderless tinted labels while keeping bordered pills for true status alerts; differentiated elevated Hero cards from quieter matte utility strips.
+- **Borderless Soft-Glow Dock & Bottom Edge Fade (`index.html`)**: Removed the boxy border on the active bottom-dock tab pill, added a smooth vertical bottom gradient vignette (`body::after`) so scrolling cards dissolve cleanly behind the frosted dock, and tightened hero metric kerning with harmonized `14px` / `10px` radii.
+- **Soft Gradient Area Washes & Ambient Readiness Glow (`index.html`, `renderPmcChart`, `renderFixedHrChart`, `buildRecSparkSvg`, `renderGoalPaceStrip`)**: Added subtle vertical gradient fills under Pace @ 145 bpm, CTL Fitness, 14-Day RHR/HRV, and Overview Goal Pace curves, radial readiness ambient tints on Today's Run Brief, and rounded capsule hardware meter bars.
+- **Sticky Run Details Header & Blurred Backdrop (`index.html`, `#runModal`)**: Added `blur(8px)` modal backdrops and made the Run Details title + Close (`×`) bar sticky while scrolling through splits and Ghost Pacer comparisons.
+
 ## [2026-12-24] — GPS Route Map, Ghost Pacer, Race Countdown, Milestones & Interactive UI Suite (`87031e5`)
 
 ### Added
