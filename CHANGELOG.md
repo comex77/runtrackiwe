@@ -2,6 +2,20 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-24] — GPS Route Map, Ghost Pacer, Race Countdown, Milestones & Interactive UI Suite (`87031e5`)
+
+### Added
+- **Minimalist HR-Zone GPS Route Map (`worker/index.js`, `index.html`, `parseFitActivity`, `renderRunRouteBox`)**: Extended the Cloudflare Worker's zero-dependency `.FIT` parser to decode GPS coordinates and per-point HR from Global Message 20 (`record`, downsampled to `<= 140` points, cached under FIT cache `v2`) and render a clean OP-1 route silhouette inside Run Details colored segment-by-segment by Heart Rate Zone (Z2 emerald, Drift amber, Hard rose) with Start/Finish markers.
+- **Ghost Pacer Run-vs-Run Comparison (`index.html`, `renderRunCompareBox`)**: Added a live comparison card inside Run Details that auto-matches a comparable-distance run (with a selector to compare any logged run), displaying headline Pace / Avg HR / EF deltas plus a km-by-km split diff table.
+- **1-Tap Smart Shoe Tagging (`index.html`, `suggestShoeForRun`, `renderLastRunStrip`)**: Learns your rotation pattern by run type (Base vs. Speedwork vs. Long) and surfaces a 1-tap `Tag <Shoe>?` pill directly on the Last Run strip whenever a newly synced run hasn't been assigned a shoe yet.
+- **Race Countdown & Negative-Split Strategy (`index.html`, `worker/index.js`, `renderRaceCountdown`)**: Added a cloud-synced target race countdown (`D-##`) inside the Race Predictor card with live VDOT-projected finish time and an expandable 3-phase negative-split pacing plan (1st Third Easy → Mid Cruise → Final Kick).
+- **Hardware Milestone Badges Drawer (`index.html`, `renderMilestoneStrip`)**: Added a collapsible Overview drawer with 8 auto-evaluated hardware LED badges (*1,000 km Club*, *Half Marathoner*, *80/20 Disciplined*, *Sub-6:30 @ 145*, *Cardiac Control*, *Negative Split*, *Week Streak*, *500 km Shoe*) and live progress bars.
+
+### Improved
+- **Auto-Collapse Brief After Today's Run (`index.html`, `renderBrief`)**: Automatically compacts Today's Run Brief into a celebratory 1-line strip once today's run is logged and tagged, with 1-tap expand/collapse.
+- **Touch-Scrub Hairline on Charts (`index.html`, `attachChartScrub`)**: Added smooth pointer/touch dragging across both **Pace @ 145 bpm** and **Fitness/Fatigue (CTL/ATL/TSB)** charts to scrub data points live.
+- **2px Top Sync Progress Bar & OLED Ring Glow (`index.html`, `#topSyncBar`, `animateCountText`)**: Added a gliding 2px orange hairline beneath the sticky header during Garmin sync, subtle OLED Night drop-shadow glow on Block Progress rings, and smooth initial count-up animation on ring readouts.
+
 ## [2026-12-23] — Cross-Tab Mobile UI Upgrade (`92d6376`)
 
 ### Improved
