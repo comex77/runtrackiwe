@@ -2,6 +2,15 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-26] — OP-1 Micro-Polish V5: SVG Chevrons, Pulse Ring, Recovery Micro-Gauges & Quick Accent Swatch (`7cc6ddb`)
+
+### Improved
+- **Clean Stroke-SVG Chevrons (`index.html`, `.chev-svg`)**: Replaced text triangles (`▼` / `▸`) across **Today's Run Brief**, **Pre-Run Calc**, **Shoe Rotation**, **Milestones**, **Schedule** week headers, and **14-Day Recovery Log** rows with uniform crisp stroke-SVG chevrons that rotate smoothly on toggle.
+- **Machined Segmented Controls & Filter Chips (`index.html`, `.seg-toggle`, `.sched-chip`)**: Refined Charts segmented toggles and Schedule filter chips with deeper recessed tracks, elevated active thumbs, and subtle tactile `:active` feedback.
+- **Breathing Pulse Ring on Today's Slot (`index.html`, `.wk-day-cell.is-today`)**: Added a gentle breathing accent glow (`todayPulse`, respecting `prefers-reduced-motion`) on today's cell in Overview's 7-day `This Week` strip plus subtle top-sheen on completed run days.
+- **Inline 3px Micro-Gauge Bars on Recovery Tiles (`index.html`, `buildRecoveryTilesHtml`, `.rec-gauge`)**: Added color-coded 3px progress gauges along the bottom edge of the **Sleep Score** and **Body Battery** tiles for instant visual readiness scanning.
+- **1-Tap Hardware Accent Swatch Popover (`index.html`, `#accentPopover`, `initAccentController`)**: Hold (420ms) or right-click the topbar Theme button to pop open a frosted 4-dot swatch pill (**TE Orange**, **Signal Yellow**, **Matrix Emerald**, **Cyber Cyan**) and swap hardware finishes in one tap without opening Settings.
+
 ## [2026-12-25] — Flagship 10-Point Visual UI Refresh (`326e1ca`)
 
 ### Improved
