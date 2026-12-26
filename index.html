@@ -2631,6 +2631,121 @@
       transform: scale(1.1);
       box-shadow: 0 0 8px currentColor;
     }
+
+    /* =========================================================================
+       UI POLISH V6: SMOOTH DRAWERS, OP-1 SEQUENCER HEATMAP, LUMINOUS SPLITS,
+       FROSTED BACK-TO-TOP & COLD-LOAD SKELETON SHIMMER
+       ========================================================================= */
+
+    /* #1 Silky Smooth Drawer & Accordion Reveal */
+    @keyframes drawerReveal {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .prerun-body:not(.hidden),
+    .ytd-drawer:not(.hidden),
+    details.wk-card[open] > .wk-body,
+    .rec-exp-box {
+      animation: drawerReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: top center;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .prerun-body:not(.hidden),
+      .ytd-drawer:not(.hidden),
+      details.wk-card[open] > .wk-body,
+      .rec-exp-box { animation: none !important; }
+    }
+
+    /* #2 OP-1 Sequencer-Style Heatmap LED Pads */
+    .hm-cell {
+      border-radius: 5px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+      transition: transform 0.1s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .hm-cell:active { transform: scale(0.92); }
+    html[data-theme="night"] .hm-cell.hm-z2 {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 0 6px rgba(34, 197, 94, 0.28);
+    }
+    html[data-theme="night"] .hm-cell.hm-speed {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 0 6px rgba(168, 85, 247, 0.32);
+    }
+    .hm-cell.hm-today {
+      box-shadow: 0 0 0 2px var(--te-orange), 0 0 10px rgba(255, 90, 20, 0.45) !important;
+    }
+
+    /* #3 Luminous Split Bars + Avg-Pace Reference Tick */
+    .split-track {
+      position: relative;
+      height: 11px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .split-fill {
+      height: 100%;
+      border-radius: 999px;
+      background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.24));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .split-avg-tick {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 1.5px;
+      background: var(--text);
+      opacity: 0.48;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* #4 Frosted Floating Back-to-Top Pill */
+    .back-top-btn {
+      position: fixed;
+      right: 16px;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      z-index: 44;
+      width: 38px; height: 38px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--nav-bg);
+      backdrop-filter: blur(18px) saturate(175%);
+      -webkit-backdrop-filter: blur(18px) saturate(175%);
+      border: 1px solid var(--nav-border);
+      box-shadow: var(--nav-shadow), 0 0 0 1px var(--nav-outer-ring);
+      color: var(--text);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .back-top-btn.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .back-top-btn:active { transform: scale(0.92); }
+    @media (min-width: 520px) {
+      .back-top-btn { right: max(16px, calc(50% - 230px)); }
+    }
+
+    /* #5 Cold-Load Subtle Skeleton Shimmer */
+    @keyframes skelShimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    html.cold-loading #briefWorkout,
+    html.cold-loading #briefCue,
+    html.cold-loading .readiness-val,
+    html.cold-loading .ring-val {
+      color: transparent !important;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+      background-size: 200% 100%;
+      animation: skelShimmer 1.3s ease-in-out infinite;
+    }
   </style>
 </head>
 <body>
@@ -3247,6 +3362,11 @@
     </section>
 
   </div>
+
+  <!-- Frosted Floating Back-to-Top Pill -->
+  <button id="backToTopBtn" type="button" class="back-top-btn" aria-label="Back to top" title="Back to top">
+    <svg class="ui-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+  </button>
 
   <!-- =======================================================================
        FIXED 4-TAB BOTTOM NAVIGATION BAR
@@ -7149,6 +7269,10 @@
         }
         const ft = document.getElementById("freshTag");
         if (ft && !isSyncing) ft.textContent = txt;
+        const bar = document.getElementById("topSyncBar");
+        if (bar) bar.classList.toggle("active", Boolean(isSyncing));
+        const isCold = Boolean(isSyncing && (!state.runs || state.runs.length === 0));
+        document.documentElement.classList.toggle("cold-loading", isCold);
       }
 
       function renderReadinessStrip(recs, todayIso, valid7dRhr) {
@@ -8316,6 +8440,7 @@
                 const isTail = isTailSplit(s);
                 const isFast = !isTail && fastestKm === s.km && evalSp.length >= 2;
                 const wPct = maxP === minP ? 76 : clamp(96 - ((s.pace_sec - minP) / (maxP - minP)) * 56, 34, 96);
+                const avgPct = maxP === minP ? 76 : clamp(96 - ((avgSpPace - minP) / (maxP - minP)) * 56, 34, 96);
                 const hrCol = !s.avg_hr ? "var(--cyan)" : s.avg_hr <= z2Cap ? "var(--emerald)" : s.avg_hr <= z2Cap + 7 ? "var(--amber)" : "var(--rose)";
                 const barCol = isFast ? "var(--emerald)" : hrCol;
                 const dSec = Math.round(s.pace_sec - avgSpPace);
@@ -8325,7 +8450,7 @@
                 const kmLbl = isTail ? `K${s.km}` : isFast ? `K${s.km} ★` : `K${s.km}`;
                 return `<div class="split-row ${isFast ? "is-fastest" : ""} ${isTail ? "is-tail" : ""}">
                   <span class="split-km">${kmLbl}</span>
-                  <div class="split-track"><div class="split-fill" style="width:${wPct.toFixed(0)}%; background:${barCol};"></div></div>
+                  <div class="split-track"><div class="split-fill" style="width:${wPct.toFixed(0)}%; background-color:${barCol};"></div>${!isTail && maxP !== minP ? `<span class="split-avg-tick" style="left:${avgPct.toFixed(1)}%;" title="Avg pace ${fmtPace(avgSpPace)}"></span>` : ""}</div>
                   <strong style="text-align:right;${isFast ? " color:var(--emerald);" : ""}">${fmtPace(s.pace_sec)}</strong>
                   <span class="split-delta ${dCls}">${dTxt}</span>
                   <span style="text-align:right; color:${hrCol}; font-weight:${hrDriftUp ? "900" : "700"};">${s.avg_hr ? `${s.avg_hr}${hrDriftUp ? "↑" : "♥"}` : "—"}</span>
@@ -9326,6 +9451,15 @@
       syncWorker(true);
       setInterval(updateSyncFreshnessUI, 60000);
       window.addEventListener("resize", updateSyncFreshnessUI, { passive: true });
+      const bttBtn = document.getElementById("backToTopBtn");
+      if (bttBtn) {
+        const updateBtt = () => {
+          bttBtn.classList.toggle("visible", window.scrollY > 420);
+        };
+        window.addEventListener("scroll", updateBtt, { passive: true });
+        bttBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+        updateBtt();
+      }
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) updateSyncFreshnessUI();
       });
