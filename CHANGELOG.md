@@ -11,6 +11,9 @@ All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard
 - **Inline 3px Micro-Gauge Bars on Recovery Tiles (`index.html`, `buildRecoveryTilesHtml`, `.rec-gauge`)**: Added color-coded 3px progress gauges along the bottom edge of the **Sleep Score** and **Body Battery** tiles for instant visual readiness scanning.
 - **1-Tap Hardware Accent Swatch Popover (`index.html`, `#accentPopover`, `initAccentController`)**: Hold (420ms) or right-click the topbar Theme button to pop open a frosted 4-dot swatch pill (**TE Orange**, **Signal Yellow**, **Matrix Emerald**, **Cyber Cyan**) and swap hardware finishes in one tap without opening Settings.
 
+### Fixed
+- **iOS Home Screen PWA White Top Status Bar (`index.html`, `manifest.json`, `6d8eb2a`)**: Switched static `apple-mobile-web-app-status-bar-style` from `default` to `black-translucent` and aligned `meta[name="theme-color"]` & `manifest.json` (`theme_color` / `background_color`) to true OLED black `#090908` so the Dynamic Island / status bar blends seamlessly into OLED Night mode instead of rendering an opaque white bar.
+
 ## [2026-12-25] — Flagship 10-Point Visual UI Refresh (`326e1ca`)
 
 ### Improved
