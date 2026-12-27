@@ -17,6 +17,7 @@ All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard
 - **Scrollbar-Free Modals & Sticky Header Depth (`index.html`)**: Hid default scrollbars inside bottom sheets and tables and added a soft drop shadow beneath `#runModal`'s sticky header.
 
 ### Fixed
+- **Missing GPS Route on Outdoor Runs (`index.html`, `2183eca`)**: Preserved the `route` array from the Garmin Worker payload inside the frontend run normalizer so both the **Run Details GPS Route Map** and the **Story Card Route Map** now render live HR-colored outdoor routes; also disabled the `Route Map` toggle (labeled `No GPS`) on treadmill/indoor runs.
 - **iPhone Scriptable Widget Stale Caching (`widget/RunTrackWidget.js`, `widget/RunTrackLoader.js`, `6af0ce7`)**: Added `?t=<timestamp>` cache-busting query strings and `Cache-Control: no-cache` headers to both the API payload fetch and auto-updater loader, increased request timeout to `15s`, and tightened `REFRESH_MINUTES` from `30` to `15` so iOS `NSURLSession` cannot serve stale responses.
 
 ## [2026-12-26] — OP-1 Micro-Polish V5: SVG Chevrons, Pulse Ring, Recovery Micro-Gauges & Quick Accent Swatch (`7cc6ddb`)
