@@ -32,7 +32,7 @@ const FIT_CACHE_MAX_ITEMS = 120;
 const FIT_CACHE_TTL_S = 30 * 24 * 60 * 60; // 30 days (completed run FIT files are immutable)
 
 function fitCacheKey(id) {
-  return new Request(`https://fit-cache.garmin-sync.internal/v1/activity/${id}`, { method: 'GET' });
+  return new Request(`https://fit-cache.garmin-sync.internal/v2/activity/${id}`, { method: 'GET' });
 }
 
 async function readCachedFit(id) {
@@ -44,7 +44,7 @@ async function readCachedFit(id) {
       const hit = await caches.default.match(fitCacheKey(id));
       if (hit) {
         const parsed = await hit.json();
-        if (parsed && Array.isArray(parsed.splits)) {
+        if (parsed && Array.isArray(parsed.splits) && Array.isArray(parsed.route)) {
           fitMemoryCache.set(id, parsed);
           return parsed;
         }
