@@ -3098,6 +3098,39 @@
       grid-template-columns: 1fr auto;
       gap: 8px;
     }
+    .story-theme-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 8px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--recess);
+      border: 1px solid var(--border);
+    }
+    .story-theme-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 6px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .story-theme-btn:active { transform: scale(0.96); }
+    .story-theme-btn.active {
+      background: var(--surface);
+      color: var(--te-orange);
+      border-color: var(--border);
+      box-shadow: 0 2px 8px -3px rgba(0, 0, 0, 0.35);
+    }
   </style>
 </head>
 <body>
@@ -3803,9 +3836,14 @@
       <div class="modal-head">
         <div>
           <h3 id="storyCardTitle" style="font-size:0.94rem; font-weight:800; color:var(--text);">9:16 Story Card</h3>
-          <p style="font-size:0.68rem; color:var(--muted); margin-top:2px;">OLED Dark · Ready for IG Story &amp; Threads</p>
+          <p style="font-size:0.68rem; color:var(--muted); margin-top:2px;">1080×1920 · Ready for IG Story &amp; Threads</p>
         </div>
         <button id="closeStoryCardModal" type="button" class="btn btn-icon" aria-label="Close"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="story-theme-bar" role="group" aria-label="Story card visual theme">
+        <button type="button" class="story-theme-btn active" data-sc-theme="oled">OLED</button>
+        <button type="button" class="story-theme-btn" data-sc-theme="tactical">Tactical</button>
+        <button type="button" class="story-theme-btn" data-sc-theme="op1">OP-1 Light</button>
       </div>
       <div class="story-preview-wrap">
         <img id="storyCardPreviewImg" alt="9:16 Run Story Card preview" />
@@ -9006,10 +9044,23 @@
 
       let lastStoryCardBlob = null;
       let lastStoryCardName = "runtrack_story_card.png";
+      let storyCardTheme = "oled";
+      let storyCardRunKey = null;
 
-      function openRunStoryCard(runKey) {
+      function openRunStoryCard(runKey, themeOverride) {
         const run = state.runs.find((r) => r.key === runKey);
         if (!run) return;
+        storyCardRunKey = runKey;
+        if (themeOverride) storyCardTheme = themeOverride;
+
+        // Sync active theme pill UI
+        document.querySelectorAll("[data-sc-theme]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.scTheme === storyCardTheme);
+          btn.onclick = () => {
+            if (storyCardRunKey) openRunStoryCard(storyCardRunKey, btn.dataset.scTheme);
+          };
+        });
+
         const maxHr = getEffectiveMaxHr();
         const z2Cap = getZ2Cap(maxHr, getValid7dRhr(state.recovery));
         const excl = isPrExcluded(run, maxHr);
@@ -9017,32 +9068,63 @@
         const shoeId = isObj(state.runShoes) ? state.runShoes[run.key] : null;
         const shoeObj = shoeId && Array.isArray(state.shoes) ? state.shoes.find((s) => s.id === shoeId) : null;
 
+        const isLight = storyCardTheme === "op1";
+        const isTactical = storyCardTheme === "tactical";
+
+        const zoneAccent = excl ? "#c084fc" : band.key === "target" ? "#4ade80" : band.key === "drift" ? "#fbbf24" : "#fb7185";
+        const T = isLight ? {
+          bg: "#eceae2",
+          panel: "#f7f6f1",
+          routeBg: "#e4e1d7",
+          border: "rgba(20,21,24,0.12)",
+          borderHi: "rgba(20,21,24,0.20)",
+          text: "#141518",
+          muted: "#6b6c6a",
+          accent: "#ff4d00",
+          zoneCol: excl ? "#7c3aed" : band.key === "target" ? "#16a34a" : band.key === "drift" ? "#d97706" : "#e11d48",
+          cyan: "#0891b2",
+          dot: "rgba(20,21,24,0.06)",
+          glowA: "#ff4d0018",
+          glowB: "#16a34a14",
+          coreStroke: "rgba(255,255,255,0.55)"
+        } : isTactical ? {
+          bg: "#070706",
+          panel: "#11100e",
+          routeBg: "#0c0b09",
+          border: "rgba(255,90,20,0.22)",
+          borderHi: "rgba(255,90,20,0.48)",
+          text: "#f6f4ee",
+          muted: "#9b9388",
+          accent: "#ff5a14",
+          zoneCol: "#ff5a14",
+          cyan: "#fb923c",
+          dot: "rgba(255,90,20,0.09)",
+          glowA: "#ff5a1434",
+          glowB: "#f9731618",
+          coreStroke: "rgba(255,236,214,0.72)"
+        } : {
+          bg: "#070706",
+          panel: "#131311",
+          routeBg: "#0d0d0b",
+          border: "rgba(255,255,255,0.09)",
+          borderHi: "rgba(255,255,255,0.18)",
+          text: "#f4f3ee",
+          muted: "#8c8b85",
+          accent: "#ff5a14",
+          zoneCol: zoneAccent,
+          cyan: "#2dd4bf",
+          dot: "rgba(255,255,255,0.045)",
+          glowA: zoneAccent + "2e",
+          glowB: "#ff5a141c",
+          coreStroke: "rgba(255,255,255,0.58)"
+        };
+
         const W = 1080, H = 1920;
         const canvas = document.createElement("canvas");
         canvas.width = W;
         canvas.height = H;
         const ctx = canvas.getContext("2d");
 
-        // 1. True OLED background + subtle ambient glow
-        ctx.fillStyle = "#090908";
-        ctx.fillRect(0, 0, W, H);
-
-        const accentHex = excl ? "#c084fc" : band.key === "target" ? "#4ade80" : band.key === "drift" ? "#fbbf24" : "#ff5a14";
-        const glow = ctx.createRadialGradient(W * 0.5, H * 0.38, 40, W * 0.5, H * 0.38, 720);
-        glow.addColorStop(0, accentHex + "28");
-        glow.addColorStop(1, "#09090800");
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, W, H);
-
-        // Subtle OP-1 hardware dot grid
-        ctx.fillStyle = "rgba(255,255,255,0.045)";
-        for (let gx = 60; gx < W; gx += 48) {
-          for (let gy = 80; gy < H; gy += 48) {
-            ctx.fillRect(gx, gy, 2.5, 2.5);
-          }
-        }
-
-        // Helper for rounded rect
         const roundRect = (x, y, w, h, r) => {
           ctx.beginPath();
           ctx.moveTo(x + r, y);
@@ -9053,46 +9135,175 @@
           ctx.closePath();
         };
 
-        // 2. Top Header
-        ctx.fillStyle = "#ff5a14";
+        // 1. Base Canvas + Dual Atmospheric Radial Glows
+        ctx.fillStyle = T.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const glow1 = ctx.createRadialGradient(W * 0.5, H * 0.34, 30, W * 0.5, H * 0.34, 760);
+        glow1.addColorStop(0, T.glowA);
+        glow1.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow1;
+        ctx.fillRect(0, 0, W, H);
+
+        const glow2 = ctx.createRadialGradient(W * 0.85, H * 0.82, 20, W * 0.85, H * 0.82, 580);
+        glow2.addColorStop(0, T.glowB);
+        glow2.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Hardware dot-matrix texture
+        ctx.fillStyle = T.dot;
+        for (let gx = 48; gx < W; gx += 42) {
+          for (let gy = 56; gy < H; gy += 42) {
+            ctx.fillRect(gx, gy, 2.5, 2.5);
+          }
+        }
+
+        // Subtle outer editorial frame hairline
+        roundRect(36, 36, W - 72, H - 72, 46);
+        ctx.strokeStyle = T.border;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 2. Top Brand Bar + Date Pill
+        ctx.fillStyle = T.accent;
         ctx.beginPath();
-        ctx.arc(92, 138, 12, 0, Math.PI * 2);
+        ctx.arc(92, 118, 11, 0, Math.PI * 2);
         ctx.fill();
+        if (!isLight) {
+          ctx.beginPath();
+          ctx.arc(92, 118, 22, 0, Math.PI * 2);
+          ctx.fillStyle = T.accent + "30";
+          ctx.fill();
+        }
 
-        ctx.fillStyle = "#f4f3ee";
-        ctx.font = "800 34px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.fillText("RUNTRACK", 122, 150);
+        ctx.fillStyle = T.text;
+        ctx.font = "800 30px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText("RUNTRACK", 122, 128);
+        ctx.fillStyle = T.muted;
+        ctx.font = "700 24px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText(isTactical ? "// TACTICAL LOG" : "// AEROBIC BASE", 292, 128);
 
-        ctx.fillStyle = "#8c8b85";
-        ctx.font = "700 28px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.textAlign = "right";
-        ctx.fillText(`${dowShort(run.date).toUpperCase()} · ${fmtDate(run.date).toUpperCase()}`, W - 80, 148);
+        const dateLabel = `${dowShort(run.date).toUpperCase()} · ${fmtDate(run.date).toUpperCase()}`;
+        ctx.font = "800 24px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const dateW = ctx.measureText(dateLabel).width + 44;
+        roundRect(W - 76 - dateW, 92, dateW, 52, 26);
+        ctx.fillStyle = T.panel;
+        ctx.fill();
+        ctx.strokeStyle = T.border;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = T.text;
+        ctx.textAlign = "center";
+        ctx.fillText(dateLabel, W - 76 - dateW / 2, 126);
         ctx.textAlign = "left";
 
-        // Run Title + Zone Pill
-        ctx.fillStyle = "#f4f3ee";
-        ctx.font = "800 54px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-        const titleTxt = (run.name || "Run").length > 26 ? `${(run.name || "Run").slice(0, 25)}…` : (run.name || "Run");
-        ctx.fillText(titleTxt, 80, 248);
+        // 3. Run Title + Status Badges
+        ctx.fillStyle = T.text;
+        ctx.font = "800 56px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
+        const rawName = run.name || "Run";
+        const titleTxt = rawName.length > 25 ? `${rawName.slice(0, 24)}…` : rawName;
+        ctx.fillText(titleTxt, 76, 224);
 
-        roundRect(80, 276, 260, 54, 27);
-        ctx.fillStyle = accentHex + "24";
+        // Zone Pill
+        const zoneLabel = band.label.toUpperCase();
+        ctx.font = "800 24px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const zPillW = ctx.measureText(zoneLabel).width + 58;
+        roundRect(76, 250, zPillW, 50, 25);
+        ctx.fillStyle = T.zoneCol + (isLight ? "1c" : "24");
         ctx.fill();
-        ctx.strokeStyle = accentHex + "88";
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = T.zoneCol + "88";
+        ctx.lineWidth = 2.2;
         ctx.stroke();
-        ctx.fillStyle = accentHex;
-        ctx.font = "800 26px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.fillText(band.label.toUpperCase(), 110, 312);
+        ctx.fillStyle = T.zoneCol;
+        ctx.beginPath();
+        ctx.arc(102, 275, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText(zoneLabel, 120, 284);
 
-        // 3. Centerpiece Route Box (or Telemetry Card)
-        const boxX = 80, boxY = 385, boxW = W - 160, boxH = 720;
-        roundRect(boxX, boxY, boxW, boxH, 36);
-        ctx.fillStyle = "#121210";
+        // Optional EF / Cadence micro-pill beside zone pill
+        if (run.ef || run.cadence) {
+          const extraTxt = run.ef && run.cadence
+            ? `EF ${run.ef.toFixed(2)} · ${run.cadence} SPM`
+            : run.ef ? `EF ${run.ef.toFixed(2)}` : `${run.cadence} SPM`;
+          const exW = ctx.measureText(extraTxt).width + 40;
+          const exX = 76 + zPillW + 16;
+          roundRect(exX, 250, exW, 50, 25);
+          ctx.fillStyle = T.panel;
+          ctx.fill();
+          ctx.strokeStyle = T.border;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = T.muted;
+          ctx.fillText(extraTxt, exX + 20, 284);
+        }
+
+        // 4. Centerpiece GPS Route Frame (670px tall)
+        const boxX = 76, boxY = 336, boxW = W - 152, boxH = 660;
+        roundRect(boxX, boxY, boxW, boxH, 34);
+        ctx.fillStyle = T.routeBg;
         ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.10)";
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = T.borderHi;
+        ctx.lineWidth = 2.2;
         ctx.stroke();
+
+        // Subtle radar rings + crosshair inside route box
+        ctx.save();
+        roundRect(boxX, boxY, boxW, boxH, 34);
+        ctx.clip();
+        const rCx = boxX + boxW / 2, rCy = boxY + boxH / 2 + 12;
+        ctx.strokeStyle = isTactical ? "rgba(255,90,20,0.10)" : isLight ? "rgba(20,21,24,0.06)" : "rgba(255,255,255,0.05)";
+        ctx.lineWidth = 1.6;
+        [135, 255, 375].forEach((rad) => {
+          ctx.beginPath();
+          ctx.arc(rCx, rCy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.beginPath();
+        ctx.moveTo(boxX + 36, rCy); ctx.lineTo(boxX + boxW - 36, rCy);
+        ctx.moveTo(rCx, boxY + 64); ctx.lineTo(rCx, boxY + boxH - 36);
+        ctx.stroke();
+        ctx.restore();
+
+        // Tactical HUD Corner Brackets inside route frame
+        const brk = 24, bp = 22;
+        ctx.strokeStyle = T.accent;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        // Top-left
+        ctx.moveTo(boxX + bp, boxY + bp + brk); ctx.lineTo(boxX + bp, boxY + bp); ctx.lineTo(boxX + bp + brk, boxY + bp);
+        // Top-right
+        ctx.moveTo(boxX + boxW - bp - brk, boxY + bp); ctx.lineTo(boxX + boxW - bp, boxY + bp); ctx.lineTo(boxX + boxW - bp, boxY + bp + brk);
+        // Bottom-left
+        ctx.moveTo(boxX + bp, boxY + boxH - bp - brk); ctx.lineTo(boxX + bp, boxY + boxH - bp); ctx.lineTo(boxX + bp + brk, boxY + boxH - bp);
+        // Bottom-right
+        ctx.moveTo(boxX + boxW - bp - brk, boxY + boxH - bp); ctx.lineTo(boxX + boxW - bp, boxY + boxH - bp); ctx.lineTo(boxX + boxW - bp, boxY + boxH - bp - brk);
+        ctx.stroke();
+
+        // Top micro-header inside route box
+        ctx.fillStyle = T.muted;
+        ctx.font = "800 21px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText("GPS ROUTE · HR TELEMETRY", boxX + 54, boxY + 52);
+
+        // Mini HR zone legend (top-right inside route box)
+        const legItems = isTactical
+          ? [["Z2", "#fb923c"], ["PUSH", "#ff5a14"], ["PEAK", "#fef08a"]]
+          : [["Z2", "#4ade80"], ["DRIFT", "#fbbf24"], ["HARD", "#fb7185"]];
+        let legX = boxX + boxW - 54;
+        ctx.font = "800 19px ui-monospace, SFMono-Regular, Menlo, monospace";
+        for (let i = legItems.length - 1; i >= 0; i--) {
+          const [lbl, col] = legItems[i];
+          const tw = ctx.measureText(lbl).width;
+          legX -= tw;
+          ctx.fillStyle = T.muted;
+          ctx.fillText(lbl, legX, boxY + 51);
+          legX -= 18;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(legX, boxY + 44, 6, 0, Math.PI * 2);
+          ctx.fill();
+          legX -= 22;
+        }
 
         const pts = Array.isArray(run.route) ? run.route : [];
         if (pts.length >= 4) {
@@ -9103,132 +9314,237 @@
           const cosLat = Math.max(0.2, Math.cos(((minLat + maxLat) / 2) * (Math.PI / 180)));
           const spanX = Math.max(1e-5, (maxLon - minLon) * cosLat);
           const spanY = Math.max(1e-5, maxLat - minLat);
-          const pad = 74;
-          const sc = Math.min((boxW - pad * 2) / spanX, (boxH - pad * 2) / spanY);
+          const padX = 86, padTop = 94, padBot = 72;
+          const sc = Math.min((boxW - padX * 2) / spanX, (boxH - padTop - padBot) / spanY);
           const offX = boxX + (boxW - spanX * sc) / 2;
-          const offY = boxY + (boxH - spanY * sc) / 2;
+          const offY = boxY + padTop + (boxH - padTop - padBot - spanY * sc) / 2;
           const proj = pts.map((p) => ({
             x: offX + (Number(p[1]) - minLon) * cosLat * sc,
             y: offY + (maxLat - Number(p[0])) * sc,
             hr: Number(p[2] || 0)
           }));
 
+          const segColorFor = (hr) => {
+            if (isTactical) {
+              return !hr ? "#ff5a14" : hr <= z2Cap ? "#fb923c" : hr <= z2Cap + 10 ? "#ff5a14" : "#fef08a";
+            }
+            if (isLight) {
+              return !hr ? "#0891b2" : excl ? "#7c3aed" : hr <= z2Cap ? "#16a34a" : hr <= z2Cap + 10 ? "#d97706" : "#e11d48";
+            }
+            return !hr ? "#2dd4bf" : excl ? "#c084fc" : hr <= z2Cap ? "#4ade80" : hr <= z2Cap + 10 ? "#fbbf24" : "#fb7185";
+          };
+
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
+
+          // Pass 1: Wide soft bloom
+          if (!isLight) {
+            for (let i = 1; i < proj.length; i++) {
+              const a = proj[i - 1], b = proj[i];
+              const c = segColorFor(b.hr || a.hr);
+              ctx.strokeStyle = c + "36";
+              ctx.lineWidth = 26;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+          // Pass 2: Main HR-colored stroke
           for (let i = 1; i < proj.length; i++) {
             const a = proj[i - 1], b = proj[i];
-            const hr = b.hr || a.hr;
-            const segCol = !hr ? "#2dd4bf" : excl ? "#c084fc" : hr <= z2Cap ? "#4ade80" : hr <= z2Cap + 10 ? "#fbbf24" : "#fb7185";
-            ctx.strokeStyle = segCol;
-            ctx.shadowColor = segCol;
-            ctx.shadowBlur = 16;
-            ctx.lineWidth = 10;
+            const c = segColorFor(b.hr || a.hr);
+            ctx.strokeStyle = c;
+            ctx.shadowColor = isLight ? "transparent" : c;
+            ctx.shadowBlur = isLight ? 0 : 12;
+            ctx.lineWidth = 11;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
             ctx.stroke();
           }
           ctx.shadowBlur = 0;
-
-          // Start & Finish nodes
-          const st = proj[0], en = proj[proj.length - 1];
-          ctx.beginPath(); ctx.arc(st.x, st.y, 14, 0, Math.PI * 2); ctx.fillStyle = "#4ade80"; ctx.fill();
-          ctx.lineWidth = 5; ctx.strokeStyle = "#090908"; ctx.stroke();
-          ctx.beginPath(); ctx.arc(en.x, en.y, 14, 0, Math.PI * 2); ctx.fillStyle = "#ff5a14"; ctx.fill();
-          ctx.lineWidth = 5; ctx.strokeStyle = "#090908"; ctx.stroke();
-        } else {
-          // Clean minimalist telemetry waveform fallback when no GPS trace
-          ctx.strokeStyle = accentHex;
-          ctx.shadowColor = accentHex;
-          ctx.shadowBlur = 20;
-          ctx.lineWidth = 8;
+          // Pass 3: Subtle specular core highlight
+          ctx.strokeStyle = T.coreStroke;
+          ctx.lineWidth = 2.6;
           ctx.beginPath();
-          for (let i = 0; i <= 40; i++) {
-            const px = boxX + 80 + ((boxW - 160) * i) / 40;
-            const py = boxY + boxH * 0.5 + Math.sin(i * 0.55) * 75 + Math.cos(i * 1.1) * 32;
-            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-          }
+          proj.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
           ctx.stroke();
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = "#8c8b85";
-          ctx.font = "700 26px ui-monospace, SFMono-Regular, Menlo, monospace";
+
+          // Ringed Start & Finish Beacons
+          const st = proj[0], en = proj[proj.length - 1];
+          const drawBeacon = (pt, col) => {
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 24, 0, Math.PI * 2); ctx.fillStyle = col + "33"; ctx.fill();
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 13, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+            ctx.lineWidth = 4.5; ctx.strokeStyle = T.routeBg; ctx.stroke();
+          };
+          drawBeacon(st, isLight ? "#16a34a" : "#4ade80");
+          drawBeacon(en, T.accent);
+        } else {
+          // Layered glowing aerobic telemetry waveform fallback
+          const drawWave = (amp, freq, phase, col, width, alpha) => {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = width;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            for (let i = 0; i <= 60; i++) {
+              const px = boxX + 76 + ((boxW - 152) * i) / 60;
+              const py = boxY + boxH * 0.52 + Math.sin(i * freq + phase) * amp + Math.cos(i * freq * 1.9) * (amp * 0.35);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.restore();
+          };
+          drawWave(86, 0.32, 0.4, T.zoneCol, 22, 0.16);
+          drawWave(86, 0.32, 0.4, T.zoneCol, 8, 0.95);
+          drawWave(54, 0.44, 1.8, T.accent, 4.5, 0.65);
+          ctx.fillStyle = T.muted;
+          ctx.font = "800 22px ui-monospace, SFMono-Regular, Menlo, monospace";
           ctx.textAlign = "center";
-          ctx.fillText("AEROBIC TELEMETRY · GARMIN AUTO-SYNC", W / 2, boxY + boxH - 64);
+          ctx.fillText("GARMIN AUTO-SYNC TELEMETRY", W / 2, boxY + boxH - 44);
           ctx.textAlign = "left";
         }
 
-        // 4. Hero Distance
-        ctx.fillStyle = "#8c8b85";
-        ctx.font = "800 28px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.fillText("DISTANCE", 84, 1188);
+        // 5. Monumental Hero Distance + Right Telemetry Stack
+        ctx.fillStyle = T.muted;
+        ctx.font = "800 25px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText("TOTAL DISTANCE", 80, 1068);
 
-        ctx.fillStyle = "#f4f3ee";
-        ctx.font = "800 164px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
+        ctx.fillStyle = T.text;
+        ctx.font = "800 172px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
         const distTxt = run.distKm.toFixed(2);
-        ctx.fillText(distTxt, 76, 1344);
+        ctx.fillText(distTxt, 72, 1226);
         const distW = ctx.measureText(distTxt).width;
-        ctx.fillStyle = "#ff5a14";
+        ctx.fillStyle = T.accent;
         ctx.font = "800 54px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.fillText("KM", 92 + distW, 1340);
+        ctx.fillText("KM", 86 + distW, 1220);
 
-        // 5. 3 Secondary Metric Cards (Pace, Avg HR, Duration)
+        // Subtle accent underline rule beneath Hero Distance
+        const gradRule = ctx.createLinearGradient(76, 1252, W - 76, 1252);
+        gradRule.addColorStop(0, T.accent);
+        gradRule.addColorStop(0.45, T.zoneCol);
+        gradRule.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = gradRule;
+        ctx.fillRect(76, 1250, W - 152, 4);
+
+        // 6. 3 Beveled Metric Cards (Avg Pace, Avg HR, Duration)
         const durSec = run.durSec || Math.round(run.distKm * (run.paceSec || 0));
         const cards = [
-          { lbl: "AVG PACE", val: `${fmtPace(run.paceSec)}`, unit: "/km", col: "#f4f3ee" },
-          { lbl: "AVG HR", val: run.avgHr ? `${run.avgHr}` : "—", unit: run.avgHr ? "bpm" : "", col: accentHex },
-          { lbl: "DURATION", val: fmtRaceTime(durSec), unit: "", col: "#2dd4bf" }
+          { lbl: "AVG PACE", val: `${fmtPace(run.paceSec)}`, sub: "PER KM", col: T.text },
+          { lbl: "AVG HR", val: run.avgHr ? `${run.avgHr}` : "—", sub: run.maxHr ? `BPM · MAX ${run.maxHr}` : "BPM", col: T.zoneCol },
+          { lbl: "DURATION", val: fmtRaceTime(durSec), sub: "MOVING TIME", col: T.cyan }
         ];
-        const cardW = (W - 160 - 36) / 3;
+        const cardW = (W - 152 - 32) / 3;
         cards.forEach((c, i) => {
-          const cx = 80 + i * (cardW + 18);
-          const cy = 1410;
-          roundRect(cx, cy, cardW, 186, 26);
-          ctx.fillStyle = "#151513";
+          const cx = 76 + i * (cardW + 16);
+          const cy = 1282;
+          roundRect(cx, cy, cardW, 184, 24);
+          ctx.fillStyle = T.panel;
           ctx.fill();
-          ctx.strokeStyle = "rgba(255,255,255,0.09)";
+          ctx.strokeStyle = T.border;
           ctx.lineWidth = 2;
           ctx.stroke();
 
-          ctx.fillStyle = "#8c8b85";
-          ctx.font = "800 22px ui-monospace, SFMono-Regular, Menlo, monospace";
-          ctx.fillText(c.lbl, cx + 26, cy + 52);
+          // Crisp top highlight bevel
+          ctx.fillStyle = isLight ? "rgba(255,255,255,0.65)" : "rgba(255,255,255,0.08)";
+          ctx.fillRect(cx + 22, cy + 2, cardW - 44, 2);
+
+          ctx.fillStyle = T.muted;
+          ctx.font = "800 21px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(c.lbl, cx + 24, cy + 48);
 
           ctx.fillStyle = c.col;
-          ctx.font = "800 52px ui-monospace, SFMono-Regular, Menlo, monospace";
-          ctx.fillText(c.val, cx + 26, cy + 124);
+          ctx.font = "800 50px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(c.val, cx + 24, cy + 118);
 
-          if (c.unit) {
-            ctx.fillStyle = "#8c8b85";
-            ctx.font = "700 24px ui-monospace, SFMono-Regular, Menlo, monospace";
-            ctx.fillText(c.unit, cx + 26, cy + 160);
-          }
+          ctx.fillStyle = T.muted;
+          ctx.font = "700 20px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(c.sub, cx + 24, cy + 156);
         });
 
-        // 6. Optional Shoe Row + Footer
-        if (shoeObj) {
-          ctx.fillStyle = "#8c8b85";
-          ctx.font = "700 28px ui-monospace, SFMono-Regular, Menlo, monospace";
-          ctx.fillText(`SHOE · ${shoeObj.name.toUpperCase()}`, 84, 1676);
+        // 7. Live Km Splits Equalizer Strip (if >= 2 splits exist)
+        const validSplits = (Array.isArray(run.splits) ? run.splits : []).filter((s) => (s.distance_km || 1) >= 0.3 && s.pace_sec > 0);
+        if (validSplits.length >= 2) {
+          const spY = 1492, spH = 154;
+          roundRect(76, spY, W - 152, spH, 24);
+          ctx.fillStyle = T.panel;
+          ctx.fill();
+          ctx.strokeStyle = T.border;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          const paces = validSplits.map((s) => s.pace_sec);
+          const minP = Math.min(...paces), maxP = Math.max(...paces);
+          const spanP = Math.max(20, maxP - minP);
+
+          ctx.fillStyle = T.muted;
+          ctx.font = "800 20px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(`KM SPLITS (${validSplits.length})`, 102, spY + 38);
+          ctx.fillStyle = T.accent;
+          ctx.textAlign = "right";
+          ctx.fillText(`BEST ${fmtPace(minP)}/KM`, W - 102, spY + 38);
+          ctx.textAlign = "left";
+
+          const shown = validSplits.slice(0, 22);
+          const barAreaW = W - 204;
+          const gap = 8;
+          const barW = Math.max(10, Math.min(34, (barAreaW - gap * (shown.length - 1)) / shown.length));
+          const totalW = shown.length * barW + (shown.length - 1) * gap;
+          const startX = 102 + (barAreaW - totalW) / 2;
+          const baseY = spY + spH - 22;
+          const maxBarH = 74;
+
+          shown.forEach((s, idx) => {
+            const norm = 1 - (s.pace_sec - minP) / spanP; // faster = taller
+            const bh = Math.round(22 + norm * (maxBarH - 22));
+            const bx = startX + idx * (barW + gap);
+            const by = baseY - bh;
+            const hr = s.avg_hr || 0;
+            const bCol = isTactical
+              ? (s.pace_sec === minP ? "#fef08a" : "#ff5a14")
+              : (s.pace_sec === minP ? T.accent : !hr ? T.cyan : hr <= z2Cap ? (isLight ? "#16a34a" : "#4ade80") : hr <= z2Cap + 10 ? (isLight ? "#d97706" : "#fbbf24") : (isLight ? "#e11d48" : "#fb7185"));
+            roundRect(bx, by, barW, bh, Math.min(8, barW / 2));
+            ctx.fillStyle = bCol;
+            ctx.fill();
+          });
         }
 
-        ctx.strokeStyle = "rgba(255,255,255,0.10)";
+        // 8. Shoe Badge + Editorial Footer
+        const footLineY = 1756;
+        if (shoeObj) {
+          const shoeTxt = `SHOE · ${shoeObj.name.toUpperCase()}`;
+          ctx.font = "800 22px ui-monospace, SFMono-Regular, Menlo, monospace";
+          const sw = Math.min(W - 152, ctx.measureText(shoeTxt).width + 44);
+          roundRect(76, 1678, sw, 48, 24);
+          ctx.fillStyle = T.panel;
+          ctx.fill();
+          ctx.strokeStyle = T.border;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = T.muted;
+          ctx.fillText(shoeTxt, 98, 1710);
+        }
+
+        ctx.strokeStyle = T.border;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(80, 1742);
-        ctx.lineTo(W - 80, 1742);
+        ctx.moveTo(76, footLineY);
+        ctx.lineTo(W - 76, footLineY);
         ctx.stroke();
 
-        ctx.fillStyle = "#f4f3ee";
+        ctx.fillStyle = T.text;
         ctx.font = "800 32px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.fillText("run.wanji.my", 80, 1812);
+        ctx.fillText("run.wanji.my", 76, 1820);
 
-        ctx.fillStyle = "#8c8b85";
-        ctx.font = "700 26px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillStyle = T.muted;
+        ctx.font = "700 25px ui-monospace, SFMono-Regular, Menlo, monospace";
         ctx.textAlign = "right";
-        ctx.fillText("MADE BY WANJI", W - 80, 1812);
+        ctx.fillText("MADE BY WANJI", W - 76, 1820);
         ctx.textAlign = "left";
 
-        lastStoryCardName = `runtrack_${run.date}_${run.distKm.toFixed(1)}km.png`;
+        lastStoryCardName = `runtrack_${run.date}_${run.distKm.toFixed(1)}km_${storyCardTheme}.png`;
         const imgEl = document.getElementById("storyCardPreviewImg");
         if (imgEl) imgEl.src = canvas.toDataURL("image/png");
         canvas.toBlob((blob) => { lastStoryCardBlob = blob; }, "image/png");
