@@ -2,10 +2,15 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
-## [2026-12-27] — Zero-Clip Schedule Table, Chart Halos, Key-Cap Press & Shoe Wear Ticks (`e71aec2`)
+## [2026-12-27] — UI Polish V8, Zero-Clip Schedule Table & Widget Cache Fix (`ca5254b`)
 
 ### Improved
-- **Zero-Clip Schedule Week Table (`index.html`, `.sched-wk-table`, `renderSchedule`)**: Tightened mobile column padding, switched distance cells to compact `k` notation, and shortened zone badges (`Z2`, `DRIFT`, `SPEED`, `SICK`, `PLAN`) so all 6 columns fit edge-to-edge on 390px iPhones with zero horizontal overflow.
+- **Precision Dial Rings with Glowing Tip Caps (`index.html`, `setRing`, `.ring-ticks`, `.ring-tip`, `ca5254b`)**: Added subtle radial gauge ticks around all 3 **Block Progress** rings (`This Week`, `Zone 2 Comp.`, `Block Total`) plus dynamically positioned leading-edge specular tip dots with OLED night glow.
+- **Frosted Hardware Pull-to-Refresh Pill (`index.html`, `initPullToRefresh`, `.ptr-pill`, `ca5254b`)**: Upgraded the iOS PWA pull-to-refresh indicator into a translucent frosted glass pill with a progressively rotating stroke-SVG arrow (`0° → 180°`) and animated sync spinner.
+- **7-Day `This Week` Mini Volume Bars (`index.html`, `renderWeekStrip`, `.wk-day-bar`, `ca5254b`)**: Added proportional 3px color-coded volume bars (Z2 emerald, Drift amber, Hard rose, Speedwork purple, muted Planned) along the bottom edge of each `Mon–Sun` tile.
+- **Tappable Race Predictor Key-Caps & Instant Split Targets (`index.html`, `renderRacePredictor`, `#racePredSplitDrawer`, `ca5254b`)**: Turned the `5K`, `10K`, and `Half Marathon` tiles into interactive key-caps that expand checkpoint split times and slight negative-split opening/closing pace targets on tap.
+- **1-Tap 9:16 Run Story Card Export (`index.html`, `openRunStoryCard`, `#storyCardModal`, `ca5254b`)**: Added a compact **Card** button to the sticky Run Details header that renders a crisp 1080×1920 OLED dark-mode graphic (HR-colored GPS route silhouette, hero distance, pace, avg HR, duration, shoe & `run.wanji.my`) with native iOS Web Share / PNG download.
+- **Zero-Clip Schedule Week Table (`index.html`, `.sched-wk-table`, `renderSchedule`, `e71aec2`)**: Tightened mobile column padding, switched distance cells to compact `k` notation, and shortened zone badges (`Z2`, `DRIFT`, `SPEED`, `SICK`, `PLAN`) so all 6 columns fit edge-to-edge on 390px iPhones with zero horizontal overflow.
 - **Whisper-Light Chart Gridlines & Pinned Halos (`index.html`, `renderPmcChart`, `renderFixedHrChart`)**: Softened dashed chart gridlines (`0.45` opacity) and added translucent outer halos (`.chart-pin-halo`) around active pinned points.
 - **Tactile OP-1 Key-Cap Press Feel (`index.html`)**: Added crisp physical press depression (`translateY(1px) scale(0.95)`) and accent-tinted rim highlights on topbar icon buttons and bottom-dock tabs.
 - **Cleaner Shoe Wear Cards (`index.html`, `renderShoeStrip`, `.shoe-rem-row`)**: Added 50% / 80% milestone hairline ticks on the capsule shoe wear bar plus a color-coded `% worn` & `km left` footer on every shoe card.
