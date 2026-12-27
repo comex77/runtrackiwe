@@ -2746,6 +2746,92 @@
       background-size: 200% 100%;
       animation: skelShimmer 1.3s ease-in-out infinite;
     }
+
+    /* =========================================================================
+       UI POLISH V7: ZERO-CLIP SCHEDULE TABLE, WHISPER CHART GRIDLINES,
+       OP-1 KEY-CAP PRESS FEEL, SHOE WEAR TICKS & CLEAN MODAL SCROLL
+       ========================================================================= */
+
+    /* #1 Zero-Clip Schedule Week Table */
+    .sched-wk-table { width: 100%; border-collapse: collapse; }
+    .sched-wk-table th,
+    .sched-wk-table td {
+      padding: 7px 3px;
+      font-size: 0.69rem;
+      white-space: nowrap;
+    }
+    .sched-wk-table th:first-child,
+    .sched-wk-table td:first-child { padding-left: 7px; }
+    .sched-wk-table th:last-child,
+    .sched-wk-table td:last-child { padding-right: 7px; text-align: right; }
+    .sched-wk-table .pill {
+      font-size: 0.55rem !important;
+      padding: 2px 5px !important;
+      letter-spacing: 0.03em;
+    }
+    @media (min-width: 460px) {
+      .sched-wk-table th, .sched-wk-table td { padding: 8px 7px; font-size: 0.74rem; }
+    }
+
+    /* #2 Whisper-Light Chart Gridlines & Pinned Halos */
+    .chart-svg line[stroke-dasharray="3 4"] { opacity: 0.45; }
+    .chart-pin-halo { opacity: 0.24; pointer-events: none; }
+
+    /* #3 Tactile OP-1 Hardware Key-Cap Press Feel */
+    .top-bar .btn {
+      transition: transform 0.08s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+    .top-bar .btn:active {
+      transform: translateY(1px) scale(0.95);
+      border-color: var(--te-orange-bd);
+      box-shadow: 0 0 0 2px var(--te-orange-bg), inset 0 1px 2px rgba(0, 0, 0, 0.22);
+    }
+    .nav-btn:active {
+      transform: translateY(1px) scale(0.95);
+    }
+
+    /* #4 Cleaner Shoe Wear Cards with 50% / 80% Milestone Ticks */
+    .shoe-bar {
+      position: relative;
+      height: 7px;
+      overflow: hidden;
+    }
+    .shoe-bar::before,
+    .shoe-bar::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: var(--bg);
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .shoe-bar::before { left: 50%; }
+    .shoe-bar::after  { left: 80%; }
+    .shoe-rem-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* #5 Hidden Scrollbars & Soft Scroll Fade Inside Modals */
+    .modal-box, .table-wrap {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .modal-box::-webkit-scrollbar,
+    .table-wrap::-webkit-scrollbar {
+      display: none;
+    }
+    #runModal .modal-head {
+      box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -6128,6 +6214,7 @@
               const hitW = Math.max(10, pW / Math.max(1, pts.length));
               return `<g class="tap-g" data-pmc="${i}">
                 ${isPin ? `<line x1="${x.toFixed(1)}" y1="${T}" x2="${x.toFixed(1)}" y2="${T + pH}" stroke="var(--pin-line)" stroke-dasharray="2 3"/>
+                  <circle class="chart-pin-halo" cx="${x.toFixed(1)}" cy="${yAt(d.ctl).toFixed(1)}" r="10.5" fill="var(--emerald)"/>
                   <circle cx="${x.toFixed(1)}" cy="${yAt(d.ctl).toFixed(1)}" r="5" fill="var(--emerald)" stroke="var(--text)" stroke-width="1.8"/>
                   <circle cx="${x.toFixed(1)}" cy="${yAt(d.atl).toFixed(1)}" r="4.5" fill="var(--te-orange)" stroke="var(--text)" stroke-width="1.6"/>
                   <circle cx="${x.toFixed(1)}" cy="${yAt(d.tsb).toFixed(1)}" r="4" fill="var(--cyan)" stroke="var(--text)" stroke-width="1.5"/>` : ""}
@@ -6245,7 +6332,8 @@
             ${pts.map((p, i) => {
               const x = xAt(i), y = yP(p.pace145), isPin = i === pinnedFixedHrIdx;
               return `<g class="tap-g" data-fhr="${i}">
-                ${isPin ? `<line x1="${x.toFixed(1)}" y1="${T}" x2="${x.toFixed(1)}" y2="${T + pH}" stroke="var(--pin-line)" stroke-dasharray="2 3"/>` : ""}
+                ${isPin ? `<line x1="${x.toFixed(1)}" y1="${T}" x2="${x.toFixed(1)}" y2="${T + pH}" stroke="var(--pin-line)" stroke-dasharray="2 3"/>
+                  <circle class="chart-pin-halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="${p.pace145 <= GOAL_SEC ? "var(--emerald)" : "var(--te-orange)"}"/>` : ""}
                 <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isPin ? 6 : 4.4}" fill="${p.pace145 <= GOAL_SEC ? "var(--emerald)" : "var(--te-orange)"}" stroke="${isPin ? "var(--text)" : "var(--surface)"}" stroke-width="2"/>
                 ${(perm.has(i) || isPin) ? `<text x="${x.toFixed(1)}" y="${(y - 10).toFixed(1)}" text-anchor="middle" fill="${isPin ? "var(--text)" : "var(--text-soft)"}" font-size="10" font-weight="800">${fmtPace(p.pace145)}</text>` : ""}
                 ${(i === 0 || i === pts.length - 1 || isPin || pts.length <= 6) ? `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${isPin ? "var(--text)" : "var(--muted)"}" font-size="9.5" font-weight="700">${fmtDate(p.run.date)}</text>` : ""}
@@ -6790,8 +6878,8 @@
               <div class="wk-body">
                 ${editorHtml}
                 <div class="table-wrap">
-                  <table class="tabular">
-                    <thead><tr><th>Day</th><th>Date</th><th>Plan</th><th>Actual</th><th>Pace</th><th>Avg HR</th></tr></thead>
+                  <table class="tabular sched-wk-table">
+                    <thead><tr><th>Day</th><th>Date</th><th>Plan</th><th>Actual</th><th>Pace</th><th>HR / Zone</th></tr></thead>
                     <tbody>
                       ${rows.map((row) => {
                         const r = row.run;
@@ -6799,12 +6887,12 @@
                           return `<tr>
                             <td style="font-weight:700;">${row.day}</td>
                             <td style="color:var(--muted);">${fmtDate(row.date)}</td>
-                            <td style="color:var(--muted); text-decoration:line-through;">${row.planKm ? `${row.planKm} km` : "Rest"}</td>
-                            <td colspan="2" style="color:var(--cyan); font-size:0.68rem; font-weight:700; white-space:normal;">${esc(row.sick.summary || "Protected rest")}</td>
+                            <td style="color:var(--muted); text-decoration:line-through;">${row.planKm ? `${row.planKm}k` : "Rest"}</td>
+                            <td colspan="2" style="color:var(--cyan); font-size:0.65rem; font-weight:700; white-space:normal;">${esc(row.sick.summary || "Protected rest")}</td>
                             <td>
-                              <div style="display:flex; align-items:center; gap:4px;">
-                                <span class="pill pill-cyan" style="font-size:0.6rem;">🤒 Sick</span>
-                                <button type="button" class="btn btn-sm" style="min-height:24px; padding:2px 6px; font-size:0.62rem;" data-sick-undo="${esc(row.date)}" title="Undo Sick Day">↺</button>
+                              <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:4px;">
+                                <span class="pill pill-cyan">🤒 Sick</span>
+                                <button type="button" class="btn btn-sm" style="min-height:22px; padding:1px 5px; font-size:0.6rem;" data-sick-undo="${esc(row.date)}" title="Undo Sick Day">↺</button>
                               </div>
                             </td>
                           </tr>`;
@@ -6814,13 +6902,13 @@
                           const mainRow = `<tr>
                             <td style="font-weight:700;">${row.day}</td>
                             <td style="color:var(--muted);">${fmtDate(row.date)}</td>
-                            <td>${row.planKm} km</td>
+                            <td>${row.planKm}k</td>
                             <td style="color:var(--muted);">—</td>
                             <td style="color:var(--muted);">—</td>
                             <td>
-                              <div style="display:flex; align-items:center; gap:5px;">
-                                <span class="pill" style="font-size:0.62rem;">Planned</span>
-                                ${!isBase ? `<button type="button" class="btn btn-sm" style="min-height:24px; padding:2px 6px; font-size:0.68rem;" data-sick-open="${esc(row.date)}" title="Mark Sick &amp; Auto-Reschedule">🤒</button>` : ""}
+                              <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:4px;">
+                                <span class="pill">Plan</span>
+                                ${!isBase ? `<button type="button" class="btn btn-sm" style="min-height:22px; padding:1px 5px; font-size:0.64rem;" data-sick-open="${esc(row.date)}" title="Mark Sick &amp; Auto-Reschedule">🤒</button>` : ""}
                               </div>
                             </td>
                           </tr>`;
@@ -6840,17 +6928,20 @@
                           return mainRow + pickerRow;
                         }
                         const band = getZoneBand(r, z2Cap, isPrExcluded(r, maxHr));
+                        const shortBand = band.label === "On Target" ? "Z2"
+                          : band.label === "Speedwork" ? "Speed"
+                          : band.label;
                         return `<tr class="click-row" data-rk="${esc(r.key)}">
                           <td style="font-weight:700;">${row.day}</td>
                           <td style="color:var(--text-soft);">${fmtDate(row.date)}</td>
-                          <td style="color:var(--muted);">${row.planKm ? `${row.planKm} km` : "Extra"}</td>
-                          <td class="c-emerald" style="font-weight:800;">${r.distKm.toFixed(2)} km</td>
+                          <td style="color:var(--muted);">${row.planKm ? `${row.planKm}k` : "Extra"}</td>
+                          <td class="c-emerald" style="font-weight:800;">${r.distKm.toFixed(1)}k</td>
                           <td style="font-weight:700;">${fmtPace(r.paceSec)}</td>
-                          <td><strong style="margin-right:4px;">${r.avgHr || "—"}</strong><span class="pill ${band.cls}" style="font-size:0.62rem; padding:2px 6px;">${band.label}</span></td>
+                          <td><strong style="margin-right:4px;">${r.avgHr || "—"}</strong><span class="pill ${band.cls}">${shortBand}</span></td>
                         </tr>`;
                       }).join("")}
                     </tbody>
-                    <tfoot><tr><td colspan="2">${isBase ? "Baseline" : `Week ${wk.w}`} Total</td><td>${wk.km} km</td><td class="c-emerald">${shownKm.toFixed(2)} km</td><td colspan="2">${shownCount} run${shownCount === 1 ? "" : "s"}</td></tr></tfoot>
+                    <tfoot><tr><td colspan="2">${isBase ? "Baseline" : `Week ${wk.w}`} Total</td><td>${wk.km}k</td><td class="c-emerald">${shownKm.toFixed(1)}k</td><td colspan="2" style="text-align:right;">${shownCount} run${shownCount === 1 ? "" : "s"}</td></tr></tfoot>
                   </table>
                 </div>
               </div>
@@ -7734,6 +7825,10 @@
                 </div>
               </div>
               <div class="shoe-bar"><div class="shoe-bar-fill" style="width:${st.pct.toFixed(1)}%; background:${barCol};"></div></div>
+              <div class="shoe-rem-row">
+                <span style="color:${barCol};">${Math.round(st.pct)}% worn</span>
+                <span>${st.totalKm >= st.maxKm ? "Replace soon" : `${Math.max(0, st.maxKm - st.totalKm).toFixed(0)} km left`}</span>
+              </div>
               ${isEditing ? `
                 <div class="shoe-edit-row">
                   <div class="shoe-edit-grid">
