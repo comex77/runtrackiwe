@@ -4932,7 +4932,10 @@
             drift,
             ef,
             gct,
-            strideM
+            strideM,
+            route: Array.isArray(a.route) && a.route.length >= 2
+              ? a.route
+              : (Array.isArray(b.route) && b.route.length >= 2 ? b.route : [])
           };
         }).filter((r) => r.date && r.distKm > 0).sort((a, b) => a.date.localeCompare(b.date));
 
@@ -9076,9 +9079,16 @@
           };
         });
         document.querySelectorAll("[data-sc-mode]").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.scMode === storyCardMode);
+          const m = btn.dataset.scMode;
+          const unavail = (m === "route" && !hasRoute) || (m === "splits" && !hasSplits);
+          btn.disabled = unavail;
+          btn.style.opacity = unavail ? "0.38" : "";
+          btn.style.cursor = unavail ? "not-allowed" : "pointer";
+          if (m === "route") btn.textContent = hasRoute ? "Route Map" : "No GPS";
+          if (m === "splits") btn.textContent = hasSplits ? "Pace Curve" : "No Splits";
+          btn.classList.toggle("active", !unavail && m === storyCardMode);
           btn.onclick = () => {
-            if (storyCardRunKey) openRunStoryCard(storyCardRunKey, storyCardTheme, btn.dataset.scMode);
+            if (!unavail && storyCardRunKey) openRunStoryCard(storyCardRunKey, storyCardTheme, m);
           };
         });
 
