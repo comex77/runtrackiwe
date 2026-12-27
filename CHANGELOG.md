@@ -2,6 +2,15 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-27] — Zero-Clip Schedule Table, Chart Halos, Key-Cap Press & Shoe Wear Ticks (`e71aec2`)
+
+### Improved
+- **Zero-Clip Schedule Week Table (`index.html`, `.sched-wk-table`, `renderSchedule`)**: Tightened mobile column padding, switched distance cells to compact `k` notation, and shortened zone badges (`Z2`, `DRIFT`, `SPEED`, `SICK`, `PLAN`) so all 6 columns fit edge-to-edge on 390px iPhones with zero horizontal overflow.
+- **Whisper-Light Chart Gridlines & Pinned Halos (`index.html`, `renderPmcChart`, `renderFixedHrChart`)**: Softened dashed chart gridlines (`0.45` opacity) and added translucent outer halos (`.chart-pin-halo`) around active pinned points.
+- **Tactile OP-1 Key-Cap Press Feel (`index.html`)**: Added crisp physical press depression (`translateY(1px) scale(0.95)`) and accent-tinted rim highlights on topbar icon buttons and bottom-dock tabs.
+- **Cleaner Shoe Wear Cards (`index.html`, `renderShoeStrip`, `.shoe-rem-row`)**: Added 50% / 80% milestone hairline ticks on the capsule shoe wear bar plus a color-coded `% worn` & `km left` footer on every shoe card.
+- **Scrollbar-Free Modals & Sticky Header Depth (`index.html`)**: Hid default scrollbars inside bottom sheets and tables and added a soft drop shadow beneath `#runModal`'s sticky header.
+
 ## [2026-12-26] — OP-1 Micro-Polish V5: SVG Chevrons, Pulse Ring, Recovery Micro-Gauges & Quick Accent Swatch (`7cc6ddb`)
 
 ### Improved
