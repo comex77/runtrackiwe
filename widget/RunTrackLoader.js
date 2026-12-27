@@ -13,7 +13,7 @@ async function loadWidgetSource() {
   const cachePath = fm.joinPath(fm.cacheDirectory(), CACHE_FILENAME);
 
   try {
-    const req = new Request(WIDGET_SRC_URL);
+    const req = new Request(`${WIDGET_SRC_URL}?t=${Date.now()}`);
     req.timeoutInterval = TIMEOUT_SEC;
     req.headers = { "Cache-Control": "no-cache" };
     const src = await req.loadString();

@@ -10,7 +10,7 @@
 
 const WORKER_URL = "https://api.wanji.my";
 const DASHBOARD_URL = "https://run.wanji.my";
-const REFRESH_MINUTES = 30;
+const REFRESH_MINUTES = 15;
 const MYT_OFFSET_MS = 8 * 60 * 60 * 1000;
 const DEFAULT_MAX_HR = 187;
 const DEFAULT_RHR = 52;
@@ -56,9 +56,9 @@ async function fetchSyncPayload() {
   const fm = FileManager.local();
   const cachePath = fm.joinPath(fm.cacheDirectory(), "runtrack_widget_cache_v1.json");
   try {
-    const req = new Request(WORKER_URL);
-    req.timeoutInterval = 12;
-    req.headers = { Accept: "application/json" };
+    const req = new Request(`${WORKER_URL}/?t=${Date.now()}`);
+    req.timeoutInterval = 15;
+    req.headers = { Accept: "application/json", "Cache-Control": "no-cache" };
     const data = await req.loadJSON();
     if (data && data.ok !== false && Array.isArray(data.runs)) {
       try { fm.writeString(cachePath, JSON.stringify(data)); } catch (_) {}
