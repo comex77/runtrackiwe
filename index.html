@@ -3845,6 +3845,11 @@
         <button type="button" class="story-theme-btn" data-sc-theme="tactical">Tactical</button>
         <button type="button" class="story-theme-btn" data-sc-theme="op1">OP-1 Light</button>
       </div>
+      <div class="story-theme-bar" role="group" aria-label="Story card centerpiece visual" style="margin-top:6px;">
+        <button type="button" class="story-theme-btn active" data-sc-mode="route">Route Map</button>
+        <button type="button" class="story-theme-btn" data-sc-mode="splits">Pace Curve</button>
+        <button type="button" class="story-theme-btn" data-sc-mode="dial">OP-1 Dial</button>
+      </div>
       <div class="story-preview-wrap">
         <img id="storyCardPreviewImg" alt="9:16 Run Story Card preview" />
       </div>
@@ -9045,19 +9050,35 @@
       let lastStoryCardBlob = null;
       let lastStoryCardName = "runtrack_story_card.png";
       let storyCardTheme = "oled";
+      let storyCardMode = "auto";
       let storyCardRunKey = null;
 
-      function openRunStoryCard(runKey, themeOverride) {
+      function openRunStoryCard(runKey, themeOverride, modeOverride) {
         const run = state.runs.find((r) => r.key === runKey);
         if (!run) return;
+        const isNewRun = storyCardRunKey !== runKey;
         storyCardRunKey = runKey;
         if (themeOverride) storyCardTheme = themeOverride;
+        if (modeOverride) storyCardMode = modeOverride;
 
-        // Sync active theme pill UI
+        const hasRoute = Array.isArray(run.route) && run.route.length >= 4;
+        const validSplitsAll = (Array.isArray(run.splits) ? run.splits : []).filter((s) => (s.distance_km || 1) >= 0.3 && s.pace_sec > 0);
+        const hasSplits = validSplitsAll.length >= 2;
+        if (isNewRun || storyCardMode === "auto") {
+          storyCardMode = hasRoute ? "route" : hasSplits ? "splits" : "dial";
+        }
+
+        // Sync active theme & centerpiece mode pill UI
         document.querySelectorAll("[data-sc-theme]").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.scTheme === storyCardTheme);
           btn.onclick = () => {
-            if (storyCardRunKey) openRunStoryCard(storyCardRunKey, btn.dataset.scTheme);
+            if (storyCardRunKey) openRunStoryCard(storyCardRunKey, btn.dataset.scTheme, storyCardMode);
+          };
+        });
+        document.querySelectorAll("[data-sc-mode]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.scMode === storyCardMode);
+          btn.onclick = () => {
+            if (storyCardRunKey) openRunStoryCard(storyCardRunKey, storyCardTheme, btn.dataset.scMode);
           };
         });
 
@@ -9238,7 +9259,7 @@
           ctx.fillText(extraTxt, exX + 20, 284);
         }
 
-        // 4. Centerpiece GPS Route Frame (670px tall)
+        // 4. Centerpiece Visual Frame (660px tall — Route Map | Pace Curve | OP-1 Dial)
         const boxX = 76, boxY = 336, boxW = W - 152, boxH = 660;
         roundRect(boxX, boxY, boxW, boxH, 34);
         ctx.fillStyle = T.routeBg;
@@ -9247,66 +9268,48 @@
         ctx.lineWidth = 2.2;
         ctx.stroke();
 
-        // Subtle radar rings + crosshair inside route box
-        ctx.save();
-        roundRect(boxX, boxY, boxW, boxH, 34);
-        ctx.clip();
-        const rCx = boxX + boxW / 2, rCy = boxY + boxH / 2 + 12;
-        ctx.strokeStyle = isTactical ? "rgba(255,90,20,0.10)" : isLight ? "rgba(20,21,24,0.06)" : "rgba(255,255,255,0.05)";
-        ctx.lineWidth = 1.6;
-        [135, 255, 375].forEach((rad) => {
-          ctx.beginPath();
-          ctx.arc(rCx, rCy, rad, 0, Math.PI * 2);
-          ctx.stroke();
-        });
-        ctx.beginPath();
-        ctx.moveTo(boxX + 36, rCy); ctx.lineTo(boxX + boxW - 36, rCy);
-        ctx.moveTo(rCx, boxY + 64); ctx.lineTo(rCx, boxY + boxH - 36);
-        ctx.stroke();
-        ctx.restore();
-
-        // Tactical HUD Corner Brackets inside route frame
-        const brk = 24, bp = 22;
+        // Subtle HUD Corner Brackets inside centerpiece frame
+        const brk = 22, bp = 22;
         ctx.strokeStyle = T.accent;
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        // Top-left
         ctx.moveTo(boxX + bp, boxY + bp + brk); ctx.lineTo(boxX + bp, boxY + bp); ctx.lineTo(boxX + bp + brk, boxY + bp);
-        // Top-right
         ctx.moveTo(boxX + boxW - bp - brk, boxY + bp); ctx.lineTo(boxX + boxW - bp, boxY + bp); ctx.lineTo(boxX + boxW - bp, boxY + bp + brk);
-        // Bottom-left
         ctx.moveTo(boxX + bp, boxY + boxH - bp - brk); ctx.lineTo(boxX + bp, boxY + boxH - bp); ctx.lineTo(boxX + bp + brk, boxY + boxH - bp);
-        // Bottom-right
         ctx.moveTo(boxX + boxW - bp - brk, boxY + boxH - bp); ctx.lineTo(boxX + boxW - bp, boxY + boxH - bp); ctx.lineTo(boxX + boxW - bp, boxY + boxH - bp - brk);
         ctx.stroke();
 
-        // Top micro-header inside route box
-        ctx.fillStyle = T.muted;
-        ctx.font = "800 21px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.fillText("GPS ROUTE · HR TELEMETRY", boxX + 54, boxY + 52);
+        const activeCenterMode = (storyCardMode === "route" && hasRoute)
+          ? "route"
+          : (storyCardMode === "splits" && hasSplits)
+            ? "splits"
+            : "dial";
 
-        // Mini HR zone legend (top-right inside route box)
-        const legItems = isTactical
-          ? [["Z2", "#fb923c"], ["PUSH", "#ff5a14"], ["PEAK", "#fef08a"]]
-          : [["Z2", "#4ade80"], ["DRIFT", "#fbbf24"], ["HARD", "#fb7185"]];
-        let legX = boxX + boxW - 54;
-        ctx.font = "800 19px ui-monospace, SFMono-Regular, Menlo, monospace";
-        for (let i = legItems.length - 1; i >= 0; i--) {
-          const [lbl, col] = legItems[i];
-          const tw = ctx.measureText(lbl).width;
-          legX -= tw;
+        if (activeCenterMode === "route") {
           ctx.fillStyle = T.muted;
-          ctx.fillText(lbl, legX, boxY + 51);
-          legX -= 18;
-          ctx.fillStyle = col;
-          ctx.beginPath();
-          ctx.arc(legX, boxY + 44, 6, 0, Math.PI * 2);
-          ctx.fill();
-          legX -= 22;
-        }
+          ctx.font = "800 21px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText("ROUTE MAP", boxX + 54, boxY + 52);
 
-        const pts = Array.isArray(run.route) ? run.route : [];
-        if (pts.length >= 4) {
+          const legItems = isTactical
+            ? [["Z2", "#fb923c"], ["PUSH", "#ff5a14"], ["PEAK", "#fef08a"]]
+            : [["Z2", "#4ade80"], ["DRIFT", "#fbbf24"], ["HARD", "#fb7185"]];
+          let legX = boxX + boxW - 54;
+          ctx.font = "800 19px ui-monospace, SFMono-Regular, Menlo, monospace";
+          for (let i = legItems.length - 1; i >= 0; i--) {
+            const [lbl, col] = legItems[i];
+            const tw = ctx.measureText(lbl).width;
+            legX -= tw;
+            ctx.fillStyle = T.muted;
+            ctx.fillText(lbl, legX, boxY + 51);
+            legX -= 18;
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(legX, boxY + 44, 6, 0, Math.PI * 2);
+            ctx.fill();
+            legX -= 22;
+          }
+
+          const pts = run.route;
           const lats = pts.map((p) => Number(p[0]));
           const lons = pts.map((p) => Number(p[1]));
           const minLat = Math.min(...lats), maxLat = Math.max(...lats);
@@ -9325,32 +9328,22 @@
           }));
 
           const segColorFor = (hr) => {
-            if (isTactical) {
-              return !hr ? "#ff5a14" : hr <= z2Cap ? "#fb923c" : hr <= z2Cap + 10 ? "#ff5a14" : "#fef08a";
-            }
-            if (isLight) {
-              return !hr ? "#0891b2" : excl ? "#7c3aed" : hr <= z2Cap ? "#16a34a" : hr <= z2Cap + 10 ? "#d97706" : "#e11d48";
-            }
+            if (isTactical) return !hr ? "#ff5a14" : hr <= z2Cap ? "#fb923c" : hr <= z2Cap + 10 ? "#ff5a14" : "#fef08a";
+            if (isLight) return !hr ? "#0891b2" : excl ? "#7c3aed" : hr <= z2Cap ? "#16a34a" : hr <= z2Cap + 10 ? "#d97706" : "#e11d48";
             return !hr ? "#2dd4bf" : excl ? "#c084fc" : hr <= z2Cap ? "#4ade80" : hr <= z2Cap + 10 ? "#fbbf24" : "#fb7185";
           };
 
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
-
-          // Pass 1: Wide soft bloom
           if (!isLight) {
             for (let i = 1; i < proj.length; i++) {
               const a = proj[i - 1], b = proj[i];
               const c = segColorFor(b.hr || a.hr);
               ctx.strokeStyle = c + "36";
               ctx.lineWidth = 26;
-              ctx.beginPath();
-              ctx.moveTo(a.x, a.y);
-              ctx.lineTo(b.x, b.y);
-              ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
             }
           }
-          // Pass 2: Main HR-colored stroke
           for (let i = 1; i < proj.length; i++) {
             const a = proj[i - 1], b = proj[i];
             const c = segColorFor(b.hr || a.hr);
@@ -9358,20 +9351,15 @@
             ctx.shadowColor = isLight ? "transparent" : c;
             ctx.shadowBlur = isLight ? 0 : 12;
             ctx.lineWidth = 11;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
           }
           ctx.shadowBlur = 0;
-          // Pass 3: Subtle specular core highlight
           ctx.strokeStyle = T.coreStroke;
           ctx.lineWidth = 2.6;
           ctx.beginPath();
           proj.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
           ctx.stroke();
 
-          // Ringed Start & Finish Beacons
           const st = proj[0], en = proj[proj.length - 1];
           const drawBeacon = (pt, col) => {
             ctx.beginPath(); ctx.arc(pt.x, pt.y, 24, 0, Math.PI * 2); ctx.fillStyle = col + "33"; ctx.fill();
@@ -9380,30 +9368,169 @@
           };
           drawBeacon(st, isLight ? "#16a34a" : "#4ade80");
           drawBeacon(en, T.accent);
-        } else {
-          // Layered glowing aerobic telemetry waveform fallback
-          const drawWave = (amp, freq, phase, col, width, alpha) => {
-            ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.strokeStyle = col;
-            ctx.lineWidth = width;
-            ctx.lineCap = "round";
+        } else if (activeCenterMode === "splits") {
+          // Real Per-Km Pace Curve Area Chart
+          ctx.fillStyle = T.muted;
+          ctx.font = "800 21px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText("PACE PROFILE", boxX + 54, boxY + 52);
+
+          const sp = validSplitsAll.slice(0, 24);
+          const paces = sp.map((s) => s.pace_sec);
+          const minP = Math.min(...paces);
+          const maxP = Math.max(...paces);
+          const avgP = Math.round(paces.reduce((a, b) => a + b, 0) / paces.length);
+          const spanP = Math.max(24, maxP - minP);
+
+          ctx.fillStyle = T.accent;
+          ctx.textAlign = "right";
+          ctx.fillText(`FASTEST ${fmtPace(minP)}/KM`, boxX + boxW - 54, boxY + 52);
+          ctx.textAlign = "left";
+
+          const pL = boxX + 86, pR = boxX + boxW - 56, pT = boxY + 126, pB = boxY + boxH - 96;
+          const pW = pR - pL, pH = pB - pT;
+
+          // Subtle horizontal reference gridlines
+          ctx.strokeStyle = isLight ? "rgba(20,21,24,0.08)" : "rgba(255,255,255,0.07)";
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([8, 8]);
+          [0, 0.5, 1].forEach((frac) => {
+            const gy = pT + pH * frac;
+            ctx.beginPath(); ctx.moveTo(pL, gy); ctx.lineTo(pR, gy); ctx.stroke();
+          });
+          ctx.setLineDash([]);
+
+          // Average pace reference line
+          const avgY = pT + ((avgP - minP) / spanP) * pH;
+          ctx.strokeStyle = T.muted + "66";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(pL, avgY); ctx.lineTo(pR, avgY); ctx.stroke();
+
+          const curvePts = sp.map((s, idx) => ({
+            x: pL + (sp.length === 1 ? pW / 2 : (pW * idx) / (sp.length - 1)),
+            y: pT + ((s.pace_sec - minP) / spanP) * pH,
+            pace: s.pace_sec,
+            km: idx + 1
+          }));
+
+          // Gradient area wash beneath curve
+          const areaGrad = ctx.createLinearGradient(0, pT, 0, pB);
+          areaGrad.addColorStop(0, T.accent + (isLight ? "38" : "48"));
+          areaGrad.addColorStop(1, T.accent + "02");
+          ctx.fillStyle = areaGrad;
+          ctx.beginPath();
+          ctx.moveTo(curvePts[0].x, pB);
+          curvePts.forEach((pt) => ctx.lineTo(pt.x, pt.y));
+          ctx.lineTo(curvePts[curvePts.length - 1].x, pB);
+          ctx.closePath();
+          ctx.fill();
+
+          // Smooth glowing curve stroke
+          ctx.strokeStyle = T.accent;
+          ctx.shadowColor = isLight ? "transparent" : T.accent;
+          ctx.shadowBlur = isLight ? 0 : 14;
+          ctx.lineWidth = 8;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          curvePts.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Nodes + Fastest KM highlight badge
+          let bestPt = curvePts[0];
+          curvePts.forEach((pt) => {
+            if (pt.pace < bestPt.pace) bestPt = pt;
             ctx.beginPath();
-            for (let i = 0; i <= 60; i++) {
-              const px = boxX + 76 + ((boxW - 152) * i) / 60;
-              const py = boxY + boxH * 0.52 + Math.sin(i * freq + phase) * amp + Math.cos(i * freq * 1.9) * (amp * 0.35);
-              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-            }
+            ctx.arc(pt.x, pt.y, 7.5, 0, Math.PI * 2);
+            ctx.fillStyle = T.text;
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = T.accent;
             ctx.stroke();
-            ctx.restore();
-          };
-          drawWave(86, 0.32, 0.4, T.zoneCol, 22, 0.16);
-          drawWave(86, 0.32, 0.4, T.zoneCol, 8, 0.95);
-          drawWave(54, 0.44, 1.8, T.accent, 4.5, 0.65);
+          });
+
+          ctx.beginPath();
+          ctx.arc(bestPt.x, bestPt.y, 20, 0, Math.PI * 2);
+          ctx.fillStyle = T.accent + "35";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(bestPt.x, bestPt.y, 11, 0, Math.PI * 2);
+          ctx.fillStyle = T.accent;
+          ctx.fill();
+
+          // X-axis labels
+          ctx.fillStyle = T.muted;
+          ctx.font = "800 20px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText("KM 1", pL, pB + 44);
+          ctx.textAlign = "center";
+          ctx.fillText(`AVG ${fmtPace(avgP)}/KM`, pL + pW / 2, pB + 44);
+          ctx.textAlign = "right";
+          ctx.fillText(`KM ${sp.length}`, pR, pB + 44);
+          ctx.textAlign = "left";
+        } else {
+          // Precision OP-1 Radial Gauge Dial (real Pace + HR vs Z2 Ceiling)
+          ctx.fillStyle = T.muted;
+          ctx.font = "800 21px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText("OP-1 PERFORMANCE DIAL", boxX + 54, boxY + 52);
+
+          const cx = boxX + boxW / 2;
+          const cy = boxY + boxH / 2 + 16;
+          const R = 210;
+
+          // 60 precision radial bezel tick marks
+          for (let i = 0; i < 60; i++) {
+            const ang = (i / 60) * Math.PI * 2 - Math.PI / 2;
+            const isMajor = i % 5 === 0;
+            const r1 = R + 24;
+            const r2 = R + (isMajor ? 40 : 32);
+            ctx.strokeStyle = isMajor ? T.borderHi : T.border;
+            ctx.lineWidth = isMajor ? 3 : 1.8;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+            ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+            ctx.stroke();
+          }
+
+          // Recessed track ring
+          ctx.strokeStyle = isLight ? "rgba(20,21,24,0.10)" : "rgba(255,255,255,0.08)";
+          ctx.lineWidth = 22;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Live progress arc (HR vs Max HR or Z2 efficiency ratio)
+          const hrFrac = run.avgHr && maxHr > 0 ? clamp(run.avgHr / maxHr, 0.2, 0.98) : 0.72;
+          const startA = -Math.PI / 2;
+          const endA = startA + hrFrac * Math.PI * 2;
+          ctx.strokeStyle = T.zoneCol;
+          ctx.shadowColor = isLight ? "transparent" : T.zoneCol;
+          ctx.shadowBlur = isLight ? 0 : 20;
+          ctx.lineWidth = 22;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, startA, endA);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Glowing leading-edge tip dot
+          const tipX = cx + Math.cos(endA) * R;
+          const tipY = cy + Math.sin(endA) * R;
+          ctx.beginPath(); ctx.arc(tipX, tipY, 16, 0, Math.PI * 2); ctx.fillStyle = T.text; ctx.fill();
+          ctx.lineWidth = 5; ctx.strokeStyle = T.zoneCol; ctx.stroke();
+
+          // Centered Swiss Typography Readout
+          ctx.textAlign = "center";
           ctx.fillStyle = T.muted;
           ctx.font = "800 22px ui-monospace, SFMono-Regular, Menlo, monospace";
-          ctx.textAlign = "center";
-          ctx.fillText("GARMIN AUTO-SYNC TELEMETRY", W / 2, boxY + boxH - 44);
+          ctx.fillText("AVG PACE", cx, cy - 64);
+
+          ctx.fillStyle = T.text;
+          ctx.font = "800 92px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(fmtPace(run.paceSec), cx, cy + 28);
+
+          ctx.fillStyle = T.zoneCol;
+          ctx.font = "800 26px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(run.avgHr ? `${run.avgHr} BPM · ${band.label.toUpperCase()}` : band.label.toUpperCase(), cx, cy + 84);
           ctx.textAlign = "left";
         }
 
