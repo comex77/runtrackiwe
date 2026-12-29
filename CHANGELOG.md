@@ -2,6 +2,18 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-29] — Weekly Pacing Helper, PB Trophy Strip, HR Drift Tint, Condition Chips & YTD Recap Card (`b7497da`)
+
+### Added
+- **Weekly Target Pacing Helper (`index.html`, `#ovWeekPaceHelper`, `b7497da`)**: Added a live pacing strip inside **Block Progress** showing remaining km, days left in the week, and per-run target (or a glowing emerald `WEEK X TARGET HIT` banner once completed).
+- **Personal Bests (PB) Hardware Trophy Strip (`index.html`, `#ovPbStrip`, `b7497da`)**: Surfaced a compact 4-tile machined trophy strip on **Overview** showcasing **5K PB**, **10K PB**, **Longest Run**, and **Best Aerobic EF** (tappable to inspect).
+- **1-Tap Surface & Weather Condition Chips (`index.html`, `#rmFeelBox`, `.cond-pills`, `b7497da`)**: Added quick **Outdoor / Treadmill / Rain / Cool / Track** condition tags inside Run Details persisted to `state.runNotes` and automatically cloud-synced to Cloudflare KV.
+- **1-Tap 9:16 YTD Year-in-Review Story Card (`index.html`, `openYtdStoryCard`, `#ytdShareCardBtn`, `b7497da`)**: Added a **Share Recap Story Card** button inside the **YTD Mileage** drawer that exports a 1080×1920 9:16 Year-in-Review PNG (Total km, Runs, Time, 12-Month glowing bar chart with Peak Month highlight, and Personal Bests) across **OLED**, **Tactical**, and **OP-1 Light** themes.
+
+### Improved
+- **Pace vs. HR Drift Dual-Line Chart (`index.html`, `openRunModal`, `.split-drift-callout`, `b7497da`)**: Added a soft emerald gradient wash beneath the pace curve, a subtle amber drift-zone tint above the Zone 2 HR ceiling, and a **1st Half → 2nd Half HR Drift** summary callout right beneath the chart.
+- **Peak Month Highlight (`index.html`, `.ytd-bar.peak`, `b7497da`)**: Highlighted the highest-volume month in the expandable **YTD Mileage** bar chart with a glowing TE Orange bar.
+
 ## [2026-12-27] — UI Polish V8, Zero-Clip Schedule Table & Widget Cache Fix (`ca5254b`)
 
 ### Improved
