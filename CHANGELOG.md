@@ -2,6 +2,13 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-31] — GPS Route Silhouette Gallery, Monthly Wall Calendar & Injury Risk Radar (`64184d0`)
+
+### Added
+- **GPS Route Silhouette Gallery (`index.html`, `#routeGalleryCard`, `renderRouteGallery`, `64184d0`)**: Added a 2-column gallery on the **Charts** tab rendering your outdoor Garmin GPS runs as glowing HR-colored silhouettes with Start/Finish dots, `Show All` toggle, and 1-tap jump into Run Details.
+- **Monthly Wall Calendar View (`index.html`, `#schedMonthCalCard`, `renderMonthlyCalendar`, `64184d0`)**: Added an interactive `Mon–Sun` monthly calendar card in **Schedule** with `‹` / `›` month navigation (`Dec 2026`, `Jan 2027`, etc.), zone-colored run tiles with distance labels, sick-day indicators, and 1-tap jump to Run Details.
+- **Injury & Overtraining Risk Radar (`index.html`, `#injuryRadarCard`, `renderInjuryRadar`, `64184d0`)**: Added a live physiological guardrail card at the top of the **Recovery** tab combining **ACWR Load Ratio**, **7-day HRV/RHR trend**, and **Hard-Day Density** into a green/amber/red strain meter with an actionable coaching cue.
+
 ## [2026-12-30] — Year Archive Snapshot, Weekly Coach Debrief, Annual Goal, 80/20 Zones & Audit Fixes (`863e1e9`)
 
 ### Added
