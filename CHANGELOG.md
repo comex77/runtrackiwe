@@ -2,9 +2,11 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
-## [2026-12-30] — Annual Goal Tracker, 80/20 HR Zones, Sliding Dock Pill & Bug Fixes (`46661f6`)
+## [2026-12-30] — Year Archive Snapshot, Weekly Coach Debrief, Annual Goal, 80/20 Zones & Audit Fixes (`863e1e9`)
 
 ### Added
+- **`2026` Year Archive Snapshot & Switcher (`index.html`, `state.ytdArchives`, `#ovYtdDrawer`, `863e1e9`)**: Automatically snapshots live annual mileage, 12-month breakdowns, and Personal Bests into Cloudflare KV (`state.ytdArchives`) on sync and adds a `2027 Live | 2026 Archive` year switcher inside the **YTD Mileage** drawer (including 1-tap Recap Story Card export for archived years) so 2026 stats are preserved after Jan 1.
+- **Auto Weekly Coach Debrief (`index.html`, `renderSchedule`, `.wk-debrief-box`, `863e1e9`)**: Added an automatic week-over-week coach summary inside each Schedule week card (≥ 2 runs) comparing volume delta vs. prior week, normalized Pace @ 145 bpm change, Zone 2 purity %, average cardiac drift, and a tailored next-week focus cue.
 - **Annual Mileage Goal & Ahead/Behind Tracker (`index.html`, `#ovYtdDrawer`, `state.annualGoalKm`, `337dd8a`)**: Added a cloud-synced yearly distance target (default `1,000 km`, editable via 1-tap `800 / 1,000 / 1,200 / 1,500 km` presets or custom input when unlocked) inside the **YTD Mileage** drawer with a progress bar, live `"expected pace today"` vertical hairline marker, ahead/behind km delta, and daily km needed.
 - **Block-Wide 80/20 HR Zone Distribution (`index.html`, `#hrZone8020Card`, `renderHrZone8020`, `337dd8a`)**: Added a cumulative **Z1–Z5** time & percentage breakdown card on the **Charts** tab with a stacked polarized bar, `80%` reference hairline tick, `Easy (Z1+Z2)` vs `Mod/Hard (Z3+)` ratio pill, 5-zone hardware tiles, and automatic Z3 gray-zone coaching insight.
 
