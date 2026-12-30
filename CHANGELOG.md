@@ -9,6 +9,9 @@ All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard
 - **Monthly Wall Calendar View (`index.html`, `#schedMonthCalCard`, `renderMonthlyCalendar`, `64184d0`)**: Added an interactive `Mon–Sun` monthly calendar card in **Schedule** with `‹` / `›` month navigation (`Dec 2026`, `Jan 2027`, etc.), zone-colored run tiles with distance labels, sick-day indicators, and 1-tap jump to Run Details.
 - **Injury & Overtraining Risk Radar (`index.html`, `#injuryRadarCard`, `renderInjuryRadar`, `64184d0`)**: Added a live physiological guardrail card at the top of the **Recovery** tab combining **ACWR Load Ratio**, **7-day HRV/RHR trend**, and **Hard-Day Density** into a green/amber/red strain meter with an actionable coaching cue.
 
+### Removed
+- **Dashboard Declutter Pass (`index.html`, `9624383`)**: Trimmed `548` lines of overlapping/low-use UI for a leaner iPhone layout: removed the duplicate standalone Overview PB card (`#ovPbStrip`; PBs remain inside the YTD drawer), the redundant 12-Week Consistency Heatmap on Schedule (superseded by the Monthly Wall Calendar), the Milestone Badges drawer (`#milestoneStrip`), the Ghost Pacer Run-vs-Run comparison box (`#rmCompareBox`), and the debug Worker Payload Raw JSON Inspector in Settings.
+
 ## [2026-12-30] — Year Archive Snapshot, Weekly Coach Debrief, Annual Goal, 80/20 Zones & Audit Fixes (`863e1e9`)
 
 ### Added
