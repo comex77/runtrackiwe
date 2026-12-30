@@ -3314,6 +3314,211 @@
       padding: 0 4px;
       margin-top: 4px;
     }
+
+    /* =========================================================================
+       V10: ANNUAL MILEAGE GOAL TRACKER & 80/20 HR ZONE BREAKDOWN
+       ========================================================================= */
+    .ytd-goal-box {
+      margin-bottom: 11px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .ytd-goal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .ytd-goal-title {
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .ytd-goal-edit-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--border);
+      background: var(--recess);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .ytd-goal-edit-btn:hover { border-color: var(--te-orange); color: var(--te-orange); }
+    html.view-readonly .ytd-goal-edit-btn { display: none !important; }
+    .ytd-goal-bar {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--recess);
+      border: 1px solid var(--border);
+      overflow: visible;
+    }
+    .ytd-goal-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--te-orange));
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ytd-goal-tick {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--text);
+      opacity: 0.78;
+      pointer-events: none;
+    }
+    .ytd-goal-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .ytd-goal-editor {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ytd-goal-presets {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .ytd-goal-preset {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--recess);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ytd-goal-preset.active {
+      border-color: var(--te-orange);
+      color: var(--te-orange);
+    }
+    .ytd-goal-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .ytd-goal-input-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--recess);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    /* Block-Wide 80/20 HR Zone Breakdown Card */
+    .hz-split-wrap {
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--recess);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      margin: 6px 0 8px;
+    }
+    .hz-split-seg {
+      height: 100%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hz-80-tick {
+      position: absolute;
+      left: 80%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--bg);
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .hz-80-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .hz-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .hz-tile {
+      background: var(--recess);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 4px;
+      text-align: center;
+    }
+    .hz-tile-k {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hz-tile-v {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .hz-tile-t {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .hz-insight {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--recess);
+      border: 1px solid var(--border);
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      line-height: 1.4;
+    }
   </style>
 </head>
 <body>
@@ -3796,6 +4001,18 @@
           </div>
           <div id="pmcSvgWrap"></div>
         </div>
+      </section>
+
+      <!-- 3.5 Block-Wide 80/20 HR Zone Breakdown -->
+      <section id="hrZone8020Card" class="card" aria-label="Block-Wide 80/20 Heart Rate Zone Breakdown">
+        <div class="card-head">
+          <div>
+            <div class="card-title">80/20 HR Zone Distribution</div>
+            <div id="hrZone8020Meta" class="tabular" style="font-size:0.7rem; color:var(--muted); margin-top:2px;">Cumulative Z1–Z5 time across your 12-week block</div>
+          </div>
+          <span id="hrZone8020Pill" class="pill pill-emerald tabular">80/20 Target</span>
+        </div>
+        <div id="hrZone8020Body" class="tabular"></div>
       </section>
 
       <!-- 4. Race Time & Speedwork Paces Predictor (Jack Daniels VDOT Engine) -->
@@ -5439,7 +5656,8 @@
           sickDays: isObj(st.sickDays) ? st.sickDays : {},
           activeBlock: isObj(st.activeBlock) ? st.activeBlock : null,
           blockArchives: Array.isArray(st.blockArchives) ? st.blockArchives : [],
-          raceTarget: isObj(st.raceTarget) ? st.raceTarget : null
+          raceTarget: isObj(st.raceTarget) ? st.raceTarget : null,
+          annualGoalKm: Number.isFinite(Number(st.annualGoalKm)) && Number(st.annualGoalKm) > 0 ? Number(st.annualGoalKm) : 1000
         };
       }
 
@@ -5471,6 +5689,9 @@
         if (cs.activeBlock === null || isObj(cs.activeBlock)) state.activeBlock = cs.activeBlock;
         if (Array.isArray(cs.blockArchives)) state.blockArchives = cs.blockArchives;
         if (cs.raceTarget === null || isObj(cs.raceTarget)) state.raceTarget = cs.raceTarget;
+        if (Number.isFinite(Number(cs.annualGoalKm)) && Number(cs.annualGoalKm) > 0) {
+          state.annualGoalKm = Number(cs.annualGoalKm);
+        }
         state.cloudUpdatedAt = Number(cs.updatedAt) > 0 ? Number(cs.updatedAt) : Date.now();
         lastCloudFp = computeCloudFingerprint(state);
         saveState({ skipCloud: true });
@@ -6301,10 +6522,104 @@
           pSub.textContent = "Sync km splits for drift";
         }
 
-        // Fixed-HR Goal Chart, PMC Load Engine & VDOT Race / Speedwork Paces Predictor
+        // Fixed-HR Goal Chart, PMC Load Engine, 80/20 HR Zones & VDOT Race Predictor
         renderFixedHrChart(baseRuns, z2Cap);
         renderPmcChart(runs, maxHr, valid7dRhr, todayIso);
+        renderHrZone8020(planRuns, z2Cap, maxHr);
         renderRacePredictor(baseRuns, maxHr, valid7dRhr);
+      }
+
+      function renderHrZone8020(planRuns, z2Cap, maxHr) {
+        const body = document.getElementById("hrZone8020Body");
+        const pill = document.getElementById("hrZone8020Pill");
+        const meta = document.getElementById("hrZone8020Meta");
+        if (!body) return;
+
+        const hrRuns = (planRuns || []).filter((r) => (r.durSec > 0 || r.distKm > 0) && (r.avgHr > 0 || (Array.isArray(r.hrZones) && r.hrZones.some((v) => v > 0))));
+        if (!hrRuns.length) {
+          body.innerHTML = `<div style="font-size:0.74rem; color:var(--muted); padding:8px 2px;">Sync Garmin runs with heart rate data to see your cumulative 80/20 zone distribution.</div>`;
+          if (pill) { pill.className = "pill tabular"; pill.textContent = "No HR Data"; }
+          return;
+        }
+
+        const zSec = [0, 0, 0, 0, 0];
+        let totalSec = 0;
+        let usedGarminZones = 0;
+        for (const r of hrRuns) {
+          const dur = r.durSec > 0 ? r.durSec : Math.round(r.distKm * (r.paceSec || 420));
+          if (dur <= 0) continue;
+          if (Array.isArray(r.hrZones) && r.hrZones.length === 5 && r.hrZones.some((v) => v > 0)) {
+            usedGarminZones++;
+            const sumP = r.hrZones.reduce((s, v) => s + Math.max(0, Number(v) || 0), 0) || 100;
+            for (let i = 0; i < 5; i++) zSec[i] += dur * (Math.max(0, Number(r.hrZones[i]) || 0) / sumP);
+          } else if (r.avgHr > 0) {
+            const hr = r.avgHr;
+            const idx = hr <= z2Cap - 14 ? 0 : hr <= z2Cap ? 1 : hr <= z2Cap + 10 ? 2 : hr <= z2Cap + 20 ? 3 : 4;
+            zSec[idx] += dur;
+          }
+          totalSec += dur;
+        }
+
+        const zPct = zSec.map((s) => totalSec > 0 ? Math.round((s / totalSec) * 100) : 0);
+        const easyPct = totalSec > 0 ? Math.round(((zSec[0] + zSec[1]) / totalSec) * 100) : 0;
+        const hardPct = Math.max(0, 100 - easyPct);
+        const z3Pct = zPct[2];
+
+        const fmtHm = (sec) => {
+          const m = Math.round(sec / 60);
+          if (m < 60) return `${m}m`;
+          return `${Math.floor(m / 60)}h ${m % 60}m`;
+        };
+
+        if (meta) {
+          meta.textContent = `${hrRuns.length} block run${hrRuns.length === 1 ? "" : "s"} · ${fmtHm(totalSec)} total${usedGarminZones ? " · Garmin HR Zones" : " · Avg HR est."}`;
+        }
+        if (pill) {
+          if (easyPct >= 75) {
+            pill.className = "pill pill-emerald tabular";
+            pill.textContent = `${easyPct}/${hardPct} Polarized ✓`;
+          } else if (easyPct >= 60) {
+            pill.className = "pill pill-amber tabular";
+            pill.textContent = `${easyPct}/${hardPct} Mild Drift`;
+          } else {
+            pill.className = "pill pill-rose tabular";
+            pill.textContent = `${easyPct}/${hardPct} High Load`;
+          }
+        }
+
+        const zDefs = [
+          { lbl: "Z1", col: "var(--muted)" },
+          { lbl: "Z2", col: "var(--emerald)" },
+          { lbl: "Z3", col: "var(--cyan)" },
+          { lbl: "Z4", col: "var(--amber)" },
+          { lbl: "Z5", col: "var(--rose)" }
+        ];
+
+        const insightTxt = easyPct >= 78
+          ? `Textbook aerobic base — ${easyPct}% of block time in Z1–Z2 keeps fatigue low while building mitochondrial density.`
+          : z3Pct >= 20
+            ? `Watch Z3 gray-zone drift (${z3Pct}% in Z3). Slowing easy days by 10–15s/km will pull you back toward the 80/20 sweet spot.`
+            : `${easyPct}% Easy / ${hardPct}% Moderate-Hard across the block. Keep recovery runs strictly under ${z2Cap} bpm.`;
+
+        body.innerHTML = `
+          <div class="hz-split-wrap" title="80% Easy (Z1+Z2) target line shown at 80%">
+            ${zDefs.map((z, i) => zSec[i] > 0 ? `<div class="hz-split-seg" style="width:${((zSec[i] / totalSec) * 100).toFixed(1)}%; background:${z.col};" title="${z.lbl}: ${zPct[i]}% (${fmtHm(zSec[i])})"></div>` : "").join("")}
+            <div class="hz-80-tick" aria-hidden="true"></div>
+          </div>
+          <div class="hz-80-row">
+            <span class="c-emerald">Easy (Z1+Z2): ${easyPct}%</span>
+            <span style="color:var(--muted);">Target 80/20</span>
+            <span class="${hardPct > 25 ? "c-amber" : ""}">Mod/Hard (Z3+): ${hardPct}%</span>
+          </div>
+          <div class="hz-grid">
+            ${zDefs.map((z, i) => `
+              <div class="hz-tile">
+                <div class="hz-tile-k"><i class="dot-sw" style="background:${z.col};"></i>${z.lbl}</div>
+                <div class="hz-tile-v">${zPct[i]}%</div>
+                <div class="hz-tile-t">${fmtHm(zSec[i])}</div>
+              </div>`).join("")}
+          </div>
+          <div class="hz-insight">${insightTxt}</div>`;
       }
 
       /* =======================================================================
@@ -8697,10 +9012,21 @@
           const ytdCount = ytdData ? Number(ytdData.run_count || 0) : yrRunsFallback.length;
           const ytdDurS = ytdData ? Number(ytdData.total_duration_s || 0) : yrRunsFallback.reduce((s, r) => s + (r.durSec || 0), 0);
 
+          const annualGoalKm = (Number.isFinite(Number(state.annualGoalKm)) && Number(state.annualGoalKm) > 0) ? Number(state.annualGoalKm) : 1000;
+          const isLeap = (curYrNum % 4 === 0 && curYrNum % 100 !== 0) || (curYrNum % 400 === 0);
+          const daysInYr = isLeap ? 366 : 365;
+          const dayOfYr = clamp(Math.round((new Date(`${todayIso}T00:00:00Z`) - new Date(`${curYr}-01-01T00:00:00Z`)) / 86400000) + 1, 1, daysInYr);
+          const goalPct = clamp((ytdKm / annualGoalKm) * 100, 0, 100);
+          const expectedPct = clamp((dayOfYr / daysInYr) * 100, 0, 100);
+          const expectedKm = annualGoalKm * (dayOfYr / daysInYr);
+          const paceDeltaKm = ytdKm - expectedKm;
+          const remGoalKm = Math.max(0, annualGoalKm - ytdKm);
+          const daysLeftYr = Math.max(1, daysInYr - dayOfYr);
+
           ytdLbl.textContent = `${curYr} YTD Mileage`;
           ytdVal.textContent = `${ytdKm.toFixed(1)} km`;
-          const ytdParts = [`Jan – ${fmtDate(todayIso)}`, `${ytdCount} run${ytdCount === 1 ? "" : "s"}`];
-          if (ytdCount > 0) ytdParts.push(`${(ytdKm / ytdCount).toFixed(1)} km avg`);
+          const ytdParts = [`${Math.round((ytdKm / annualGoalKm) * 100)}% of ${annualGoalKm.toLocaleString()}k goal`, `${ytdCount} run${ytdCount === 1 ? "" : "s"}`];
+          if (ytdCount > 0) ytdParts.push(`${(ytdKm / ytdCount).toFixed(1)}k avg`);
           if (!ytdData) ytdParts.push("Tap Sync for full Jan–YTD");
           ytdSub.textContent = ytdParts.join(" · ");
 
@@ -8783,6 +9109,43 @@
             ytdDrawer.classList.toggle("hidden", !ytdDrawerOpen);
             if (!ytdDrawerOpen) return;
 
+            const deltaCls = remGoalKm <= 0 ? "c-emerald" : paceDeltaKm >= 0 ? "c-emerald" : "c-amber";
+            const deltaTxt = remGoalKm <= 0
+              ? `✓ ${curYr} GOAL HIT (+${(ytdKm - annualGoalKm).toFixed(1)} km)`
+              : `${paceDeltaKm >= 0 ? "+" : "−"}${Math.abs(paceDeltaKm).toFixed(1)} km ${paceDeltaKm >= 0 ? "ahead" : "behind"} pace`;
+            const rightGoalTxt = remGoalKm <= 0
+              ? `${Math.round((ytdKm / annualGoalKm) * 100)}%`
+              : `${remGoalKm.toFixed(0)}k left · ~${(remGoalKm / daysLeftYr).toFixed(1)}k/d`;
+
+            const goalEditorHtml = window.__ytdGoalEditing ? `
+              <div class="ytd-goal-editor">
+                <div class="ytd-goal-presets">
+                  ${[800, 1000, 1200, 1500].map((v) => `<button type="button" class="ytd-goal-preset ${annualGoalKm === v ? "active" : ""}" data-yg-pre="${v}">${v.toLocaleString()} km</button>`).join("")}
+                </div>
+                <div class="ytd-goal-input-row">
+                  <input id="ytdGoalInput" type="number" min="100" max="10000" step="50" value="${annualGoalKm}" aria-label="Annual mileage goal in km" />
+                  <button id="ytdGoalSaveBtn" type="button" class="btn btn-sm btn-primary">Save</button>
+                  <button id="ytdGoalCancelBtn" type="button" class="btn btn-sm">Cancel</button>
+                </div>
+              </div>` : "";
+
+            const goalBoxHtml = `
+              <div class="ytd-goal-box">
+                <div class="ytd-goal-head">
+                  <span class="ytd-goal-title">${curYr} Goal · ${annualGoalKm.toLocaleString()} km (${Math.round((ytdKm / annualGoalKm) * 100)}%)</span>
+                  <button id="ytdGoalEditBtn" type="button" class="ytd-goal-edit-btn">${window.__ytdGoalEditing ? "Close" : "Edit Goal"}</button>
+                </div>
+                <div class="ytd-goal-bar" title="Expected pace today: ${expectedKm.toFixed(1)} km (${Math.round(expectedPct)}%)">
+                  <div class="ytd-goal-fill" style="width:${goalPct.toFixed(1)}%;"></div>
+                  <div class="ytd-goal-tick" style="left:${expectedPct.toFixed(1)}%;"></div>
+                </div>
+                <div class="ytd-goal-meta">
+                  <span class="${deltaCls}">${deltaTxt}</span>
+                  <span>${rightGoalTxt}</span>
+                </div>
+                ${goalEditorHtml}
+              </div>`;
+
             let pbsHtml = "";
             if (pbCards.length) {
               if (!activeYtdPbId || !pbCards.some((c) => c.id === activeYtdPbId)) {
@@ -8809,7 +9172,7 @@
                 </div>`;
             }
 
-            ytdDrawer.innerHTML = `
+            ytdDrawer.innerHTML = `${goalBoxHtml}
               <div class="ytd-bars">
                 ${months12.map((m) => {
                   const hPx = m.km > 0 ? Math.max(4, Math.round((m.km / maxMoKm) * 40)) : 2;
@@ -8830,6 +9193,43 @@
                 <svg class="ui-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 15l3-3 2.5 2.5L16 12l2 2"/><circle cx="9.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/></svg>
                 <span>Share ${curYr} Recap Story Card</span>
               </button>`;
+
+            const editGoalBtn = document.getElementById("ytdGoalEditBtn");
+            if (editGoalBtn) {
+              editGoalBtn.onclick = () => {
+                window.__ytdGoalEditing = !window.__ytdGoalEditing;
+                renderYtdDrawer();
+              };
+            }
+            ytdDrawer.querySelectorAll("[data-yg-pre]").forEach((btn) => {
+              btn.onclick = () => {
+                state.annualGoalKm = Number(btn.dataset.ygPre);
+                window.__ytdGoalEditing = false;
+                saveState();
+                renderAll();
+                showToast(`${curYr} Goal set to ${state.annualGoalKm.toLocaleString()} km`);
+              };
+            });
+            const saveGoalBtn = document.getElementById("ytdGoalSaveBtn");
+            if (saveGoalBtn) {
+              saveGoalBtn.onclick = () => {
+                const v = Math.round(Number((document.getElementById("ytdGoalInput") || {}).value));
+                if (v >= 100 && v <= 10000) {
+                  state.annualGoalKm = v;
+                  window.__ytdGoalEditing = false;
+                  saveState();
+                  renderAll();
+                  showToast(`${curYr} Goal set to ${v.toLocaleString()} km`);
+                }
+              };
+            }
+            const cancelGoalBtn = document.getElementById("ytdGoalCancelBtn");
+            if (cancelGoalBtn) {
+              cancelGoalBtn.onclick = () => {
+                window.__ytdGoalEditing = false;
+                renderYtdDrawer();
+              };
+            }
 
             ytdDrawer.querySelectorAll("[data-ytd-pb]").forEach((btn) => {
               btn.onclick = () => {
