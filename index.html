@@ -815,23 +815,6 @@
     }
     .switch-row input { width: 18px; height: 18px; accent-color: var(--te-orange); flex-shrink: 0; }
 
-    .insp-box {
-      margin-top: 14px; padding-top: 13px; border-top: 1px dashed var(--border-hi);
-    }
-    .check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0 10px; }
-    .check-item {
-      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 8px;
-      font-size: 0.7rem;
-    }
-    .check-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-weight: 800; color: var(--text); }
-    .check-src { font-family: ui-monospace, Menlo, monospace; font-size: 0.62rem; color: var(--muted); margin-top: 2px; word-break: break-all; }
-    /* OP-1 Mini OLED Console Screen inside Hardware Inspector */
-    .json-pre {
-      background: #181816; border: 1.5px solid #3d3c36; border-radius: var(--radius-sm); padding: 9px;
-      font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.67rem; color: #86efac;
-      max-height: 200px; overflow: auto; white-space: pre-wrap; word-break: break-word; line-height: 1.38;
-    }
-
     /* Toast */
     .toast {
       position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 90;
@@ -924,36 +907,11 @@
       border-top: 1px dashed var(--border); padding: 10px 12px 11px;
       background: var(--surface-2);
     }
-    .prerun-controls {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 9px;
-    }
-    .prerun-stepper {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: var(--bg-deep); border: 1px solid var(--border-hi); border-radius: 7px; padding: 2px;
-    }
     .prerun-step-btn {
       width: 26px; height: 26px; border-radius: 5px; border: 1px solid var(--border);
       background: var(--surface); color: var(--text); font-weight: 900; font-size: 0.85rem; cursor: pointer;
     }
     .prerun-step-btn:hover { background: var(--elevated-hi); color: var(--te-orange); border-color: var(--te-orange); }
-    .prerun-km-val { min-width: 54px; text-align: center; font-size: 0.78rem; font-weight: 900; color: var(--text); }
-    .prerun-chips { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-    .prerun-chip {
-      border: 1px solid var(--border-hi); background: var(--surface); color: var(--text-soft);
-      border-radius: 6px; padding: 4px 7px; font-family: inherit; font-size: 0.67rem; font-weight: 800; cursor: pointer;
-      box-shadow: 0 1px 0 var(--border);
-    }
-    .prerun-chip.active { background: var(--te-orange); border-color: var(--te-orange-hi); color: #ffffff; }
-    .prerun-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-    .prerun-tile {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
-      box-shadow: var(--recess);
-      padding: 8px 7px; text-align: center; min-width: 0;
-    }
-    .prerun-tile-lbl { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-    .prerun-tile-val { font-size: 0.92rem; font-weight: 900; color: var(--text); margin-top: 3px; white-space: nowrap; }
-    .prerun-tile-sub { font-size: 0.6rem; font-weight: 700; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* =========================================================================
        UPGRADE 4: SIDE-BY-SIDE RUN COMPARATOR
@@ -1023,45 +981,6 @@
     .form-bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s; }
     .form-sub { font-size: 0.59rem; color: var(--muted); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* =========================================================================
-       UPGRADE 6: 12-WEEK CONSISTENCY HEATMAP (SCHEDULE)
-       ========================================================================= */
-    .hm-grid {
-      display: grid; grid-template-columns: 28px repeat(12, minmax(0, 1fr)); gap: 4px;
-      align-items: center;
-    }
-    .hm-wk-hdr {
-      font-size: 0.58rem; font-weight: 800; text-align: center; color: var(--muted);
-      padding-bottom: 2px;
-    }
-    .hm-wk-hdr.active { color: var(--te-orange); }
-    .hm-day-lbl { font-size: 0.6rem; font-weight: 800; color: var(--muted); text-align: left; }
-    .hm-cell {
-      height: 20px; border-radius: 4px; border: 1px solid var(--border);
-      background: var(--bg-deep); position: relative; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: transform 0.12s, border-color 0.15s;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .hm-cell:hover { transform: scale(1.1); z-index: 2; border-color: var(--text); }
-    .hm-cell.hm-emerald { background: var(--hm-emerald); border-color: var(--hm-emerald-bd); }
-    .hm-cell.hm-amber   { background: var(--hm-amber);   border-color: var(--hm-amber-bd); }
-    .hm-cell.hm-rose    { background: var(--hm-rose);    border-color: var(--hm-rose-bd); }
-    .hm-cell.hm-purple  { background: var(--hm-purple);  border-color: var(--hm-purple-bd); }
-    .hm-cell.hm-sick    { background: var(--cyan-bg); border: 1.5px dashed var(--cyan); color: var(--cyan); }
-    .hm-cell.hm-sick::after { content: "×"; font-size: 0.72rem; font-weight: 900; line-height: 1; color: var(--cyan); }
-    .hm-cell.hm-slate   { background: var(--bg-deep); border-color: var(--border); }
-    .hm-cell.hm-planned::after {
-      content: ""; width: 4px; height: 4px; border-radius: 50%;
-      background: var(--border-hi);
-    }
-    .hm-cell.hm-today { box-shadow: 0 0 0 2px var(--te-orange); border-color: var(--te-orange); }
-    .hm-detail {
-      margin-top: 9px; padding: 8px 10px; border-radius: var(--radius-sm);
-      background: var(--bg); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      font-size: 0.71rem; color: var(--text-soft);
-    }
     .sick-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .sick-inline-cell { background: var(--surface-2); padding: 7px 9px !important; white-space: normal !important; }
 
@@ -1376,13 +1295,12 @@
     .ring-val, .ring-pct, .ring-sub,
     .goal-val, .goal-delta, .goal-target,
     .lastrun-stats,
-    .prerun-summary, .prerun-km-val, .prerun-tile-val,
     .split8020-title, .split8020-foot,
     .pmc-lbl, .pmc-val, .pmc-sub,
     .race-dist, .race-time, .race-pace, .pace-zone-val,
     .stab-lbl, .stab-val,
     .rec-val, .rec-lbl,
-    .pin-banner, .hm-cell, .wk-summary-meta,
+    .pin-banner, .wk-summary-meta,
     .chart-svg text,
     table.tabular td, table.tabular th {
       font-family: var(--font-mono);
@@ -1711,7 +1629,6 @@
     html.view-readonly .view-only-pill { display: inline-flex; }
     html.view-force-readonly #settingsBtn { display: none !important; }
     html.view-readonly #syncBtn,
-    html.view-readonly #simLowRecBtn,
     html.view-readonly #editPlanBtn,
     html.view-readonly #resetAllPlanBtn,
     html.view-readonly #briefShoePrompt,
@@ -1719,8 +1636,6 @@
     html.view-readonly .shoe-ed-btn,
     html.view-readonly #shoeAddForm,
     html.view-readonly .shoe-edit-form,
-    html.view-readonly #hmUndoSickBtn,
-    html.view-readonly #hmMarkRestSickBtn,
     html.view-readonly .sick-actions,
     html.view-readonly [data-sick-open],
     html.view-readonly [data-sick-undo],
@@ -2129,76 +2044,6 @@
       border-radius: 6px;
       background: radial-gradient(circle at 50% 50%, var(--bar-ghost), transparent 72%);
     }
-
-    /* 6. Ghost Pacer Run-vs-Run Comparison */
-    .rm-cmp-card {
-      margin-top: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      box-shadow: var(--recess);
-      padding: 9px 10px;
-    }
-    .rm-cmp-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 7px;
-    }
-    .rm-cmp-select {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border-hi);
-      border-radius: 6px;
-      font-family: var(--font-mono);
-      font-size: 0.64rem;
-      font-weight: 700;
-      padding: 4px 6px;
-      max-width: 62%;
-    }
-    .rm-cmp-deltas {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .rm-cmp-tile {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 5px;
-      text-align: center;
-    }
-    .rm-cmp-lbl {
-      font-family: var(--font-mono);
-      font-size: 0.53rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .rm-cmp-val {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 900;
-      margin-top: 2px;
-      white-space: nowrap;
-    }
-    .rm-cmp-splits {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-    }
-    .rm-cmp-splits th, .rm-cmp-splits td {
-      padding: 4px 4px;
-      border-bottom: 1px solid var(--border);
-      text-align: center;
-      white-space: nowrap;
-    }
-    .rm-cmp-splits th:first-child, .rm-cmp-splits td:first-child { text-align: left; }
-    .rm-cmp-splits th:last-child, .rm-cmp-splits td:last-child { text-align: right; }
-    .rm-cmp-splits tr:last-child td { border-bottom: none; }
 
     /* 7. 1-Tap Smart Shoe Tag Pill on Last Run Strip */
     .smart-shoe-tag {
@@ -2654,23 +2499,6 @@
       .ytd-drawer:not(.hidden),
       details.wk-card[open] > .wk-body,
       .rec-exp-box { animation: none !important; }
-    }
-
-    /* #2 OP-1 Sequencer-Style Heatmap LED Pads */
-    .hm-cell {
-      border-radius: 5px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
-      transition: transform 0.1s ease, box-shadow 0.16s ease, filter 0.16s ease;
-    }
-    .hm-cell:active { transform: scale(0.92); }
-    html[data-theme="night"] .hm-cell.hm-z2 {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 0 6px rgba(34, 197, 94, 0.28);
-    }
-    html[data-theme="night"] .hm-cell.hm-speed {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 0 6px rgba(168, 85, 247, 0.32);
-    }
-    .hm-cell.hm-today {
-      box-shadow: 0 0 0 2px var(--te-orange), 0 0 10px rgba(255, 90, 20, 0.45) !important;
     }
 
     /* #3 Luminous Split Bars + Avg-Pace Reference Tick */
@@ -3167,82 +2995,6 @@
     .wk-pace-helper.is-hit .wk-pace-helper-dot {
       background: var(--emerald);
       box-shadow: 0 0 6px var(--emerald);
-    }
-
-    /* Hardware PB Trophy Strip on Overview */
-    .pb-trophy-card {
-      margin-bottom: 12px;
-      padding: 11px 12px;
-      border-radius: var(--radius-card);
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-    .pb-trophy-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-    .pb-trophy-title {
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .pb-trophy-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-    }
-    @media (max-width: 420px) {
-      .pb-trophy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .pb-trophy-tile {
-      appearance: none;
-      -webkit-appearance: none;
-      text-align: left;
-      font-family: inherit;
-      padding: 8px 9px;
-      border-radius: 10px;
-      background: var(--recess);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.16s ease;
-    }
-    .pb-trophy-tile:active { transform: translateY(1px) scale(0.97); }
-    .pb-trophy-tile:hover { border-color: var(--border-hi); }
-    .pb-trophy-k {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 0.57rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .pb-trophy-v {
-      font-family: var(--font-mono);
-      font-size: 0.88rem;
-      font-weight: 800;
-      margin-top: 3px;
-      letter-spacing: -0.02em;
-    }
-    .pb-trophy-s {
-      font-family: var(--font-mono);
-      font-size: 0.58rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     /* Conditions chips row inside #rmFeelBox */
@@ -3949,8 +3701,7 @@
 
     <!-- Offline / Preview Sandbox Prompt (only shown when live sync fails and no data loaded) -->
     <div id="offlineBanner" class="offline-banner hidden">
-      <span id="offlineMsg">Worker unreachable in this preview (or CORS blocked). Load sample data to explore all features.</span>
-      <button id="bannerDemoBtn" type="button" class="btn btn-sm btn-primary">Load Demo Data</button>
+      <span id="offlineMsg">Worker unreachable (or offline). Tap Sync to retry.</span>
     </div>
 
     <!-- =====================================================================
@@ -3990,73 +3741,11 @@
           <span id="briefHrCap" class="pill pill-emerald tabular">Cap HR ≤ 146 bpm</span>
         </div>
 
-        <p id="briefCue" class="brief-cue">Sync Garmin or load Demo Data to calibrate today's heart-rate ceiling.</p>
+        <p id="briefCue" class="brief-cue">Sync Garmin to calibrate today's heart-rate ceiling.</p>
 
         <!-- Post-Run 1-Tap Shoe Picker (only shown when today's run is completed) -->
         <div id="briefShoePrompt" class="brief-shoe-prompt hidden"></div>
-
-        <!-- Demo-only Low Recovery Simulator (STRICTLY HIDDEN in live Worker mode) -->
-        <div id="demoSimWrap" class="brief-actions hidden">
-          <span style="font-size:0.68rem; color:var(--muted);">Demo Preview Control</span>
-          <button id="simLowRecBtn" type="button" class="btn btn-sm btn-amber">Simulate Low Recovery</button>
-        </div>
       </article>
-
-      <!-- Pre-Run Calc Expandable Strip -->
-      <section id="preRunStrip" class="prerun-strip" aria-label="Pre-Run Calculator">
-        <button id="preRunToggleBtn" type="button" class="prerun-toggle" aria-expanded="false" aria-controls="preRunBody">
-          <div class="prerun-left">
-            <span class="prerun-title ico-row">
-              <svg class="ui-ico-sm" style="color:var(--te-orange);" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-              Pre-Run Calc
-            </span>
-            <span id="preRunPlanTag" class="pill pill-emerald tabular">6.0 km</span>
-          </div>
-          <div class="prerun-right tabular">
-            <span id="preRunSummary">~45 min · 450 ml</span>
-            <span class="prerun-chev" aria-hidden="true"><svg class="chev-svg" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
-          </div>
-        </button>
-        <div id="preRunBody" class="prerun-body hidden">
-          <div class="prerun-controls tabular">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <div class="prerun-stepper">
-                <button id="preRunDecBtn" type="button" class="prerun-step-btn" aria-label="Decrease distance">−</button>
-                <span id="preRunKmVal" class="prerun-km-val">6.0 km</span>
-                <button id="preRunIncBtn" type="button" class="prerun-step-btn" aria-label="Increase distance">+</button>
-              </div>
-              <div class="prerun-chips" id="preRunPresets">
-                <button type="button" class="prerun-chip" data-km="5">5k</button>
-                <button type="button" class="prerun-chip" data-km="6">6k</button>
-                <button type="button" class="prerun-chip" data-km="8">8k</button>
-                <button type="button" class="prerun-chip" data-km="10">10k</button>
-              </div>
-              <button id="preRunResetBtn" type="button" class="prerun-chip hidden">Plan</button>
-            </div>
-            <div class="seg-toggle">
-              <button id="preRunHumidBtn" type="button" class="seg-btn active">MYT Humid</button>
-              <button id="preRunCoolBtn" type="button" class="seg-btn">Cool</button>
-            </div>
-          </div>
-          <div class="prerun-grid tabular">
-            <div class="prerun-tile">
-              <div class="prerun-tile-lbl">Est. Run Time</div>
-              <div id="preRunTimeVal" class="prerun-tile-val c-emerald">~45 min</div>
-              <div id="preRunTimeSub" class="prerun-tile-sub">43–47 min window</div>
-            </div>
-            <div class="prerun-tile">
-              <div class="prerun-tile-lbl">Target Easy Pace</div>
-              <div id="preRunPaceVal" class="prerun-tile-val c-cyan">7:20–7:45</div>
-              <div id="preRunPaceSub" class="prerun-tile-sub">min/km · Z2 feel</div>
-            </div>
-            <div class="prerun-tile">
-              <div class="prerun-tile-lbl">Hydration Target</div>
-              <div id="preRunHydrVal" class="prerun-tile-val c-amber">450 ml</div>
-              <div id="preRunHydrSub" class="prerun-tile-sub">~600 ml/hr MYT</div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <!-- Minimalist 1-Row Readiness Strip (taps straight to Recovery tab) -->
       <button id="ovReadinessStrip" type="button" class="readiness-strip tabular" aria-label="Today's Readiness — tap for full Recovery details">
@@ -4683,7 +4372,6 @@
 
       <div style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px;">
         <button id="saveSyncBtn" type="button" class="btn btn-primary"><svg class="ui-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg> Save &amp; Sync</button>
-        <button id="loadDemoBtn" type="button" class="btn">Load Demo Data</button>
         <button id="clearCacheBtn" type="button" class="btn btn-danger">Clear Cache</button>
       </div>
 
@@ -4796,113 +4484,6 @@
         { date: "2026-11-27", vo2max: 47, precise: 46.6 }
       ];
 
-      // Realistic Demo Payload matching the user's exact Week 1 context
-      const DEMO_PAYLOAD = {
-        ok: true,
-        today_myt: "2026-11-29",
-        runs: [
-          {
-            id: "demo-1117", date: "2026-11-17", name: "Baseline Treadmill Easy",
-            distance_km: 5.02, duration_s: 2310, pace_sec: 460, avg_hr: 143, max_hr: 154, cadence: 166,
-            stride_length_cm: 79, ground_contact_ms: 274,
-            hr_zones: [{ zone: 1, pct: 8 }, { zone: 2, pct: 80 }, { zone: 3, pct: 12 }, { zone: 4, pct: 0 }, { zone: 5, pct: 0 }],
-            splits: [
-              { km: 1, pace_sec: 464, avg_hr: 137, duration_s: 464 },
-              { km: 2, pace_sec: 461, avg_hr: 141, duration_s: 461 },
-              { km: 3, pace_sec: 460, avg_hr: 143, duration_s: 460 },
-              { km: 4, pace_sec: 458, avg_hr: 146, duration_s: 458 },
-              { km: 5, pace_sec: 457, avg_hr: 148, duration_s: 457 }
-            ]
-          },
-          {
-            id: "demo-1123", date: "2026-11-23", name: "W1 Mon — Outdoor Base",
-            distance_km: 6.04, duration_s: 2706, pace_sec: 448, avg_hr: 150, max_hr: 163, cadence: 168,
-            stride_length_cm: 80, ground_contact_ms: 268,
-            hr_zones: [{ zone: 1, pct: 6 }, { zone: 2, pct: 52 }, { zone: 3, pct: 39 }, { zone: 4, pct: 3 }, { zone: 5, pct: 0 }],
-            splits: [
-              { km: 1, pace_sec: 455, avg_hr: 141, duration_s: 455 },
-              { km: 2, pace_sec: 450, avg_hr: 147, duration_s: 450 },
-              { km: 3, pace_sec: 448, avg_hr: 150, duration_s: 448 },
-              { km: 4, pace_sec: 446, avg_hr: 153, duration_s: 446 },
-              { km: 5, pace_sec: 445, avg_hr: 154, duration_s: 445 },
-              { km: 6, pace_sec: 444, avg_hr: 156, duration_s: 444 }
-            ]
-          },
-          {
-            id: "demo-1124", date: "2026-11-24", name: "W1 Tue — Controlled Base",
-            distance_km: 6.08, duration_s: 2687, pace_sec: 442, avg_hr: 145, max_hr: 156, cadence: 169,
-            stride_length_cm: 80, ground_contact_ms: 265,
-            hr_zones: [{ zone: 1, pct: 7 }, { zone: 2, pct: 81 }, { zone: 3, pct: 12 }, { zone: 4, pct: 0 }, { zone: 5, pct: 0 }],
-            splits: [
-              { km: 1, pace_sec: 448, avg_hr: 139, duration_s: 448 },
-              { km: 2, pace_sec: 444, avg_hr: 143, duration_s: 444 },
-              { km: 3, pace_sec: 442, avg_hr: 145, duration_s: 442 },
-              { km: 4, pace_sec: 440, avg_hr: 147, duration_s: 440 },
-              { km: 5, pace_sec: 439, avg_hr: 148, duration_s: 439 },
-              { km: 6, pace_sec: 438, avg_hr: 149, duration_s: 438 }
-            ]
-          },
-          {
-            id: "demo-1125", date: "2026-11-25", name: "W1 Wed — 5K PR Effort",
-            distance_km: 5.03, duration_s: 1964, pace_sec: 390, avg_hr: 157, max_hr: 187, cadence: 174, is_pr: true,
-            stride_length_cm: 88, ground_contact_ms: 244,
-            hr_zones: [{ zone: 1, pct: 3 }, { zone: 2, pct: 14 }, { zone: 3, pct: 32 }, { zone: 4, pct: 36 }, { zone: 5, pct: 15 }],
-            splits: [
-              { km: 1, pace_sec: 404, avg_hr: 145, duration_s: 404 },
-              { km: 2, pace_sec: 395, avg_hr: 154, duration_s: 395 },
-              { km: 3, pace_sec: 389, avg_hr: 160, duration_s: 389 },
-              { km: 4, pace_sec: 384, avg_hr: 166, duration_s: 384 },
-              { km: 5, pace_sec: 378, avg_hr: 176, duration_s: 378 }
-            ]
-          },
-          {
-            id: "demo-1127", date: "2026-11-27", name: "W1 Fri — Aerobic Base",
-            distance_km: 6.07, duration_s: 2634, pace_sec: 434, avg_hr: 146, max_hr: 158, cadence: 170,
-            stride_length_cm: 81, ground_contact_ms: 261,
-            hr_zones: [{ zone: 1, pct: 6 }, { zone: 2, pct: 77 }, { zone: 3, pct: 17 }, { zone: 4, pct: 0 }, { zone: 5, pct: 0 }],
-            splits: [
-              { km: 1, pace_sec: 441, avg_hr: 139, duration_s: 441 },
-              { km: 2, pace_sec: 436, avg_hr: 143, duration_s: 436 },
-              { km: 3, pace_sec: 434, avg_hr: 145, duration_s: 434 },
-              { km: 4, pace_sec: 432, avg_hr: 148, duration_s: 432 },
-              { km: 5, pace_sec: 431, avg_hr: 149, duration_s: 431 },
-              { km: 6, pace_sec: 430, avg_hr: 150, duration_s: 430 }
-            ]
-          }
-        ],
-        recovery: [
-          { date: "2026-11-29", sleep_score: 83, sleep_min: 361, deep_min: 88, light_min: 196, rem_min: 77, body_battery_wake: 84, body_battery_low: 14, body_battery_charged: 79, body_battery_drained: 66, resting_hr: 52, resting_hr_avg_7d: 52, hrv: 67, hrv_status: "BALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, steps: 9840, stress_avg: 24, worn_min: 1380 },
-          { date: "2026-11-28", sleep_score: 50, sleep_min: 261, deep_min: 127, light_min: 121, rem_min: 13, body_battery_wake: 47, body_battery_low: 5, body_battery_charged: 36, body_battery_drained: 73, resting_hr: 52, resting_hr_avg_7d: 52, hrv: 55, hrv_status: "UNBALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, steps: 6420, stress_avg: 34, worn_min: 1320 },
-          { date: "2026-11-27", sleep_score: 30, sleep_min: 126, deep_min: 35, light_min: 67, rem_min: 24, body_battery_wake: 33, body_battery_low: 5, body_battery_charged: 22, body_battery_drained: 59, resting_hr: 53, resting_hr_avg_7d: 52, hrv: 64, hrv_status: "BALANCED", hrv_baseline_low: 57, hrv_baseline_high: 74, steps: 11250, stress_avg: 31, worn_min: 1390 },
-          { date: "2026-11-26", sleep_score: null, sleep_min: null, body_battery_wake: null, body_battery_low: 6, body_battery_charged: 0, body_battery_drained: 33, resting_hr: 57, resting_hr_avg_7d: 52, hrv: null, steps: 3210, stress_avg: 29, worn_min: 480, partial_wear: true },
-          { date: "2026-11-25", sleep_score: 74, sleep_min: 408, deep_min: 86, light_min: 233, rem_min: 89, body_battery_wake: 80, body_battery_low: 8, body_battery_charged: 61, body_battery_drained: 74, resting_hr: 52, resting_hr_avg_7d: 52, hrv: 62, hrv_status: "BALANCED", steps: 8740, stress_avg: 26, worn_min: 1340 },
-          { date: "2026-11-24", sleep_score: 76, sleep_min: 424, deep_min: 106, light_min: 242, rem_min: 76, body_battery_wake: 82, body_battery_low: 8, body_battery_charged: 58, body_battery_drained: 85, resting_hr: 52, resting_hr_avg_7d: 52, hrv: 59, hrv_status: "BALANCED", steps: 7190, stress_avg: 22, worn_min: 1410 },
-          { date: "2026-11-23", sleep_score: 82, sleep_min: 455, deep_min: 118, light_min: 262, rem_min: 75, body_battery_wake: 88, body_battery_low: 16, body_battery_charged: 64, body_battery_drained: 78, resting_hr: 51, resting_hr_avg_7d: 51, hrv: 61, hrv_status: "BALANCED", steps: 10430, stress_avg: 21, worn_min: 1425 }
-        ],
-        vo2max_history: SEED_VO2,
-        ytd: {
-          year: 2026,
-          from: "2026-01-01",
-          to: "2026-11-29",
-          total_km: 618.4,
-          run_count: 92,
-          total_duration_s: 268200,
-          monthly: [
-            { month: "2026-01", km: 48.2, runs: 8, duration_s: 21100 },
-            { month: "2026-02", km: 52.0, runs: 8, duration_s: 22800 },
-            { month: "2026-03", km: 61.5, runs: 9, duration_s: 26700 },
-            { month: "2026-04", km: 44.8, runs: 7, duration_s: 19400 },
-            { month: "2026-05", km: 58.3, runs: 9, duration_s: 25300 },
-            { month: "2026-06", km: 54.1, runs: 8, duration_s: 23400 },
-            { month: "2026-07", km: 63.4, runs: 9, duration_s: 27400 },
-            { month: "2026-08", km: 55.6, runs: 8, duration_s: 24100 },
-            { month: "2026-09", km: 62.0, runs: 9, duration_s: 26900 },
-            { month: "2026-10", km: 68.7, runs: 10, duration_s: 29500 },
-            { month: "2026-11", km: 49.8, runs: 7, duration_s: 21600 }
-          ]
-        }
-      };
-
       const SETTINGS_LOCK_KEY = "ab_settings_unlocked";
       const CLOUD_PIN_KEY = "runtrackiwe_cloud_pin";
       const _viewParams = new URLSearchParams(window.location.search || "");
@@ -4975,15 +4556,11 @@
       let pinnedMileageWk = null;
       let pinnedFixedHrIdx = null;
       let pinnedPmcIdx = null;
-      let preRunOpen = false;
-      let preRunCustomKm = null;
-      let preRunClimate = "humid";
       let shoeStripOpen = false;
       let shoeAddOpen = false;
       let shoeEditId = null;
       let briefChangeShoe = false;
       let showRetiredShoes = false;
-      let simLowRec = false;
       let activeRunKey = null;
       let expandedRecDate = null;
       let ytdDrawerOpen = false;
@@ -6455,12 +6032,6 @@
         const capEl = document.getElementById("briefHrCap");
         const cueEl = document.getElementById("briefCue");
         const shoePromptEl = document.getElementById("briefShoePrompt");
-        const simWrap = document.getElementById("demoSimWrap");
-        const simBtn = document.getElementById("simLowRecBtn");
-
-        // Strictly hide Demo simulator whenever live Worker data is connected
-        simWrap.classList.toggle("hidden", !state.isDemo);
-        simBtn.textContent = simLowRec ? "✓ Restore Normal Demo" : "⚡ Simulate Low Recovery";
         if (shoePromptEl) shoePromptEl.classList.add("hidden");
 
         kicker.textContent = `TODAY'S RUN BRIEF · ${dowShort(todayIso).toUpperCase()} ${fmtDate(todayIso).toUpperCase()}`;
@@ -6588,11 +6159,8 @@
         estEl.textContent = ` (~${estMin} min)`;
         const label = makeup ? "Makeup Easy Base" : "Easy Base";
 
-        // Determine recovery state (with optional Demo Low-Recovery override)
-        let rec = recs[0] || null;
-        if (state.isDemo && simLowRec) {
-          rec = { sleep_score: 30, sleep_min: 126, hrv: 64, body_battery: 33, partial_wear: false };
-        }
+        // Determine recovery state
+        const rec = recs[0] || null;
 
         const slMin = rec ? rec.sleep_min : null;
         const slScore = rec ? rec.sleep_score : null;
@@ -6669,62 +6237,6 @@
           ? `Strong recovery (Sleep ${slScore ?? "—"}, HRV ${rec.hrv ?? "—"} ms) — green light for Saturday's ${km} km makeup strictly in Zone 2.`
           : "Recovery is primed — cruise smoothly in Zone 2 and keep cadence light.";
         return { km, easyPace, status: "normal", planLabel: makeup ? "Makeup" : "Today" };
-      }
-
-      /* =======================================================================
-         UPGRADE 2: PRE-RUN CALC EXPANDABLE STRIP
-         ======================================================================= */
-      function renderPreRunCalc(briefCtx) {
-        const strip = document.getElementById("preRunStrip");
-        const body = document.getElementById("preRunBody");
-        const toggleBtn = document.getElementById("preRunToggleBtn");
-        const planKm = briefCtx && briefCtx.km > 0 ? briefCtx.km : 6;
-        strip.dataset.planKm = String(planKm);
-        const km = preRunCustomKm != null ? preRunCustomKm : planKm;
-        const isCustom = preRunCustomKm != null && Math.abs(preRunCustomKm - planKm) > 0.05;
-
-        strip.classList.toggle("open", preRunOpen);
-        body.classList.toggle("hidden", !preRunOpen);
-        toggleBtn.setAttribute("aria-expanded", String(preRunOpen));
-
-        const baseEasy = briefCtx && briefCtx.easyPace > 0 ? briefCtx.easyPace : 450;
-        const capOffset = briefCtx && briefCtx.status === "red" ? 25 : briefCtx && briefCtx.status === "amber" ? 15 : 0;
-        const paceFast = Math.max(330, Math.round(baseEasy + capOffset - 10));
-        const paceSlow = Math.round(baseEasy + capOffset + 15);
-        const paceMid = Math.round((paceFast + paceSlow) / 2);
-
-        const estMin = Math.round((km * paceMid) / 60);
-        const minLo = Math.max(1, Math.round((km * paceFast) / 60));
-        const minHi = Math.max(minLo, Math.round((km * paceSlow) / 60));
-
-        const rateMlHr = preRunClimate === "humid" ? 600 : 450;
-        const hydrMl = Math.max(200, Math.round(((estMin / 60) * rateMlHr) / 50) * 50);
-
-        const tagText = isCustom
-          ? `Custom ${km.toFixed(1)} km`
-          : `${briefCtx ? briefCtx.planLabel : "Today"} ${km.toFixed(1)} km`;
-
-        document.getElementById("preRunPlanTag").textContent = tagText;
-        document.getElementById("preRunSummary").textContent = `~${estMin} min · ${fmtPace(paceFast)}–${fmtPace(paceSlow)} · ${hydrMl} ml`;
-        document.getElementById("preRunKmVal").textContent = `${km.toFixed(1)} km`;
-        document.getElementById("preRunResetBtn").classList.toggle("hidden", !isCustom);
-        document.getElementById("preRunHumidBtn").classList.toggle("active", preRunClimate === "humid");
-        document.getElementById("preRunCoolBtn").classList.toggle("active", preRunClimate === "cool");
-
-        document.querySelectorAll("#preRunPresets [data-km]").forEach((btn) => {
-          btn.classList.toggle("active", Math.abs(Number(btn.dataset.km) - km) < 0.05);
-        });
-
-        document.getElementById("preRunTimeVal").textContent = `~${estMin} min`;
-        document.getElementById("preRunTimeSub").textContent = `${minLo}–${minHi} min window`;
-        document.getElementById("preRunPaceVal").textContent = `${fmtPace(paceFast)}–${fmtPace(paceSlow)}`;
-        document.getElementById("preRunPaceSub").textContent = capOffset > 0
-          ? `+${capOffset}s cap adj`
-          : "min/km · Z2 feel";
-        document.getElementById("preRunHydrVal").textContent = `${hydrMl} ml`;
-        document.getElementById("preRunHydrSub").textContent = preRunClimate === "humid"
-          ? `${rateMlHr} ml/hr MYT`
-          : `${rateMlHr} ml/hr cool`;
       }
 
       function renderCharts(runs, baseRuns, planRuns, z2Cap, maxHr, activeWk, valid7dRhr, todayIso) {
@@ -9268,9 +8780,8 @@
         document.getElementById("setZ2Preview").textContent = `Z2 Cap ≤ ${z2Cap} bpm (Max ${maxHr} / RHR ${valid7dRhr})`;
         updateSyncFreshnessUI();
 
-        // Tab 1: Overview — Brief, Pre-Run Calc, Readiness Strip, 7-Day Week Strip, 3 Rings, Goal Pace Bar, Last Run & Shoe Rotation
-        const briefCtx = renderBrief(runs, baseRuns, state.recovery, z2Cap, todayIso, valid7dRhr);
-        renderPreRunCalc(briefCtx);
+        // Tab 1: Overview — Brief, Readiness Strip, 7-Day Week Strip, 3 Rings, Goal Pace Bar, Last Run & Shoe Rotation
+        renderBrief(runs, baseRuns, state.recovery, z2Cap, todayIso, valid7dRhr);
         renderReadinessStrip(state.recovery, todayIso, valid7dRhr);
 
         const wkObj = effWeeks.find((w) => w.w === activeWk) || effWeeks[0];
@@ -11102,7 +10613,6 @@
           state.ytd = norm.ytd;
           state.inspector = norm.inspector;
           state.isDemo = false;
-          simLowRec = false;
           state.lastSyncTs = Date.now();
           if (typeof raw.cloud_sync_enabled === "boolean") {
             state.cloudSyncEnabled = raw.cloud_sync_enabled;
@@ -11147,7 +10657,6 @@
 
           pinnedFixedHrIdx = null;
           pinnedPmcIdx = null;
-          preRunCustomKm = null;
           saveState({ skipCloud: true });
           isSyncing = false;
           updateCloudSyncUI();
@@ -11156,7 +10665,7 @@
           if (!silent) showToast(`Synced ${norm.runs.length} runs & ${norm.recovery.length} recovery days`);
         } catch (err) {
           if (!state.runs.length && !state.recovery.length) {
-            document.getElementById("offlineMsg").textContent = `Could not reach Worker (${err.message}). Load Demo Data to preview all features.`;
+            document.getElementById("offlineMsg").textContent = `Could not reach Worker (${err.message}). Tap Sync to retry.`;
             document.getElementById("offlineBanner").classList.remove("hidden");
           }
           if (!silent) showToast(`Sync failed: ${err.message}`);
@@ -11165,24 +10674,6 @@
           icon.classList.remove("spin");
           updateSyncFreshnessUI();
         }
-      }
-
-      function loadDemoData() {
-        const norm = normalizeWorkerPayload(DEMO_PAYLOAD);
-        state.runs = norm.runs;
-        state.recovery = norm.recovery;
-        state.vo2 = norm.vo2;
-        state.ytd = norm.ytd;
-        state.inspector = norm.inspector;
-        state.isDemo = true;
-        simLowRec = false;
-        pinnedFixedHrIdx = null;
-        pinnedPmcIdx = null;
-        preRunCustomKm = null;
-        document.getElementById("offlineBanner").classList.add("hidden");
-        saveState();
-        renderAll();
-        showToast("Demo Data loaded (Nov 29 Sleep 83, DUR 6h 1m, BB 84, RHR 52, HRV 67)");
       }
 
       /* =======================================================================
@@ -11325,19 +10816,13 @@
           saveState();
           syncWorker(false);
         };
-        document.getElementById("loadDemoBtn").onclick = () => {
-          loadDemoData();
-          document.getElementById("settingsModal").classList.add("hidden");
-        };
-        document.getElementById("bannerDemoBtn").onclick = () => loadDemoData();
-
         document.getElementById("clearCacheBtn").onclick = () => {
           localStorage.removeItem(STORAGE_KEY);
           state.runs = []; state.recovery = []; state.vo2 = [...SEED_VO2];
           state.inspector = null; state.lastSyncTs = null; state.isDemo = false; state.prOverrides = {};
           state.cloudUpdatedAt = 0;
           lastCloudFp = computeCloudFingerprint(state);
-          pinnedFixedHrIdx = null; pinnedPmcIdx = null; preRunCustomKm = null;
+          pinnedFixedHrIdx = null; pinnedPmcIdx = null;
           updateCloudSyncUI();
           renderAll();
           showToast("Local cache cleared");
@@ -11357,17 +10842,6 @@
           showToast("Heart-rate calibration saved");
         };
 
-        document.getElementById("simLowRecBtn").onclick = () => {
-          simLowRec = !simLowRec;
-          renderAll();
-        };
-
-        // Pre-Run Calc Controls
-        document.getElementById("preRunToggleBtn").onclick = () => {
-          preRunOpen = !preRunOpen;
-          renderAll();
-        };
-
         // Shoe Rotation Collapsible Strip Toggle
         const shoeToggleBtn = document.getElementById("shoeToggleBtn");
         if (shoeToggleBtn) {
@@ -11376,26 +10850,6 @@
             renderAll();
           };
         }
-        const stepPreRunKm = (delta) => {
-          const strip = document.getElementById("preRunStrip");
-          const cur = preRunCustomKm != null ? preRunCustomKm : Number(strip.dataset.planKm || 6);
-          preRunCustomKm = Number(clamp(cur + delta, 1, 42.2).toFixed(1));
-          renderAll();
-        };
-        document.getElementById("preRunDecBtn").onclick = () => stepPreRunKm(-0.5);
-        document.getElementById("preRunIncBtn").onclick = () => stepPreRunKm(0.5);
-        document.querySelectorAll("#preRunPresets [data-km]").forEach((btn) => {
-          btn.onclick = () => {
-            preRunCustomKm = Number(btn.dataset.km);
-            renderAll();
-          };
-        });
-        document.getElementById("preRunResetBtn").onclick = () => {
-          preRunCustomKm = null;
-          renderAll();
-        };
-        document.getElementById("preRunHumidBtn").onclick = () => { preRunClimate = "humid"; renderAll(); };
-        document.getElementById("preRunCoolBtn").onclick  = () => { preRunClimate = "cool";  renderAll(); };
 
         // Chart Controls
         document.getElementById("zoomFocusBtn").onclick = () => { mileageZoom = "focus"; renderAll(); };
