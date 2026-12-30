@@ -14,6 +14,8 @@ All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard
 - **Unified OP-1 Rack-Module Card Headers (`index.html`, `.card-title::before`, `46661f6`)**: Added crisp 3px vertical TE-Orange indicator bars beside every card title across all 4 tabs.
 
 ### Fixed
+- **Topbar Green Accent Popover Mismatch (`index.html`, `07f004e`)**: Fixed `data-accent-pick="emerald"` → `"green"` on the quick hold-to-open topbar accent popover so tapping the green swatch properly activates `html[data-accent="green"]`.
+- **Static Security Headers (`_headers`, `07f004e`)**: Added Cloudflare `_headers` (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`) for `https://run.wanji.my/`.
 - **Last Run Strip Missing Condition Tag (`index.html`, `renderLastRunStrip`, `46661f6`)**: Displayed saved surface/weather condition tags (`Outdoor`, `Treadmill`, `Rain`, `Cool`, `Track`) alongside feel tags on the Overview Last Run strip.
 - **Story Card Share Blob Race (`index.html`, `openRunStoryCard`, `openYtdStoryCard`, `46661f6`)**: Cleared `lastStoryCardBlob` before re-rendering a new card/theme and added an instant `dataURL → Blob` fallback in the Share button so rapid theme switches never share a stale PNG.
 - **Escape Key Modal Stacking (`index.html`, `46661f6`)**: Pressing `Escape` now closes only the top-most modal (`#storyCardModal` before `#runModal`) instead of dismissing both simultaneously.
