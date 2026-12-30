@@ -4193,9 +4193,6 @@
         </div>
       </button>
 
-      <!-- Personal Bests (PB) Hardware Trophy Strip -->
-      <section id="ovPbStrip" class="pb-trophy-card tabular hidden" aria-label="Personal Bests Trophy Strip"></section>
-
       <!-- Shoe Rotation Collapsible Hardware Drawer -->
       <section id="shoeStrip" class="prerun-strip shoe-strip" aria-label="Shoe Rotation Tracker">
         <button id="shoeToggleBtn" type="button" class="prerun-toggle" aria-expanded="false" aria-controls="shoeBody">
@@ -4212,24 +4209,6 @@
           </div>
         </button>
         <div id="shoeBody" class="prerun-body hidden"></div>
-      </section>
-
-      <!-- Hardware Milestone Badges Collapsible Drawer -->
-      <section id="milestoneStrip" class="prerun-strip" aria-label="Hardware Milestone Badges">
-        <button id="milestoneToggleBtn" type="button" class="prerun-toggle" aria-expanded="false" aria-controls="milestoneBody">
-          <div class="prerun-left">
-            <span class="prerun-title ico-row">
-              <svg class="ui-ico-sm" style="color:var(--emerald);" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5L7 22l5-2.5L17 22l-1.5-8.5"/></svg>
-              Milestones
-            </span>
-            <span id="milestoneCountPill" class="pill pill-emerald tabular">0 / 8</span>
-          </div>
-          <div class="prerun-right tabular">
-            <span id="milestoneSummary">Badges &amp; Streaks</span>
-            <span class="prerun-chev" aria-hidden="true"><svg class="chev-svg" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
-          </div>
-        </button>
-        <div id="milestoneBody" class="prerun-body hidden"></div>
       </section>
 
     </main>
@@ -4445,32 +4424,6 @@
         </div>
       </div>
 
-      <!-- 12-Week Consistency Heatmap -->
-      <section class="card" aria-label="12-Week Consistency Heatmap">
-        <div class="card-head" style="margin-bottom:9px;">
-          <div>
-            <div class="card-title">12-Week Consistency Heatmap</div>
-            <div style="font-size:0.68rem; color:var(--muted); margin-top:1px;">W1–W12 × Mon–Sun · Tap any day for details or mark 🤒 Sick</div>
-          </div>
-          <span id="hmSummaryPill" class="pill pill-emerald tabular">0 logged</span>
-        </div>
-        <div id="heatmapGrid" class="hm-grid tabular"></div>
-        <div class="legend" style="margin-top:9px; margin-bottom:0;">
-          <div class="legend-grp" style="gap:8px;">
-            <span><i class="dot-sw" style="background:var(--hm-emerald);"></i>Z2</span>
-            <span><i class="dot-sw" style="background:var(--hm-amber);"></i>Drift</span>
-            <span><i class="dot-sw" style="background:var(--hm-rose);"></i>Hard</span>
-            <span><i class="dot-sw" style="background:var(--hm-purple);"></i>Speedwork</span>
-            <span><i class="dot-sw" style="background:var(--cyan-bg); border:1px dashed var(--cyan);"></i>Sick</span>
-            <span><i class="dot-sw" style="background:var(--border);"></i>Rest/Plan</span>
-          </div>
-          <span style="color:var(--te-orange); font-weight:800;">Orange ring = Today</span>
-        </div>
-        <div id="hmDetail" class="hm-detail tabular">
-          <span>Tap any square to inspect date, plan, or open logged run.</span>
-        </div>
-      </section>
-
       <!-- Monthly Wall Calendar View -->
       <section id="schedMonthCalCard" class="card" aria-label="Monthly Running Calendar">
         <div class="card-head" style="margin-bottom:9px;">
@@ -4632,7 +4585,6 @@
       <div id="rmRouteBox"></div>
       <div id="rmZones" style="margin-top:12px;"></div>
       <div id="rmSplits" style="margin-top:12px;"></div>
-      <div id="rmCompareBox"></div>
     </div>
   </div>
 
@@ -4793,25 +4745,6 @@
           <button type="button" class="accent-swatch" data-accent-pick="green" aria-label="Signal Green" aria-pressed="false" title="Signal Green" style="--sw:#15803d;"></button>
           <button type="button" class="accent-swatch" data-accent-pick="cyan" aria-label="Ice Cyan" aria-pressed="false" title="Ice Cyan" style="--sw:#0ea5e9;"></button>
         </div>
-      </div>
-
-      <!-- Worker Payload Inspector -->
-      <div class="insp-box">
-        <div class="row-between" style="margin-bottom:6px;">
-          <strong style="font-size:0.84rem; color:var(--cyan);">Worker Payload Inspector</strong>
-          <button id="copyJsonBtn" type="button" class="btn btn-sm">Copy Raw JSON</button>
-        </div>
-        <div style="font-size:0.7rem; color:var(--muted); margin-bottom:6px;">
-          Top-level keys: <span id="inspTopKeys" style="font-family:monospace; color:var(--text);">No sync yet</span>
-        </div>
-        <div style="font-size:0.7rem; color:var(--muted); margin-bottom:6px;">
-          Newest day raw keys: <span id="inspDayKeys" style="font-family:monospace; color:var(--cyan);">—</span>
-        </div>
-
-        <!-- Green / Amber / Red Mapping Status Checklist -->
-        <div id="inspChecklist" class="check-grid"></div>
-
-        <pre id="inspRawPre" class="json-pre">Tap "Save &amp; Sync" or "Load Demo Data" to inspect exact fields returned by your Worker.</pre>
       </div>
     </div>
   </div>
@@ -7984,148 +7917,6 @@
         showToast(`Restored ${fmtDate(iso)} (Sick day cleared)`);
       }
 
-      function renderConsistencyHeatmap(runs, z2Cap, maxHr, activeWk, todayIso) {
-        const grid = document.getElementById("heatmapGrid");
-        const pill = document.getElementById("hmSummaryPill");
-        const detail = document.getElementById("hmDetail");
-        const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-        const sickMap = isObj(state.sickDays) ? state.sickDays : {};
-
-        const runsByDate = new Map();
-        runs.forEach((r) => {
-          if (!runsByDate.has(r.date)) runsByDate.set(r.date, []);
-          runsByDate.get(r.date).push(r);
-        });
-
-        let totalLogged = 0, totalZ2 = 0, totalSick = 0;
-        const cells = [];
-
-        // Header row: empty corner + W1..W12
-        const effWeeks = getEffectivePlanWeeks();
-        let html = `<div></div>`;
-        effWeeks.forEach((wk) => {
-          html += `<div class="hm-wk-hdr ${wk.w === activeWk ? "active" : ""}">W${wk.w}</div>`;
-        });
-
-        // 7 day rows × 12 week columns
-        for (let dIdx = 0; dIdx < 7; dIdx++) {
-          html += `<div class="hm-day-lbl">${dayNames[dIdx]}</div>`;
-          for (let wIdx = 0; wIdx < effWeeks.length; wIdx++) {
-            const wk = effWeeks[wIdx];
-            const iso = addDays(wk.start, dIdx);
-            const dayRuns = runsByDate.get(iso) || [];
-            const plannedRow = wk.runs.find(([d]) => d === iso);
-            const planKm = plannedRow ? plannedRow[2] : null;
-            const sickInfo = sickMap[iso] || null;
-            const isToday = iso === todayIso;
-
-            let cls = "hm-slate";
-            let primaryRun = null;
-            let statusTxt = sickInfo
-              ? `🤒 Sick — ${sickInfo.summary || "Protected rest"}`
-              : planKm ? `Planned ${planKm} km` : "Rest Day";
-
-            if (dayRuns.length) {
-              // Pick primary run (prefer base run, then longest distance)
-              primaryRun = [...dayRuns].sort((a, b) => {
-                const pa = isPrExcluded(a, maxHr) ? 1 : 0;
-                const pb = isPrExcluded(b, maxHr) ? 1 : 0;
-                if (pa !== pb) return pa - pb;
-                return b.distKm - a.distKm;
-              })[0];
-              const excl = isPrExcluded(primaryRun, maxHr);
-              const band = getZoneBand(primaryRun, z2Cap, excl);
-              totalLogged++;
-              if (band.key === "target" || band.key === "none") { cls = "hm-emerald"; totalZ2++; }
-              else if (band.key === "drift") cls = "hm-amber";
-              else if (band.key === "hard") cls = "hm-rose";
-              else if (band.key === "pr") cls = "hm-purple";
-              statusTxt = `${primaryRun.distKm.toFixed(2)} km · ${fmtPace(primaryRun.paceSec)}/km${primaryRun.avgHr ? ` · ${primaryRun.avgHr} bpm` : ""} (${band.label})`;
-            } else if (sickInfo) {
-              cls = "hm-sick";
-              totalSick++;
-            }
-
-            const idx = cells.length;
-            cells.push({
-              wk: wk.w,
-              day: dayNames[dIdx],
-              iso,
-              planKm,
-              sickInfo,
-              run: primaryRun,
-              statusTxt,
-              isToday
-            });
-
-            const classes = [
-              "hm-cell",
-              cls,
-              !primaryRun && !sickInfo && planKm ? "hm-planned" : "",
-              isToday ? "hm-today" : ""
-            ].filter(Boolean).join(" ");
-
-            const tip = `W${wk.w} ${dayNames[dIdx]} (${fmtDate(iso)}): ${statusTxt}`;
-            html += `<button type="button" class="${classes}" data-hm="${idx}" title="${esc(tip)}" aria-label="${esc(tip)}"></button>`;
-          }
-        }
-
-        grid.innerHTML = html;
-        pill.textContent = `${totalLogged} logged · ${totalZ2} Z2${totalSick ? ` · ${totalSick} sick` : ""}`;
-
-        // Default detail bar to last selected day, Today, or latest logged day
-        const defaultCell = (selectedHmIso && cells.find((c) => c.iso === selectedHmIso))
-          || cells.find((c) => c.isToday)
-          || [...cells].reverse().find((c) => c.run)
-          || cells[0];
-
-        const showDetail = (c) => {
-          if (!c) return;
-          selectedHmIso = c.iso;
-          if (c.run) {
-            detail.innerHTML = `
-              <span><strong>W${c.wk} ${c.day} · ${fmtDate(c.iso)}</strong> — ${esc(c.statusTxt)}</span>
-              <button type="button" class="btn btn-sm" id="hmOpenRunBtn">Details</button>
-            `;
-            document.getElementById("hmOpenRunBtn").onclick = () => openRunModal(c.run.key);
-          } else if (c.sickInfo) {
-            detail.innerHTML = `
-              <span><strong>W${c.wk} ${c.day} · ${fmtDate(c.iso)}</strong> — ${esc(c.statusTxt)}</span>
-              <button type="button" class="btn btn-sm btn-amber" id="hmUndoSickBtn">↺ Undo Sick</button>
-            `;
-            document.getElementById("hmUndoSickBtn").onclick = () => undoSickDay(c.iso);
-          } else if (c.planKm) {
-            detail.innerHTML = `
-              <span><strong>W${c.wk} ${c.day} · ${fmtDate(c.iso)}</strong>${c.isToday ? ` <span class="c-cyan">(Today)</span>` : ""} — Planned ${c.planKm} km</span>
-              <div class="sick-actions">
-                <span style="font-size:0.65rem; font-weight:800; color:var(--muted);">🤒 Sick:</span>
-                <button type="button" class="btn btn-sm" data-hm-sick="move" title="Move to next open rest day">Move</button>
-                <button type="button" class="btn btn-sm" data-hm-sick="split" title="Split across upcoming runs (max +2 km/run)">Split (≤+2k)</button>
-                <button type="button" class="btn btn-sm btn-amber" data-hm-sick="skip" title="Drop run safely to protect recovery">Skip</button>
-              </div>
-            `;
-            detail.querySelectorAll("[data-hm-sick]").forEach((b) => {
-              b.onclick = () => markDaySick(c.iso, b.dataset.hmSick);
-            });
-          } else {
-            detail.innerHTML = `
-              <span><strong>W${c.wk} ${c.day} · ${fmtDate(c.iso)}</strong>${c.isToday ? ` <span class="c-cyan">(Today)</span>` : ""} — Rest Day</span>
-              <button type="button" class="btn btn-sm" id="hmMarkRestSickBtn">🤒 Mark Sick</button>
-            `;
-            document.getElementById("hmMarkRestSickBtn").onclick = () => markDaySick(c.iso, "rest");
-          }
-        };
-        showDetail(defaultCell);
-
-        grid.querySelectorAll("[data-hm]").forEach((btn) => {
-          const c = cells[Number(btn.dataset.hm)];
-          btn.onclick = () => {
-            showDetail(c);
-            if (c && c.run) openRunModal(c.run.key);
-          };
-        });
-      }
-
       function cloneWeekRuns(weekNum) {
         const eff = getEffectivePlanWeeks().find((w) => w.w === weekNum);
         return eff ? eff.runs.map((r) => [...r]) : [];
@@ -8241,7 +8032,6 @@
           resetAllBtn.classList.toggle("hidden", !hasOverrides);
         }
 
-        renderConsistencyHeatmap(runs, z2Cap, maxHr, activeWk, todayIso);
         renderMonthlyCalendar(runs, z2Cap, maxHr, todayIso);
 
         // Update Quick Filter Chips (All / Base / Speedwork)
@@ -8960,46 +8750,6 @@
         });
       }
 
-      function renderInspector() {
-        const insp = state.inspector;
-        const topEl = document.getElementById("inspTopKeys");
-        const dayEl = document.getElementById("inspDayKeys");
-        const grid = document.getElementById("inspChecklist");
-        const pre = document.getElementById("inspRawPre");
-
-        if (!insp) {
-          topEl.textContent = "No sync yet";
-          dayEl.textContent = "—";
-          grid.innerHTML = "";
-          pre.textContent = "Tap Save & Sync or Load Demo Data to inspect exact Worker fields.";
-          return;
-        }
-
-        topEl.textContent = insp.topKeys.length ? insp.topKeys.join(", ") : "(empty object)";
-        dayEl.textContent = insp.newestRawKeys.length ? `${insp.newestDate}: ${insp.newestRawKeys.join(", ")}` : "None detected";
-
-        const items = [
-          ["Sleep Score", insp.checks.sleep_score],
-          ["DUR (Sleep)", insp.checks.sleep_min],
-          ["Body Battery", insp.checks.body_battery],
-          ["RHR", insp.checks.resting_hr],
-          ["HRV", insp.checks.hrv],
-          ["Runs", insp.checks.runs]
-        ];
-        grid.innerHTML = items.map(([label, c]) => {
-          const pill = !c.ok ? `<span class="pill pill-rose">Missing</span>`
-            : c.warn ? `<span class="pill pill-amber">${esc(c.val)}</span>`
-            : `<span class="pill pill-emerald">${esc(c.val)}</span>`;
-          return `<div class="check-item"><div class="check-top"><span>${label}</span>${pill}</div><div class="check-src">${esc(c.src)}</div></div>`;
-        }).join("");
-
-        try {
-          pre.textContent = JSON.stringify(insp.rawSample, null, 2).slice(0, 3500);
-        } catch (e) {
-          pre.textContent = "Unable to serialize raw sample.";
-        }
-      }
-
       function updateSyncFreshnessUI() {
         const txt = isSyncing ? "Syncing…" : fmtFreshness();
         const hdr = document.getElementById("headerSyncMeta");
@@ -9300,134 +9050,6 @@
             return;
           }
           openRunModal(latest.key);
-        };
-      }
-
-      function renderMilestoneStrip(runs, ytdData, z2Cap, maxHr, effWeeks, activeWk) {
-        const strip = document.getElementById("milestoneStrip");
-        const body = document.getElementById("milestoneBody");
-        const toggleBtn = document.getElementById("milestoneToggleBtn");
-        const pillEl = document.getElementById("milestoneCountPill");
-        const sumEl = document.getElementById("milestoneSummary");
-        if (!strip || !body || !toggleBtn) return;
-
-        strip.classList.toggle("open", milestoneStripOpen);
-        body.classList.toggle("hidden", !milestoneStripOpen);
-        toggleBtn.setAttribute("aria-expanded", String(milestoneStripOpen));
-
-        const baseRuns = runs.filter((r) => !isPrExcluded(r, maxHr));
-        const ytdKm = (ytdData && Number(ytdData.total_km) > 0)
-          ? Number(ytdData.total_km)
-          : runs.reduce((s, r) => s + r.distKm, 0);
-        const longestRun = Math.max(
-          Number(ytdData?.pbs?.longest_run?.distance_km || 0),
-          ...runs.map((r) => r.distKm || 0),
-          0
-        );
-        const z2Runs = baseRuns.filter((r) => r.avgHr > 0 && r.avgHr <= z2Cap);
-        const lowDriftRuns = runs.filter((r) => r.distKm >= 5 && r.drift != null && r.drift < 5);
-        const bestFixed145 = baseRuns
-          .map((r) => calcPaceAtFixedHr(r.paceSec, r.avgHr, FIXED_HR_REF))
-          .filter((p) => p != null && p > 180)
-          .reduce((mn, p) => Math.min(mn, p), Infinity);
-        const hasNegSplit = runs.some((r) => {
-          const full = (r.splits || []).filter((s) => (s.distance_km || 1) >= 0.5 && s.pace_sec > 0);
-          if (full.length < 4) return false;
-          const mid = Math.floor(full.length / 2);
-          const avg1 = full.slice(0, mid).reduce((a, s) => a + s.pace_sec, 0) / mid;
-          const avg2 = full.slice(full.length - mid).reduce((a, s) => a + s.pace_sec, 0) / mid;
-          return avg2 < avg1 - 1;
-        });
-        const maxShoeKm = getShoes().reduce((mx, s) => Math.max(mx, getShoeStats(s, runs).totalKm), 0);
-
-        // Consecutive weeks with >= 2 runs up to activeWk
-        let wkStreak = 0;
-        for (let w = activeWk; w >= 1; w--) {
-          const wk = effWeeks.find((x) => x.w === w);
-          if (!wk) break;
-          const cnt = runs.filter((r) => r.date >= wk.start && r.date <= wk.end).length;
-          if (cnt >= 2) wkStreak++;
-          else if (w < activeWk) break;
-        }
-
-        const totalKmAll = runs.reduce((s, r) => s + r.distKm, 0);
-        const baseKmAll = baseRuns.reduce((s, r) => s + r.distKm, 0);
-        const basePctAll = totalKmAll > 0 ? Math.round((baseKmAll / totalKmAll) * 100) : 0;
-
-        const badges = [
-          {
-            name: "1,000 km Club",
-            unlocked: ytdKm >= 1000,
-            pct: clamp((ytdKm / 1000) * 100, 0, 100),
-            desc: ytdKm >= 1000 ? `${ytdKm.toFixed(0)} km YTD achieved` : `${ytdKm.toFixed(0)} / 1,000 km YTD`
-          },
-          {
-            name: "Half Marathoner",
-            unlocked: longestRun >= 21.0,
-            pct: clamp((longestRun / 21.1) * 100, 0, 100),
-            desc: longestRun >= 21.0 ? `Longest ${longestRun.toFixed(1)} km` : `Best ${longestRun.toFixed(1)} / 21.1 km`
-          },
-          {
-            name: "80/20 Disciplined",
-            unlocked: totalKmAll >= 20 && basePctAll >= 78,
-            pct: clamp((basePctAll / 80) * 100, 0, 100),
-            desc: `${basePctAll}% aerobic base split`
-          },
-          {
-            name: "Sub-6:30 @ 145",
-            unlocked: bestFixed145 <= 390,
-            pct: bestFixed145 < Infinity ? clamp(((480 - bestFixed145) / (480 - 390)) * 100, 5, 100) : 0,
-            desc: bestFixed145 < Infinity ? `Best ${fmtPace(bestFixed145)}/km @ 145` : "Log base runs with HR"
-          },
-          {
-            name: "Cardiac Control",
-            unlocked: lowDriftRuns.length >= 1,
-            pct: lowDriftRuns.length >= 1 ? 100 : 25,
-            desc: lowDriftRuns.length ? `${lowDriftRuns.length} run${lowDriftRuns.length === 1 ? "" : "s"} < 5% drift` : "Run ≥5k with < 5% drift"
-          },
-          {
-            name: "Negative Split",
-            unlocked: hasNegSplit,
-            pct: hasNegSplit ? 100 : 20,
-            desc: hasNegSplit ? "2nd half faster unlocked" : "Finish 2nd half faster"
-          },
-          {
-            name: "Week Streak",
-            unlocked: wkStreak >= 4,
-            pct: clamp((wkStreak / 4) * 100, 0, 100),
-            desc: `${wkStreak} consecutive week${wkStreak === 1 ? "" : "s"} (≥2r)`
-          },
-          {
-            name: "500 km Shoe",
-            unlocked: maxShoeKm >= 500,
-            pct: clamp((maxShoeKm / 500) * 100, 0, 100),
-            desc: `Top pair ${maxShoeKm.toFixed(0)} / 500 km`
-          }
-        ];
-
-        const unlockedCount = badges.filter((b) => b.unlocked).length;
-        if (pillEl) {
-          pillEl.textContent = `${unlockedCount} / ${badges.length}`;
-          pillEl.className = `pill ${unlockedCount >= 5 ? "pill-emerald" : "pill-cyan"} tabular`;
-        }
-        if (sumEl) {
-          sumEl.textContent = wkStreak > 0 ? `${wkStreak}w streak · ${ytdKm.toFixed(0)}k YTD` : `${unlockedCount} unlocked`;
-        }
-
-        body.innerHTML = `<div class="ms-grid tabular">${badges.map((b) => `
-          <div class="ms-badge ${b.unlocked ? "unlocked" : ""}">
-            <div class="ms-badge-top">
-              <span class="ms-badge-name">${esc(b.name)}</span>
-              <span class="ms-led" aria-hidden="true"></span>
-            </div>
-            <div class="ms-badge-desc">${esc(b.desc)}</div>
-            <div class="ms-bar"><div class="ms-bar-fill" style="width:${b.pct.toFixed(0)}%;"></div></div>
-          </div>
-        `).join("")}</div>`;
-
-        toggleBtn.onclick = () => {
-          milestoneStripOpen = !milestoneStripOpen;
-          renderMilestoneStrip(runs, ytdData, z2Cap, maxHr, effWeeks, activeWk);
         };
       }
 
@@ -10046,73 +9668,15 @@
           };
         }
 
-        // Personal Bests (PB) Hardware Trophy Strip on Overview
-        const pbStripEl = document.getElementById("ovPbStrip");
-        if (pbStripEl) {
-          const rawPbs = isObj(ytdData && ytdData.pbs) ? ytdData.pbs : null;
-          const bestEfRun = baseRuns.filter((r) => r.ef > 0).reduce((best, r) => (!best || r.ef > best.ef ? r : best), null);
-          const longestFallback = runs.reduce((best, r) => (!best || r.distKm > best.distKm ? r : best), null);
-          const trophyTiles = [];
-          if (rawPbs && isObj(rawPbs.fastest_5k)) {
-            const p = rawPbs.fastest_5k;
-            trophyTiles.push({ lbl: "5K PB", val: fmtTimeSec(p.est_time_s || p.duration_s), sub: `${fmtPace(p.pace_sec)}/km`, col: "var(--te-orange)", star: Boolean(p.is_pr), action: "ytd" });
-          }
-          if (rawPbs && isObj(rawPbs.fastest_10k)) {
-            const p = rawPbs.fastest_10k;
-            trophyTiles.push({ lbl: "10K PB", val: fmtTimeSec(p.est_time_s || p.duration_s), sub: `${fmtPace(p.pace_sec)}/km`, col: "var(--emerald)", star: Boolean(p.is_pr), action: "ytd" });
-          }
-          if (rawPbs && isObj(rawPbs.longest_run)) {
-            const p = rawPbs.longest_run;
-            trophyTiles.push({ lbl: "Longest", val: `${Number(p.distance_km || 0).toFixed(1)}k`, sub: p.date ? fmtDate(p.date) : "YTD Best", col: "var(--cyan)", star: Boolean(p.is_pr), action: "ytd" });
-          } else if (longestFallback) {
-            trophyTiles.push({ lbl: "Longest", val: `${longestFallback.distKm.toFixed(1)}k`, sub: fmtDate(longestFallback.date), col: "var(--cyan)", star: false, runKey: longestFallback.key });
-          }
-          if (bestEfRun) {
-            trophyTiles.push({ lbl: "Best EF", val: bestEfRun.ef.toFixed(2), sub: `${fmtPace(bestEfRun.paceSec)} @ ${bestEfRun.avgHr}`, col: "var(--purple)", star: true, runKey: bestEfRun.key });
-          }
-
-          if (trophyTiles.length >= 2) {
-            pbStripEl.classList.remove("hidden");
-            pbStripEl.innerHTML = `
-              <div class="pb-trophy-head">
-                <span class="pb-trophy-title"><span class="ytd-pbs-dot" aria-hidden="true"></span>Personal Bests · ${curYr}</span>
-                <span style="font-family:var(--font-mono); font-size:0.58rem; font-weight:800; color:var(--muted);">TAP TO INSPECT</span>
-              </div>
-              <div class="pb-trophy-grid">
-                ${trophyTiles.slice(0, 4).map((t, i) => `
-                  <button type="button" class="pb-trophy-tile" data-pbt="${i}">
-                    <div class="pb-trophy-k"><span>${esc(t.lbl)}</span>${t.star ? `<span class="ytd-pb-star" aria-label="Record">★</span>` : ""}</div>
-                    <div class="pb-trophy-v" style="color:${t.col};">${esc(t.val)}</div>
-                    <div class="pb-trophy-s">${esc(t.sub)}</div>
-                  </button>`).join("")}
-              </div>`;
-            pbStripEl.querySelectorAll("[data-pbt]").forEach((btn) => {
-              const t = trophyTiles[Number(btn.dataset.pbt)];
-              btn.onclick = () => {
-                if (t && t.runKey) openRunModal(t.runKey);
-                else if (ytdBtn) {
-                  ytdDrawerOpen = true;
-                  renderAll();
-                  ytdBtn.scrollIntoView({ behavior: "smooth", block: "center" });
-                }
-              };
-            });
-          } else {
-            pbStripEl.classList.add("hidden");
-          }
-        }
-
         renderGoalPaceStrip(baseRuns, goalSec, goalLbl);
         renderLastRunStrip(runs, z2Cap, maxHr);
         renderShoeStrip(runs);
-        renderMilestoneStrip(runs, ytdData, z2Cap, maxHr, effWeeks, activeWk);
         if (runs.length > 0) hasAnimatedOverview = true;
 
-        // Tabs 2, 3, 4 & Inspector
+        // Tabs 2, 3 & 4
         renderCharts(runs, baseRuns, planRuns, z2Cap, maxHr, activeWk, valid7dRhr, todayIso);
         renderSchedule(runs, planRuns, z2Cap, maxHr, activeWk, todayIso);
         renderRecoveryTab(state.recovery, todayIso, valid7dRhr);
-        renderInspector();
       }
 
       /* =======================================================================
@@ -10493,7 +10057,6 @@
         }
 
         renderRunRouteBox(run, z2Cap, excl);
-        renderRunCompareBox(run, z2Cap);
         document.getElementById("runModal").classList.remove("hidden");
       }
 
@@ -11418,96 +10981,6 @@
         document.getElementById("storyCardModal").classList.remove("hidden");
       }
 
-      function renderRunCompareBox(run, z2Cap) {
-        const wrap = document.getElementById("rmCompareBox");
-        if (!wrap) return;
-        const others = state.runs
-          .filter((r) => r.key !== run.key && r.distKm > 0 && r.paceSec > 0)
-          .sort((a, b) => b.date.localeCompare(a.date));
-        if (!others.length) {
-          wrap.innerHTML = "";
-          return;
-        }
-
-        const similar = others.filter((r) => Math.abs(r.distKm - run.distKm) / Math.max(1, run.distKm) <= 0.25);
-        if (!rmCompareKey || rmCompareKey === run.key || !others.some((r) => r.key === rmCompareKey)) {
-          rmCompareKey = (similar[0] || others[0]).key;
-        }
-        const ghost = others.find((r) => r.key === rmCompareKey) || others[0];
-
-        const dPace = Math.round(run.paceSec - ghost.paceSec);
-        const paceTxt = dPace === 0 ? "Same" : `${dPace < 0 ? "−" : "+"}${Math.abs(dPace)}s/km`;
-        const paceCls = dPace < -1 ? "c-emerald" : dPace > 1 ? "c-amber" : "";
-
-        const hasBothHr = run.avgHr > 0 && ghost.avgHr > 0;
-        const dHr = hasBothHr ? Math.round(run.avgHr - ghost.avgHr) : null;
-        const hrTxt = dHr == null ? "—" : dHr === 0 ? "Same" : `${dHr < 0 ? "−" : "+"}${Math.abs(dHr)} bpm`;
-        const hrCls = dHr == null ? "" : dHr < 0 ? "c-emerald" : dHr > 2 ? "c-amber" : "";
-
-        const hasBothEf = run.ef > 0 && ghost.ef > 0;
-        const dEf = hasBothEf ? (run.ef - ghost.ef) : null;
-        const efTxt = dEf == null ? "—" : `${dEf >= 0 ? "+" : "−"}${Math.abs(dEf).toFixed(2)}`;
-        const efCls = dEf == null ? "" : dEf > 0.005 ? "c-emerald" : dEf < -0.005 ? "c-amber" : "";
-
-        const spA = (run.splits || []).filter((s) => (s.distance_km || 1) >= 0.5 && s.pace_sec > 0);
-        const spB = (ghost.splits || []).filter((s) => (s.distance_km || 1) >= 0.5 && s.pace_sec > 0);
-        const commonKms = Math.min(spA.length, spB.length, 10);
-
-        const splitsTableHtml = commonKms >= 2 ? `
-          <table class="rm-cmp-splits">
-            <thead>
-              <tr><th>KM</th><th>This Run</th><th>Ghost</th><th>Delta</th></tr>
-            </thead>
-            <tbody>
-              ${Array.from({ length: commonKms }, (_, i) => {
-                const a = spA[i], b = spB[i];
-                const dp = Math.round(a.pace_sec - b.pace_sec);
-                const dpCls = dp <= -2 ? "c-emerald" : dp >= 2 ? "c-amber" : "";
-                const dpTxt = dp === 0 ? "0s" : `${dp < 0 ? "−" : "+"}${Math.abs(dp)}s`;
-                return `<tr>
-                  <td style="font-weight:800; color:var(--muted);">K${i + 1}</td>
-                  <td>${fmtPace(a.pace_sec)}${a.avg_hr ? ` <span style="color:var(--muted);">(${a.avg_hr})</span>` : ""}</td>
-                  <td style="color:var(--muted);">${fmtPace(b.pace_sec)}${b.avg_hr ? ` (${b.avg_hr})` : ""}</td>
-                  <td class="${dpCls}" style="font-weight:800;">${dpTxt}</td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>` : "";
-
-        wrap.innerHTML = `
-          <div class="rm-cmp-card tabular">
-            <div class="rm-cmp-head">
-              <span class="rm-route-title">Ghost Pacer · Compare</span>
-              <select id="rmCompareSel" class="rm-cmp-select" aria-label="Compare with run">
-                ${others.slice(0, 25).map((r) => `<option value="${esc(r.key)}" ${r.key === ghost.key ? "selected" : ""}>${fmtDate(r.date)} · ${r.distKm.toFixed(1)}k (${fmtPace(r.paceSec)})</option>`).join("")}
-              </select>
-            </div>
-            <div class="rm-cmp-deltas">
-              <div class="rm-cmp-tile">
-                <div class="rm-cmp-lbl">Pace Δ</div>
-                <div class="rm-cmp-val ${paceCls}">${paceTxt}</div>
-              </div>
-              <div class="rm-cmp-tile">
-                <div class="rm-cmp-lbl">Avg HR Δ</div>
-                <div class="rm-cmp-val ${hrCls}">${hrTxt}</div>
-              </div>
-              <div class="rm-cmp-tile">
-                <div class="rm-cmp-lbl">EF Δ</div>
-                <div class="rm-cmp-val ${efCls}">${efTxt}</div>
-              </div>
-            </div>
-            ${splitsTableHtml}
-          </div>`;
-
-        const sel = document.getElementById("rmCompareSel");
-        if (sel) {
-          sel.onchange = () => {
-            rmCompareKey = sel.value;
-            renderRunCompareBox(run, z2Cap);
-          };
-        }
-      }
-
       /* =======================================================================
          SETTINGS LOCK MODAL (#lockModal — POST /verify-admin with X-Admin-Pin)
          ======================================================================= */
@@ -11519,7 +10992,6 @@
         if (FORCE_READONLY_VIEW || !isOwnerUnlocked()) return;
         syncSettingsInputs();
         updateCloudSyncUI();
-        renderInspector();
         document.getElementById("settingsModal").classList.remove("hidden");
       }
 
@@ -11713,23 +11185,6 @@
         showToast("Demo Data loaded (Nov 29 Sleep 83, DUR 6h 1m, BB 84, RHR 52, HRV 67)");
       }
 
-      function copyRawJsonSample() {
-        const text = state.inspector ? JSON.stringify(state.inspector.rawSample, null, 2) : "{}";
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand("copy");
-          showToast("Raw JSON sample copied to clipboard");
-        } catch (e) {
-          showToast("Copy failed — select text inside inspector");
-        }
-        document.body.removeChild(ta);
-      }
-
       /* =======================================================================
          NAVIGATION & EVENT BINDINGS
          ======================================================================= */
@@ -11901,8 +11356,6 @@
           renderAll();
           showToast("Heart-rate calibration saved");
         };
-
-        document.getElementById("copyJsonBtn").onclick = copyRawJsonSample;
 
         document.getElementById("simLowRecBtn").onclick = () => {
           simLowRec = !simLowRec;
