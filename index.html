@@ -3603,6 +3603,92 @@
       flex-shrink: 0;
       opacity: 0.92;
     }
+
+    /* =========================================================================
+       V12: 2026 YEAR ARCHIVE SWITCHER & AUTO WEEKLY COACH DEBRIEF
+       ========================================================================= */
+    .ytd-yr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .ytd-yr-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .ytd-yr-tab {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .ytd-yr-tab.active {
+      background: var(--recess);
+      color: var(--te-orange);
+      box-shadow: inset 0 1px 0 var(--inset-hi);
+    }
+    .ytd-arch-badge {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--emerald-hi);
+    }
+
+    /* Auto Weekly Coach Debrief inside Schedule week cards */
+    .wk-debrief-box {
+      margin: 10px 10px 8px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--recess);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--te-orange);
+    }
+    .wk-debrief-box.is-strong { border-left-color: var(--emerald); }
+    .wk-debrief-box.is-warn   { border-left-color: var(--amber); }
+    .wk-debrief-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .wk-debrief-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .wk-debrief-cue {
+      font-size: 0.70rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      line-height: 1.38;
+    }
   </style>
 </head>
 <body>
@@ -5742,7 +5828,8 @@
           activeBlock: isObj(st.activeBlock) ? st.activeBlock : null,
           blockArchives: Array.isArray(st.blockArchives) ? st.blockArchives : [],
           raceTarget: isObj(st.raceTarget) ? st.raceTarget : null,
-          annualGoalKm: Number.isFinite(Number(st.annualGoalKm)) && Number(st.annualGoalKm) > 0 ? Number(st.annualGoalKm) : 1000
+          annualGoalKm: Number.isFinite(Number(st.annualGoalKm)) && Number(st.annualGoalKm) > 0 ? Number(st.annualGoalKm) : 1000,
+          ytdArchives: isObj(st.ytdArchives) ? st.ytdArchives : {}
         };
       }
 
@@ -5776,6 +5863,16 @@
         if (cs.raceTarget === null || isObj(cs.raceTarget)) state.raceTarget = cs.raceTarget;
         if (Number.isFinite(Number(cs.annualGoalKm)) && Number(cs.annualGoalKm) > 0) {
           state.annualGoalKm = Number(cs.annualGoalKm);
+        }
+        if (isObj(cs.ytdArchives)) {
+          if (!isObj(state.ytdArchives)) state.ytdArchives = {};
+          for (const [yk, yv] of Object.entries(cs.ytdArchives)) {
+            if (!isObj(yv) || !Number(yv.total_km)) continue;
+            const cur = state.ytdArchives[yk];
+            if (!cur || Number(yv.total_km) >= Number(cur.total_km || 0)) {
+              state.ytdArchives[yk] = yv;
+            }
+          }
         }
         state.cloudUpdatedAt = Number(cs.updatedAt) > 0 ? Number(cs.updatedAt) : Date.now();
         lastCloudFp = computeCloudFingerprint(state);
@@ -7867,6 +7964,76 @@
               </div>
             </div>` : "";
 
+          // Auto Weekly Coach Debrief (for completed & active weeks with >= 2 runs)
+          let debriefHtml = "";
+          if (!isBase && !isFiltered && wkRuns.length >= 2) {
+            const wkBase = wkRuns.filter((r) => !isPrExcluded(r, maxHr) && r.avgHr > 0);
+            const wkZ2Hit = wkBase.filter((r) => r.avgHr <= z2Cap).length;
+            const wkZ2Pct = wkBase.length ? Math.round((wkZ2Hit / wkBase.length) * 100) : null;
+            const wkP145List = wkBase.map((r) => calcPaceAtFixedHr(r.paceSec, r.avgHr, FIXED_HR_REF)).filter((p) => p != null && p > 180 && p < 900);
+            const wkP145 = wkP145List.length ? Math.round(wkP145List.reduce((s, p) => s + p, 0) / wkP145List.length) : null;
+            const wkDriftList = wkBase.map((r) => r.drift).filter((d) => Number.isFinite(d));
+            const wkDrift = wkDriftList.length ? (wkDriftList.reduce((s, d) => s + d, 0) / wkDriftList.length) : null;
+
+            // Previous week comparison
+            const prevStart = addDays(wk.start, -7);
+            const prevEnd = addDays(wk.start, -1);
+            const prevRuns = runs.filter((r) => r.date >= prevStart && r.date <= prevEnd);
+            const prevKm = prevRuns.reduce((s, r) => s + r.distKm, 0);
+            const prevBase = prevRuns.filter((r) => !isPrExcluded(r, maxHr) && r.avgHr > 0);
+            const prevP145List = prevBase.map((r) => calcPaceAtFixedHr(r.paceSec, r.avgHr, FIXED_HR_REF)).filter((p) => p != null && p > 180 && p < 900);
+            const prevP145 = prevP145List.length ? Math.round(prevP145List.reduce((s, p) => s + p, 0) / prevP145List.length) : null;
+
+            const volDeltaPct = prevKm > 0 ? Math.round(((wkKm - prevKm) / prevKm) * 100) : null;
+            const p145Delta = (wkP145 != null && prevP145 != null) ? (wkP145 - prevP145) : null;
+
+            const chips = [];
+            if (volDeltaPct != null) {
+              chips.push(`<span class="${volDeltaPct >= 0 ? "c-emerald" : ""}">Vol ${volDeltaPct >= 0 ? "+" : ""}${volDeltaPct}% vs W${wk.w - 1}</span>`);
+            } else {
+              chips.push(`<span>Vol ${wkKm.toFixed(1)}/${wk.km}k</span>`);
+            }
+            if (wkP145 != null) {
+              const pDeltaTxt = p145Delta != null && Math.abs(p145Delta) >= 1 ? ` (${p145Delta < 0 ? "−" : "+"}${Math.abs(p145Delta)}s)` : "";
+              chips.push(`<span class="${p145Delta != null && p145Delta < 0 ? "c-emerald" : "c-cyan"}">@145 ${fmtPace(wkP145)}${pDeltaTxt}</span>`);
+            }
+            if (wkZ2Pct != null) {
+              chips.push(`<span class="${wkZ2Pct >= 75 ? "c-emerald" : wkZ2Pct >= 55 ? "c-amber" : "c-rose"}">Z2 ${wkZ2Pct}%</span>`);
+            }
+            if (wkDrift != null) {
+              chips.push(`<span class="${wkDrift <= 5 ? "c-emerald" : "c-amber"}">Drift ${wkDrift >= 0 ? "+" : ""}${wkDrift.toFixed(1)}%</span>`);
+            }
+
+            let cue = "Keep easy days strictly conversational to stack aerobic volume cleanly.";
+            let boxTone = "";
+            if (wkZ2Pct != null && wkZ2Pct < 65) {
+              cue = `Z2 purity dipped to ${wkZ2Pct}%. Slow easy runs by 10–15s/km next week to lock HR under ${z2Cap} bpm.`;
+              boxTone = "is-warn";
+            } else if (wkDrift != null && wkDrift > 6.5) {
+              cue = `Avg cardiac drift was +${wkDrift.toFixed(1)}% — hydrate earlier and ease the opening 2 km.`;
+              boxTone = "is-warn";
+            } else if (volDeltaPct != null && volDeltaPct > 18) {
+              cue = `Volume jumped +${volDeltaPct}% over W${wk.w - 1}. Prioritize sleep & keep next week's opening run light.`;
+              boxTone = "is-warn";
+            } else if (p145Delta != null && p145Delta <= -3 && (wkZ2Pct == null || wkZ2Pct >= 75)) {
+              cue = `Strong aerobic adaptation — ${Math.abs(p145Delta)}s/km faster at 145 bpm while keeping Z2 locked.`;
+              boxTone = "is-strong";
+            } else if (wkKm >= wk.km && (wkZ2Pct == null || wkZ2Pct >= 75)) {
+              cue = `Week ${wk.w} target hit with clean Zone 2 control — ready to carry momentum into W${Math.min(12, wk.w + 1)}.`;
+              boxTone = "is-strong";
+            }
+
+            debriefHtml = `
+              <div class="wk-debrief-box ${boxTone} tabular">
+                <div class="wk-debrief-head">
+                  <span>● Coach Debrief · W${wk.w}</span>
+                  <span>${isPast ? "Completed" : "In Progress"}</span>
+                </div>
+                <div class="wk-debrief-metrics">${chips.join("")}</div>
+                <div class="wk-debrief-cue">${cue}</div>
+              </div>`;
+          }
+
           return `
             <details class="wk-card ${isActive ? "active-wk" : ""} ${isPast && !isFiltered ? "past-wk" : ""}" ${isActive || isFiltered || (editPlanMode && !isBase) || (sickPickerIso && sickPickerIso >= wk.start && sickPickerIso <= wk.end) ? "open" : ""}>
               <summary>
@@ -7885,6 +8052,7 @@
               </summary>
               <div class="wk-body">
                 ${editorHtml}
+                ${debriefHtml}
                 <div class="table-wrap">
                   <table class="tabular sched-wk-table">
                     <thead><tr><th>Day</th><th>Date</th><th>Plan</th><th>Actual</th><th>Pace</th><th>HR / Zone</th></tr></thead>
@@ -9196,6 +9364,52 @@
             ytdDrawer.classList.toggle("hidden", !ytdDrawerOpen);
             if (!ytdDrawerOpen) return;
 
+            const archMap = isObj(state.ytdArchives) ? state.ytdArchives : {};
+            const availYrs = [...new Set([curYrNum, ...Object.keys(archMap).map(Number).filter((n) => n >= 2024 && Number.isFinite(n))])].sort((a, b) => b - a);
+            if (!window.__selectedYtdYr || !availYrs.includes(window.__selectedYtdYr)) {
+              window.__selectedYtdYr = curYrNum;
+            }
+            const viewYrNum = window.__selectedYtdYr;
+            const viewYrStr = String(viewYrNum);
+            const isArchView = viewYrNum !== curYrNum;
+            const viewSrc = isArchView ? archMap[viewYrStr] : ytdData;
+            const viewMoMap = new Map((viewSrc && Array.isArray(viewSrc.monthly) ? viewSrc.monthly : []).map((m) => [m.month, m]));
+
+            const vKm = isArchView ? Number((viewSrc && viewSrc.total_km) || 0) : ytdKm;
+            const vCnt = isArchView ? Number((viewSrc && viewSrc.run_count) || 0) : ytdCount;
+            const vDurS = isArchView ? Number((viewSrc && viewSrc.total_duration_s) || 0) : ytdDurS;
+            const vMonths12 = isArchView ? MONTH_NAMES.map((abbr, idx) => {
+              const mk = `${viewYrStr}-${String(idx + 1).padStart(2, "0")}`;
+              const hit = viewMoMap.get(mk);
+              return { idx, abbr, mk, km: hit ? Number(hit.km || 0) : 0, runs: hit ? Number(hit.runs || 0) : 0, isCur: false, isFuture: false };
+            }) : months12;
+            const vMaxMoKm = Math.max(1, ...vMonths12.map((m) => m.km));
+            const vPeakMo = vMonths12.filter((m) => !m.isFuture).reduce((best, m) => (m.km > best.km ? m : best), { abbr: "—", km: 0 });
+            const vMoAvgKm = vKm / (isArchView ? 12 : elapsedMos);
+            const vHrsTot = vDurS > 0 ? `${Math.floor(vDurS / 3600)}h ${Math.round((vDurS % 3600) / 60)}m` : null;
+
+            const buildPbsFrom = (rp) => {
+              const arr = [];
+              if (!isObj(rp)) return arr;
+              const mkD = (p, extra) => [p.date ? fmtDate(p.date) : null, p.name || null, extra || null, p.avg_hr ? `${p.avg_hr} bpm avg` : null].filter(Boolean).join(" · ");
+              if (isObj(rp.fastest_5k)) arr.push({ id: "5k", lbl: "5K PB", val: fmtTimeSec(rp.fastest_5k.est_time_s || rp.fastest_5k.duration_s), sub: `${fmtPace(rp.fastest_5k.pace_sec)}/km`, pr: Boolean(rp.fastest_5k.is_pr), color: "var(--te-orange)", detail: mkD(rp.fastest_5k, rp.fastest_5k.distance_km ? `${Number(rp.fastest_5k.distance_km).toFixed(2)} km` : null) });
+              if (isObj(rp.fastest_10k)) arr.push({ id: "10k", lbl: "10K PB", val: fmtTimeSec(rp.fastest_10k.est_time_s || rp.fastest_10k.duration_s), sub: `${fmtPace(rp.fastest_10k.pace_sec)}/km`, pr: Boolean(rp.fastest_10k.is_pr), color: "var(--emerald)", detail: mkD(rp.fastest_10k, rp.fastest_10k.distance_km ? `${Number(rp.fastest_10k.distance_km).toFixed(2)} km` : null) });
+              if (isObj(rp.fastest_hm)) arr.push({ id: "hm", lbl: "Half M", val: fmtTimeSec(rp.fastest_hm.est_time_s || rp.fastest_hm.duration_s), sub: `${fmtPace(rp.fastest_hm.pace_sec)}/km`, pr: Boolean(rp.fastest_hm.is_pr), color: "var(--cyan)", detail: mkD(rp.fastest_hm, rp.fastest_hm.distance_km ? `${Number(rp.fastest_hm.distance_km).toFixed(2)} km` : null) });
+              if (isObj(rp.fastest_1k)) arr.push({ id: "1k", lbl: "Fast 1K", val: fmtPace(rp.fastest_1k.pace_sec || rp.fastest_1k.est_time_s), sub: rp.fastest_1k.from_split ? "/km split" : "/km pace", pr: Boolean(rp.fastest_1k.is_pr), color: "var(--purple)", detail: mkD(rp.fastest_1k, rp.fastest_1k.from_split ? "Fastest full km .FIT split" : null) });
+              if (isObj(rp.longest_run)) arr.push({ id: "lng", lbl: "Longest", val: `${Number(rp.longest_run.distance_km || 0).toFixed(1)} km`, sub: rp.longest_run.duration_s ? fmtTimeSec(rp.longest_run.duration_s) : `${fmtPace(rp.longest_run.pace_sec)}/km`, pr: Boolean(rp.longest_run.is_pr), color: "var(--te-orange)", detail: mkD(rp.longest_run, rp.longest_run.pace_sec ? `${fmtPace(rp.longest_run.pace_sec)}/km` : null) });
+              return arr;
+            };
+            const vPbCards = isArchView ? buildPbsFrom(viewSrc && viewSrc.pbs) : pbCards;
+
+            const hasArchForCur = Boolean(archMap[curYr]);
+            const yrSwitcherHtml = `
+              <div class="ytd-yr-row">
+                <div class="ytd-yr-tabs" role="tablist" aria-label="Select Year">
+                  ${availYrs.map((y) => `<button type="button" class="ytd-yr-tab ${y === viewYrNum ? "active" : ""}" data-ytd-yr="${y}">${y}${y === curYrNum ? " Live" : " Archive"}</button>`).join("")}
+                </div>
+                <span class="ytd-arch-badge">${isArchView ? `${vKm.toFixed(1)} km · ${vCnt} runs` : (hasArchForCur ? `✓ ${curYr} Archived` : "Auto-Archives")}</span>
+              </div>`;
+
             const deltaCls = remGoalKm <= 0 ? "c-emerald" : paceDeltaKm >= 0 ? "c-emerald" : "c-amber";
             const deltaTxt = remGoalKm <= 0
               ? `✓ ${curYr} GOAL HIT (+${(ytdKm - annualGoalKm).toFixed(1)} km)`
@@ -9204,7 +9418,7 @@
               ? `${Math.round((ytdKm / annualGoalKm) * 100)}%`
               : `${remGoalKm.toFixed(0)}k left · ~${(remGoalKm / daysLeftYr).toFixed(1)}k/d`;
 
-            const goalEditorHtml = window.__ytdGoalEditing ? `
+            const goalEditorHtml = (!isArchView && window.__ytdGoalEditing) ? `
               <div class="ytd-goal-editor">
                 <div class="ytd-goal-presets">
                   ${[800, 1000, 1200, 1500].map((v) => `<button type="button" class="ytd-goal-preset ${annualGoalKm === v ? "active" : ""}" data-yg-pre="${v}">${v.toLocaleString()} km</button>`).join("")}
@@ -9216,7 +9430,17 @@
                 </div>
               </div>` : "";
 
-            const goalBoxHtml = `
+            const goalBoxHtml = isArchView ? `
+              <div class="ytd-goal-box">
+                <div class="ytd-goal-head">
+                  <span class="ytd-goal-title">${viewYrStr} Final Archive · ${vKm.toFixed(1)} km</span>
+                  <span class="ytd-arch-badge">${vCnt} runs${vHrsTot ? ` · ${vHrsTot}` : ""}</span>
+                </div>
+                <div class="ytd-goal-meta" style="margin-top:2px;">
+                  <span>Locked snapshot preserved across years</span>
+                  <span>Avg ${(vCnt > 0 ? vKm / vCnt : 0).toFixed(1)}k/run</span>
+                </div>
+              </div>` : `
               <div class="ytd-goal-box">
                 <div class="ytd-goal-head">
                   <span class="ytd-goal-title">${curYr} Goal · ${annualGoalKm.toLocaleString()} km (${Math.round((ytdKm / annualGoalKm) * 100)}%)</span>
@@ -9234,22 +9458,22 @@
               </div>`;
 
             let pbsHtml = "";
-            if (pbCards.length) {
-              if (!activeYtdPbId || !pbCards.some((c) => c.id === activeYtdPbId)) {
-                activeYtdPbId = pbCards[0].id;
+            if (vPbCards.length) {
+              if (!activeYtdPbId || !vPbCards.some((c) => c.id === activeYtdPbId)) {
+                activeYtdPbId = vPbCards[0].id;
               }
-              const selPb = pbCards.find((c) => c.id === activeYtdPbId) || pbCards[0];
-              const oddLast = pbCards.length % 2 === 1;
-              const anyPr = pbCards.some((c) => c.pr);
+              const selPb = vPbCards.find((c) => c.id === activeYtdPbId) || vPbCards[0];
+              const oddLast = vPbCards.length % 2 === 1;
+              const anyPr = vPbCards.some((c) => c.pr);
               pbsHtml = `
                 <div class="ytd-pbs-sec">
                   <div class="ytd-pbs-head">
-                    <span class="ytd-pbs-title"><span class="ytd-pbs-dot" aria-hidden="true"></span>${curYr} Personal Bests</span>
-                    <span>${anyPr ? "Garmin PR ★" : "YTD Best"}</span>
+                    <span class="ytd-pbs-title"><span class="ytd-pbs-dot" aria-hidden="true"></span>${viewYrStr} Personal Bests</span>
+                    <span>${anyPr ? "Garmin PR ★" : "Year Best"}</span>
                   </div>
                   <div class="ytd-pbs-grid">
-                    ${pbCards.map((p, idx) => `
-                      <button type="button" class="ytd-pb-tile ${p.id === selPb.id ? "active" : ""} ${oddLast && idx === pbCards.length - 1 ? "span-full-sm" : ""}" data-ytd-pb="${esc(p.id)}">
+                    ${vPbCards.map((p, idx) => `
+                      <button type="button" class="ytd-pb-tile ${p.id === selPb.id ? "active" : ""} ${oddLast && idx === vPbCards.length - 1 ? "span-full-sm" : ""}" data-ytd-pb="${esc(p.id)}">
                         <div class="ytd-pb-k"><span>${esc(p.lbl)}</span>${p.pr ? `<span class="ytd-pb-star" aria-label="Garmin PR">★</span>` : ""}</div>
                         <div class="ytd-pb-v" style="color:${p.color};">${esc(p.val)}</div>
                         <div class="ytd-pb-s">${esc(p.sub)}</div>
@@ -9259,13 +9483,13 @@
                 </div>`;
             }
 
-            ytdDrawer.innerHTML = `${goalBoxHtml}
+            ytdDrawer.innerHTML = `${yrSwitcherHtml}${goalBoxHtml}
               <div class="ytd-bars">
-                ${months12.map((m) => {
-                  const hPx = m.km > 0 ? Math.max(4, Math.round((m.km / maxMoKm) * 40)) : 2;
+                ${vMonths12.map((m) => {
+                  const hPx = m.km > 0 ? Math.max(4, Math.round((m.km / vMaxMoKm) * 40)) : 2;
                   const numTxt = m.km >= 10 ? Math.round(m.km) : m.km > 0 ? m.km.toFixed(0) : "";
-                  const isPeak = peakMo.km > 0 && m.abbr === peakMo.abbr && !m.isFuture;
-                  return `<div class="ytd-col" title="${m.abbr} ${curYr}: ${m.km.toFixed(1)} km (${m.runs} runs)${isPeak ? " · Peak Month" : ""}">
+                  const isPeak = vPeakMo.km > 0 && m.abbr === vPeakMo.abbr && !m.isFuture;
+                  return `<div class="ytd-col" title="${m.abbr} ${viewYrStr}: ${m.km.toFixed(1)} km (${m.runs} runs)${isPeak ? " · Peak Month" : ""}">
                     <span class="ytd-bar-num ${m.isCur || isPeak ? "cur" : ""}">${numTxt}</span>
                     <div class="ytd-bar ${isPeak ? "peak" : m.isCur ? "cur" : m.km <= 0 ? "zero" : ""}" style="height:${hPx}px;"></div>
                     <span class="ytd-bar-mo ${m.isCur || isPeak ? "cur" : ""}">${m.abbr[0]}</span>
@@ -9273,14 +9497,21 @@
                 }).join("")}
               </div>
               <div class="ytd-drawer-foot">
-                <span>${peakMo.km > 0 ? `Peak: ${peakMo.abbr} ${peakMo.km.toFixed(1)} km` : "No runs yet"}</span>
-                <span>Avg ${moAvgKm.toFixed(1)} km/mo${hrsTot ? ` · ${hrsTot}` : ""}</span>
+                <span>${vPeakMo.km > 0 ? `Peak: ${vPeakMo.abbr} ${vPeakMo.km.toFixed(1)} km` : "No runs yet"}</span>
+                <span>Avg ${vMoAvgKm.toFixed(1)} km/mo${vHrsTot ? ` · ${vHrsTot}` : ""}</span>
               </div>${pbsHtml}
               <button id="ytdShareCardBtn" type="button" class="ytd-share-btn">
                 <svg class="ui-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 15l3-3 2.5 2.5L16 12l2 2"/><circle cx="9.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/></svg>
-                <span>Share ${curYr} Recap Story Card</span>
+                <span>Share ${viewYrStr} Recap Story Card</span>
               </button>`;
 
+            ytdDrawer.querySelectorAll("[data-ytd-yr]").forEach((btn) => {
+              btn.onclick = () => {
+                window.__selectedYtdYr = Number(btn.dataset.ytdYr);
+                window.__ytdGoalEditing = false;
+                renderYtdDrawer();
+              };
+            });
             const editGoalBtn = document.getElementById("ytdGoalEditBtn");
             if (editGoalBtn) {
               editGoalBtn.onclick = () => {
@@ -9326,7 +9557,7 @@
             });
             const ytdShareBtn = document.getElementById("ytdShareCardBtn");
             if (ytdShareBtn) {
-              ytdShareBtn.onclick = () => openYtdStoryCard({ curYr, ytdKm, ytdCount, ytdDurS, months12, peakMo, pbCards });
+              ytdShareBtn.onclick = () => openYtdStoryCard({ curYr: viewYrStr, ytdKm: vKm, ytdCount: vCnt, ytdDurS: vDurS, months12: vMonths12, peakMo: vPeakMo, pbCards: vPbCards });
             }
           };
           renderYtdDrawer();
@@ -10938,6 +11169,29 @@
             }
           } else if (state.cloudSyncEnabled && getSavedCloudPin() && Number(state.cloudUpdatedAt || 0) > 0) {
             shouldAutoPushCloud = true;
+          }
+
+          // Auto-archive live YTD snapshot (e.g. preserves full 2026 stats & PBs before Jan 1, 2027 rollover)
+          if (isObj(norm.ytd) && Number(norm.ytd.year) >= 2024 && Number(norm.ytd.total_km || 0) > 0) {
+            if (!isObj(state.ytdArchives)) state.ytdArchives = {};
+            const yKey = String(norm.ytd.year);
+            const prevArch = state.ytdArchives[yKey];
+            const nextKm = Number(norm.ytd.total_km || 0);
+            if (!prevArch || nextKm > Number(prevArch.total_km || 0) || Number(norm.ytd.run_count || 0) > Number(prevArch.run_count || 0)) {
+              state.ytdArchives[yKey] = {
+                year: Number(norm.ytd.year),
+                total_km: nextKm,
+                run_count: Number(norm.ytd.run_count || 0),
+                total_duration_s: Number(norm.ytd.total_duration_s || 0),
+                monthly: Array.isArray(norm.ytd.monthly) ? norm.ytd.monthly : [],
+                pbs: isObj(norm.ytd.pbs) ? norm.ytd.pbs : null,
+                savedAt: Date.now()
+              };
+              if (state.cloudSyncEnabled && getSavedCloudPin()) {
+                state.cloudUpdatedAt = Date.now();
+                shouldAutoPushCloud = true;
+              }
+            }
           }
 
           pinnedFixedHrIdx = null;
