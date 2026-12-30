@@ -2,6 +2,12 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2026-12-30] — Annual Mileage Goal Tracker & Block-Wide 80/20 HR Zone Breakdown (`337dd8a`)
+
+### Added
+- **Annual Mileage Goal & Ahead/Behind Tracker (`index.html`, `#ovYtdDrawer`, `state.annualGoalKm`, `337dd8a`)**: Added a cloud-synced yearly distance target (default `1,000 km`, editable via 1-tap `800 / 1,000 / 1,200 / 1,500 km` presets or custom input when unlocked) inside the **YTD Mileage** drawer with a progress bar, live `"expected pace today"` vertical hairline marker, ahead/behind km delta, and daily km needed.
+- **Block-Wide 80/20 HR Zone Distribution (`index.html`, `#hrZone8020Card`, `renderHrZone8020`, `337dd8a`)**: Added a cumulative **Z1–Z5** time & percentage breakdown card on the **Charts** tab with a stacked polarized bar, `80%` reference hairline tick, `Easy (Z1+Z2)` vs `Mod/Hard (Z3+)` ratio pill, 5-zone hardware tiles, and automatic Z3 gray-zone coaching insight.
+
 ## [2026-12-29] — Weekly Pacing Helper, PB Trophy Strip, HR Drift Tint, Condition Chips & YTD Recap Card (`b7497da`)
 
 ### Added
