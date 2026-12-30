@@ -2,11 +2,21 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
-## [2026-12-30] — Annual Mileage Goal Tracker & Block-Wide 80/20 HR Zone Breakdown (`337dd8a`)
+## [2026-12-30] — Annual Goal Tracker, 80/20 HR Zones, Sliding Dock Pill & Bug Fixes (`46661f6`)
 
 ### Added
 - **Annual Mileage Goal & Ahead/Behind Tracker (`index.html`, `#ovYtdDrawer`, `state.annualGoalKm`, `337dd8a`)**: Added a cloud-synced yearly distance target (default `1,000 km`, editable via 1-tap `800 / 1,000 / 1,200 / 1,500 km` presets or custom input when unlocked) inside the **YTD Mileage** drawer with a progress bar, live `"expected pace today"` vertical hairline marker, ahead/behind km delta, and daily km needed.
 - **Block-Wide 80/20 HR Zone Distribution (`index.html`, `#hrZone8020Card`, `renderHrZone8020`, `337dd8a`)**: Added a cumulative **Z1–Z5** time & percentage breakdown card on the **Charts** tab with a stacked polarized bar, `80%` reference hairline tick, `Easy (Z1+Z2)` vs `Mod/Hard (Z3+)` ratio pill, 5-zone hardware tiles, and automatic Z3 gray-zone coaching insight.
+
+### Improved
+- **Sliding Active Pill in Bottom Dock (`index.html`, `#navSlider`, `switchTab`, `46661f6`)**: Added a GPU-accelerated spring-gliding capsule indicator (`translate3d`) under the active bottom-dock tab for native iOS navigation feel.
+- **Smart Compact Top Bar on Scroll (`index.html`, `.top-bar.is-compact`, `46661f6`)**: Slims header padding, scales the brand icon (`36px → 28px`), and tucks away the sync subtitle when scrolling past `56px` (restores below `24px` with jitter-free hysteresis).
+- **Unified OP-1 Rack-Module Card Headers (`index.html`, `.card-title::before`, `46661f6`)**: Added crisp 3px vertical TE-Orange indicator bars beside every card title across all 4 tabs.
+
+### Fixed
+- **Last Run Strip Missing Condition Tag (`index.html`, `renderLastRunStrip`, `46661f6`)**: Displayed saved surface/weather condition tags (`Outdoor`, `Treadmill`, `Rain`, `Cool`, `Track`) alongside feel tags on the Overview Last Run strip.
+- **Story Card Share Blob Race (`index.html`, `openRunStoryCard`, `openYtdStoryCard`, `46661f6`)**: Cleared `lastStoryCardBlob` before re-rendering a new card/theme and added an instant `dataURL → Blob` fallback in the Share button so rapid theme switches never share a stale PNG.
+- **Escape Key Modal Stacking (`index.html`, `46661f6`)**: Pressing `Escape` now closes only the top-most modal (`#storyCardModal` before `#runModal`) instead of dismissing both simultaneously.
 
 ## [2026-12-29] — Weekly Pacing Helper, PB Trophy Strip, HR Drift Tint, Condition Chips & YTD Recap Card (`b7497da`)
 
