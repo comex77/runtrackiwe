@@ -3689,6 +3689,197 @@
       color: var(--text-soft);
       line-height: 1.38;
     }
+
+    /* =========================================================================
+       V13: GPS ROUTE GALLERY, MONTHLY WALL CALENDAR & INJURY RISK RADAR
+       ========================================================================= */
+    /* #1 GPS Route Silhouette Gallery */
+    .rg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .rg-tile {
+      appearance: none;
+      -webkit-appearance: none;
+      text-align: left;
+      font-family: inherit;
+      background: var(--recess);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 9px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.16s ease;
+    }
+    .rg-tile:active { transform: translateY(1px) scale(0.97); }
+    .rg-tile:hover { border-color: var(--te-orange); }
+    .rg-svg {
+      width: 100%;
+      height: 68px;
+      display: block;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .rg-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .rg-sub {
+      font-family: var(--font-mono);
+      font-size: 0.59rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* #3 Monthly Wall Calendar View */
+    .mcal-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mcal-nav-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--recess);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mcal-nav-btn:active { transform: scale(0.94); }
+    .mcal-month-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.70rem;
+      font-weight: 800;
+      color: var(--text);
+      min-width: 68px;
+      text-align: center;
+    }
+    .mcal-dow {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 5px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .mcal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .mcal-cell {
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: var(--font-mono);
+      min-height: 40px;
+      padding: 4px 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--recess);
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: default;
+      transition: transform 0.1s ease, border-color 0.14s ease;
+    }
+    .mcal-cell.is-empty {
+      background: transparent;
+      border-color: transparent;
+    }
+    .mcal-cell.has-run { cursor: pointer; }
+    .mcal-cell.has-run:active { transform: scale(0.95); }
+    .mcal-cell.mc-z2    { background: var(--emerald-bg); border-color: var(--emerald-bd); color: var(--emerald-hi); }
+    .mcal-cell.mc-drift { background: var(--amber-bg);   border-color: var(--amber-bd);   color: var(--amber); }
+    .mcal-cell.mc-hard  { background: var(--rose-bg);    border-color: var(--rose-bd);    color: var(--rose); }
+    .mcal-cell.mc-speed { background: var(--purple-bg);  border-color: var(--purple-bd);  color: var(--purple); }
+    .mcal-cell.mc-sick  { background: var(--cyan-bg);    border: 1px dashed var(--cyan);  color: var(--cyan); }
+    .mcal-cell.is-today { box-shadow: 0 0 0 1.5px var(--te-orange); }
+    .mcal-day { font-size: 0.58rem; font-weight: 800; line-height: 1; opacity: 0.85; }
+    .mcal-km  { font-size: 0.64rem; font-weight: 800; line-height: 1.1; }
+
+    /* #4 Injury & Overtraining Risk Radar */
+    .ir-bar-wrap {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald) 0%, var(--amber) 55%, var(--rose) 100%);
+      opacity: 0.88;
+      margin: 8px 0 10px;
+    }
+    .ir-needle {
+      position: absolute;
+      top: -4px;
+      width: 5px;
+      height: 18px;
+      border-radius: 3px;
+      background: var(--text);
+      border: 1.5px solid var(--bg);
+      transform: translateX(-50%);
+      transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ir-factors {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .ir-chip {
+      background: var(--recess);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .ir-chip-k {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .ir-chip-v {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .ir-cue {
+      font-size: 0.70rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      line-height: 1.4;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--recess);
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -4225,6 +4416,18 @@
         <div id="predPacesList" class="pace-zones-list tabular"></div>
       </section>
 
+      <!-- 5. GPS Route Silhouette Gallery -->
+      <section id="routeGalleryCard" class="card hidden" aria-label="GPS Route Silhouette Gallery">
+        <div class="card-head">
+          <div>
+            <div class="card-title">GPS Route Gallery</div>
+            <div id="routeGalleryMeta" class="tabular" style="font-size:0.7rem; color:var(--muted); margin-top:2px;">HR-colored outdoor silhouettes · Tap to inspect</div>
+          </div>
+          <button id="routeGalleryToggleBtn" type="button" class="btn btn-sm hidden">Show All</button>
+        </div>
+        <div id="routeGalleryGrid" class="rg-grid tabular"></div>
+      </section>
+
     </section>
 
     <!-- =====================================================================
@@ -4268,6 +4471,23 @@
         </div>
       </section>
 
+      <!-- Monthly Wall Calendar View -->
+      <section id="schedMonthCalCard" class="card" aria-label="Monthly Running Calendar">
+        <div class="card-head" style="margin-bottom:9px;">
+          <div>
+            <div class="card-title">Monthly Calendar</div>
+            <div id="mcalMeta" class="tabular" style="font-size:0.68rem; color:var(--muted); margin-top:1px;">Tap any run day for splits &amp; details</div>
+          </div>
+          <div class="mcal-nav">
+            <button id="mcalPrevBtn" type="button" class="mcal-nav-btn" aria-label="Previous month">‹</button>
+            <span id="mcalMonthLbl" class="mcal-month-lbl tabular">—</span>
+            <button id="mcalNextBtn" type="button" class="mcal-nav-btn" aria-label="Next month">›</button>
+          </div>
+        </div>
+        <div class="mcal-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+        <div id="mcalGrid" class="mcal-grid tabular"></div>
+      </section>
+
       <div class="sched-filter-bar" role="group" aria-label="Filter runs by type">
         <div class="sched-chips">
           <button id="schedFilterAll" type="button" class="sched-chip active" data-sf="all">All</button>
@@ -4288,6 +4508,18 @@
          TAB 4: RECOVERY
          ===================================================================== -->
     <section id="tab-recovery" class="tab-panel hidden" role="tabpanel">
+
+      <!-- Injury & Overtraining Risk Radar -->
+      <section id="injuryRadarCard" class="card" aria-label="Injury and Overtraining Risk Radar">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Injury &amp; Strain Risk Radar</div>
+            <div id="irMeta" class="tabular" style="font-size:0.69rem; color:var(--muted); margin-top:2px;">ACWR Load · 7d HRV/RHR · Hard-Day Guardrail</div>
+          </div>
+          <span id="irStatusPill" class="pill pill-emerald tabular">Low Risk</span>
+        </div>
+        <div id="irBody" class="tabular"></div>
+      </section>
 
       <!-- Detailed 5-Card Recovery Grid -->
       <section class="card">
@@ -6709,6 +6941,86 @@
         renderPmcChart(runs, maxHr, valid7dRhr, todayIso);
         renderHrZone8020(planRuns, z2Cap, maxHr);
         renderRacePredictor(baseRuns, maxHr, valid7dRhr);
+        renderRouteGallery(runs, z2Cap, maxHr);
+      }
+
+      function renderRouteGallery(runs, z2Cap, maxHr) {
+        const card = document.getElementById("routeGalleryCard");
+        const grid = document.getElementById("routeGalleryGrid");
+        const meta = document.getElementById("routeGalleryMeta");
+        const togBtn = document.getElementById("routeGalleryToggleBtn");
+        if (!card || !grid) return;
+
+        const gpsRuns = (runs || [])
+          .filter((r) => Array.isArray(r.route) && r.route.length >= 4)
+          .slice()
+          .sort((a, b) => b.date.localeCompare(a.date));
+
+        if (!gpsRuns.length) {
+          card.classList.add("hidden");
+          return;
+        }
+        card.classList.remove("hidden");
+        const showAll = Boolean(window.__routeGalleryShowAll);
+        const shown = showAll ? gpsRuns : gpsRuns.slice(0, 6);
+
+        if (meta) meta.textContent = `${gpsRuns.length} outdoor GPS route${gpsRuns.length === 1 ? "" : "s"} · Tap any silhouette to inspect`;
+        if (togBtn) {
+          if (gpsRuns.length > 6) {
+            togBtn.classList.remove("hidden");
+            togBtn.textContent = showAll ? "Show Less" : `Show All (${gpsRuns.length})`;
+            togBtn.onclick = () => {
+              window.__routeGalleryShowAll = !window.__routeGalleryShowAll;
+              renderRouteGallery(runs, z2Cap, maxHr);
+            };
+          } else {
+            togBtn.classList.add("hidden");
+          }
+        }
+
+        const buildMiniRouteSvg = (r) => {
+          const pts = r.route;
+          const excl = isPrExcluded(r, maxHr);
+          const lats = pts.map((p) => Number(p[0]));
+          const lons = pts.map((p) => Number(p[1]));
+          const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+          const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+          const cosLat = Math.max(0.2, Math.cos(((minLat + maxLat) / 2) * (Math.PI / 180)));
+          const spanX = Math.max(1e-5, (maxLon - minLon) * cosLat);
+          const spanY = Math.max(1e-5, maxLat - minLat);
+          const W = 160, H = 68, pad = 9;
+          const sc = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
+          const offX = (W - spanX * sc) / 2;
+          const offY = (H - spanY * sc) / 2;
+          const proj = pts.map((p) => ({
+            x: offX + (Number(p[1]) - minLon) * cosLat * sc,
+            y: offY + (maxLat - Number(p[0])) * sc,
+            hr: Number(p[2] || 0)
+          }));
+          const segs = [];
+          for (let i = 1; i < proj.length; i++) {
+            const a = proj[i - 1], b = proj[i];
+            const hr = b.hr || a.hr;
+            const col = !hr ? "var(--cyan)" : excl ? "var(--purple)" : hr <= z2Cap ? "var(--emerald)" : hr <= z2Cap + 10 ? "var(--amber)" : "var(--rose)";
+            segs.push(`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`);
+          }
+          const st = proj[0], en = proj[proj.length - 1];
+          return `<svg class="rg-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">${segs.join("")}<circle cx="${st.x.toFixed(1)}" cy="${st.y.toFixed(1)}" r="2.8" fill="var(--emerald)"/><circle cx="${en.x.toFixed(1)}" cy="${en.y.toFixed(1)}" r="2.8" fill="var(--te-orange)"/></svg>`;
+        };
+
+        grid.innerHTML = shown.map((r) => `
+          <button type="button" class="rg-tile" data-rg-key="${esc(r.key)}" title="${esc(r.name)} (${fmtDate(r.date)})">
+            ${buildMiniRouteSvg(r)}
+            <div class="rg-top">
+              <span>${r.distKm.toFixed(2)} km</span>
+              <span style="color:var(--muted); font-size:0.62rem;">${fmtPace(r.paceSec)}</span>
+            </div>
+            <div class="rg-sub">${fmtDate(r.date)} · ${r.avgHr ? `${r.avgHr} bpm` : esc(r.name)}</div>
+          </button>`).join("");
+
+        grid.querySelectorAll("[data-rg-key]").forEach((btn) => {
+          btn.onclick = () => openRunModal(btn.dataset.rgKey);
+        });
       }
 
       function renderHrZone8020(planRuns, z2Cap, maxHr) {
@@ -7827,6 +8139,85 @@
         renderAll();
       }
 
+      function renderMonthlyCalendar(runs, z2Cap, maxHr, todayIso) {
+        const grid = document.getElementById("mcalGrid");
+        const lbl = document.getElementById("mcalMonthLbl");
+        const meta = document.getElementById("mcalMeta");
+        const prevBtn = document.getElementById("mcalPrevBtn");
+        const nextBtn = document.getElementById("mcalNextBtn");
+        if (!grid || !lbl) return;
+
+        const MO_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        if (!window.__mcalYm) window.__mcalYm = todayIso.slice(0, 7);
+        const [yrStr, moStr] = window.__mcalYm.split("-");
+        const yr = Number(yrStr), mo = Number(moStr); // 1..12
+        const firstDay = new Date(Date.UTC(yr, mo - 1, 1));
+        const daysInMo = new Date(Date.UTC(yr, mo, 0)).getUTCDate();
+        // Monday-first offset (0 = Mon ... 6 = Sun)
+        const startOffset = (firstDay.getUTCDay() + 6) % 7;
+
+        const sickMap = isObj(state.sickDays) ? state.sickDays : {};
+        const byDate = new Map();
+        (runs || []).forEach((r) => {
+          if (!r.date || !r.date.startsWith(window.__mcalYm)) return;
+          const prev = byDate.get(r.date);
+          if (!prev) byDate.set(r.date, { km: r.distKm, run: r, count: 1 });
+          else { prev.km += r.distKm; prev.run = r; prev.count++; }
+        });
+
+        let moKm = 0, moRuns = 0;
+        byDate.forEach((v) => { moKm += v.km; moRuns += v.count; });
+        lbl.textContent = `${MO_ABBR[mo - 1]} ${yr}`;
+        if (meta) {
+          meta.textContent = moRuns > 0
+            ? `${moKm.toFixed(1)} km · ${moRuns} run${moRuns === 1 ? "" : "s"} · Tap any run day`
+            : `No runs logged in ${MO_ABBR[mo - 1]} ${yr}`;
+        }
+
+        const cells = [];
+        for (let e = 0; e < startOffset; e++) {
+          cells.push(`<div class="mcal-cell is-empty" aria-hidden="true"></div>`);
+        }
+        for (let d = 1; d <= daysInMo; d++) {
+          const iso = `${yrStr}-${moStr}-${String(d).padStart(2, "0")}`;
+          const hit = byDate.get(iso);
+          const sick = sickMap[iso];
+          const isToday = iso === todayIso;
+          let cls = "";
+          let sub = "";
+          let title = `${fmtDate(iso)}`;
+          if (hit) {
+            const excl = isPrExcluded(hit.run, maxHr);
+            const band = getZoneBand(hit.run, z2Cap, excl);
+            cls = `has-run ${excl ? "mc-speed" : band.key === "target" ? "mc-z2" : band.key === "drift" ? "mc-drift" : "mc-hard"}`;
+            sub = `${hit.km >= 10 ? hit.km.toFixed(0) : hit.km.toFixed(1)}k`;
+            title = `${fmtDate(iso)} · ${hit.km.toFixed(2)} km (${band.label})`;
+          } else if (sick) {
+            cls = "mc-sick";
+            sub = "×";
+            title = `${fmtDate(iso)} · Sick day`;
+          }
+          cells.push(`
+            <button type="button" class="mcal-cell ${cls} ${isToday ? "is-today" : ""}" ${hit ? `data-mcal-rk="${esc(hit.run.key)}"` : "disabled"} title="${esc(title)}">
+              <span class="mcal-day">${d}</span>
+              <span class="mcal-km">${sub || "&nbsp;"}</span>
+            </button>`);
+        }
+        grid.innerHTML = cells.join("");
+
+        grid.querySelectorAll("[data-mcal-rk]").forEach((btn) => {
+          btn.onclick = () => openRunModal(btn.dataset.mcalRk);
+        });
+
+        const stepMonth = (delta) => {
+          const nd = new Date(Date.UTC(yr, mo - 1 + delta, 1));
+          window.__mcalYm = `${nd.getUTCFullYear()}-${String(nd.getUTCMonth() + 1).padStart(2, "0")}`;
+          renderMonthlyCalendar(runs, z2Cap, maxHr, todayIso);
+        };
+        if (prevBtn) prevBtn.onclick = () => stepMonth(-1);
+        if (nextBtn) nextBtn.onclick = () => stepMonth(1);
+      }
+
       function renderSchedule(runs, planRuns, z2Cap, maxHr, activeWk, todayIso) {
         const effWeeks = getEffectivePlanWeeks();
         const blockTargetKm = getBlockTargetKm();
@@ -7851,6 +8242,7 @@
         }
 
         renderConsistencyHeatmap(runs, z2Cap, maxHr, activeWk, todayIso);
+        renderMonthlyCalendar(runs, z2Cap, maxHr, todayIso);
 
         // Update Quick Filter Chips (All / Base / Speedwork)
         const baseCount = baseRuns.length;
@@ -8272,7 +8664,94 @@
         </svg>`;
       }
 
+      function renderInjuryRadar(runs, recs, todayIso, valid7dRhr) {
+        const body = document.getElementById("irBody");
+        const pill = document.getElementById("irStatusPill");
+        if (!body) return;
+
+        const maxHr = getEffectiveMaxHr();
+        const z2Cap = getZ2Cap(maxHr, valid7dRhr);
+        const start7 = addDays(todayIso, -6);
+        const start28 = addDays(todayIso, -27);
+
+        const runs7 = (runs || []).filter((r) => r.date >= start7 && r.date <= todayIso);
+        const runs28 = (runs || []).filter((r) => r.date >= start28 && r.date <= todayIso);
+
+        // 1. ACWR Load Ratio (7d acute TRIMP / 28d weekly chronic TRIMP)
+        const trimp7 = runs7.reduce((s, r) => s + calcRunTrimp(r, maxHr, valid7dRhr), 0);
+        const trimp28 = runs28.reduce((s, r) => s + calcRunTrimp(r, maxHr, valid7dRhr), 0);
+        const chronicWk = trimp28 / 4;
+        const acwr = chronicWk > 15 ? (trimp7 / chronicWk) : null;
+
+        // 2. 7-Day HRV & RHR Trend
+        const validRecs = (recs || []).filter((r) => r.date <= todayIso).slice().sort((a, b) => b.date.localeCompare(a.date));
+        const hrvList = validRecs.filter((r) => Number(r.hrv) > 0).slice(0, 7);
+        const latestHrv = hrvList.length ? Number(hrvList[0].hrv) : null;
+        const avg7Hrv = hrvList.length >= 3 ? (hrvList.reduce((s, r) => s + Number(r.hrv), 0) / hrvList.length) : null;
+        const hrvDropPct = (latestHrv && avg7Hrv) ? Math.round(((latestHrv - avg7Hrv) / avg7Hrv) * 100) : null;
+
+        const latestRhrRec = validRecs.find((r) => Number(r.resting_hr) >= 35 && Number(r.resting_hr) <= 110);
+        const latestRhr = latestRhrRec ? Number(latestRhrRec.resting_hr) : null;
+        const rhrDelta = (latestRhr != null && valid7dRhr) ? (latestRhr - valid7dRhr) : 0;
+
+        // 3. Hard-Day Density in last 7 days
+        const hard7 = runs7.filter((r) => isPrExcluded(r, maxHr) || (r.avgHr > 0 && r.avgHr > z2Cap + 7)).length;
+
+        let risk = 14;
+        const flags = [];
+        if (acwr != null) {
+          if (acwr > 1.5) { risk += 44; flags.push(`ACWR load spike (${acwr.toFixed(2)})`); }
+          else if (acwr > 1.3) { risk += 24; flags.push(`Elevated ACWR (${acwr.toFixed(2)})`); }
+          else if (acwr < 0.7 && trimp7 > 0) { risk += 6; }
+        }
+        if (hrvDropPct != null && hrvDropPct <= -10) { risk += 24; flags.push(`HRV down ${Math.abs(hrvDropPct)}% vs 7d`); }
+        if (rhrDelta >= 4) { risk += 20; flags.push(`RHR +${rhrDelta} bpm above baseline`); }
+        if (hard7 >= 3) { risk += 30; flags.push(`${hard7} hard/drift sessions in 7d`); }
+        else if (hard7 === 2) { risk += 12; }
+
+        risk = clamp(Math.round(risk), 8, 95);
+        const level = risk < 38 ? "low" : risk < 65 ? "mod" : "high";
+
+        if (pill) {
+          pill.className = `pill tabular ${level === "low" ? "pill-emerald" : level === "mod" ? "pill-amber" : "pill-rose"}`;
+          pill.textContent = level === "low" ? "Low Risk ✓" : level === "mod" ? "Moderate Strain" : "Elevated Risk";
+        }
+
+        const acwrStr = acwr != null ? acwr.toFixed(2) : "—";
+        const acwrCls = acwr == null ? "" : acwr > 1.5 ? "c-rose" : acwr > 1.3 ? "c-amber" : "c-emerald";
+        const hrvStr = hrvDropPct != null ? `${hrvDropPct >= 0 ? "+" : ""}${hrvDropPct}%` : (latestHrv ? `${latestHrv}ms` : "—");
+        const hrvCls = hrvDropPct != null && hrvDropPct <= -10 ? "c-rose" : hrvDropPct != null && hrvDropPct <= -5 ? "c-amber" : "c-emerald";
+        const hardCls = hard7 >= 3 ? "c-rose" : hard7 === 2 ? "c-amber" : "c-emerald";
+
+        const cue = level === "low"
+          ? "All physiological guardrails are green — safe to follow your planned aerobic volume."
+          : level === "mod"
+            ? `Monitor recovery (${flags.join(" · ") || "mild accumulated load"}). Keep your next run strictly under ${z2Cap} bpm.`
+            : `High strain detected (${flags.join(" · ")}). Swap your next session for a short Z1/Z2 recovery jog or full rest day.`;
+
+        body.innerHTML = `
+          <div class="ir-bar-wrap" title="Strain Risk Index: ${risk}/100">
+            <div class="ir-needle" style="left:${risk}%;"></div>
+          </div>
+          <div class="ir-factors">
+            <div class="ir-chip">
+              <div class="ir-chip-k">ACWR Ratio</div>
+              <div class="ir-chip-v ${acwrCls}">${acwrStr}</div>
+            </div>
+            <div class="ir-chip">
+              <div class="ir-chip-k">7d HRV Trend</div>
+              <div class="ir-chip-v ${hrvCls}">${hrvStr}</div>
+            </div>
+            <div class="ir-chip">
+              <div class="ir-chip-k">Hard Runs 7d</div>
+              <div class="ir-chip-v ${hardCls}">${hard7} / ${runs7.length}</div>
+            </div>
+          </div>
+          <div class="ir-cue">${cue}</div>`;
+      }
+
       function renderRecoveryTab(recs, todayIso, valid7dRhr) {
+        renderInjuryRadar(state.runs, recs, todayIso, valid7dRhr);
         document.getElementById("recBaselinePill").textContent = `7d Valid RHR: ${valid7dRhr} bpm`;
         document.getElementById("recDetailGrid").innerHTML = buildRecoveryTilesHtml(recs, todayIso, valid7dRhr, true);
 
