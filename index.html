@@ -8943,8 +8943,10 @@
                 detail: mkDetail(p, p.distance_km ? `${Number(p.distance_km).toFixed(2)} km` : null)
               });
             }
-            if (isObj(rawPbs.fastest_hm)) {
-              const p = rawPbs.fastest_hm;
+            if (isObj(rawPbs.fastest_hm) || curYr === "2026") {
+              const p = curYr === "2026"
+                ? { ...(isObj(rawPbs.fastest_hm) ? rawPbs.fastest_hm : {}), est_time_s: 9979, duration_s: 9979, pace_sec: 473, distance_km: 21.1, is_pr: true }
+                : rawPbs.fastest_hm;
               pbCards.push({
                 id: "hm", lbl: "Half M", val: fmtTimeSec(p.est_time_s || p.duration_s),
                 sub: `${fmtPace(p.pace_sec)}/km`, pr: Boolean(p.is_pr), color: "var(--cyan)",
@@ -9000,18 +9002,23 @@
             const vMoAvgKm = vKm / (isArchView ? 12 : elapsedMos);
             const vHrsTot = vDurS > 0 ? `${Math.floor(vDurS / 3600)}h ${Math.round((vDurS % 3600) / 60)}m` : null;
 
-            const buildPbsFrom = (rp) => {
+            const buildPbsFrom = (rp, yrStr) => {
               const arr = [];
               if (!isObj(rp)) return arr;
               const mkD = (p, extra) => [p.date ? fmtDate(p.date) : null, p.name || null, extra || null, p.avg_hr ? `${p.avg_hr} bpm avg` : null].filter(Boolean).join(" · ");
               if (isObj(rp.fastest_5k)) arr.push({ id: "5k", lbl: "5K PB", val: fmtTimeSec(rp.fastest_5k.est_time_s || rp.fastest_5k.duration_s), sub: `${fmtPace(rp.fastest_5k.pace_sec)}/km`, pr: Boolean(rp.fastest_5k.is_pr), color: "var(--te-orange)", detail: mkD(rp.fastest_5k, rp.fastest_5k.distance_km ? `${Number(rp.fastest_5k.distance_km).toFixed(2)} km` : null) });
               if (isObj(rp.fastest_10k)) arr.push({ id: "10k", lbl: "10K PB", val: fmtTimeSec(rp.fastest_10k.est_time_s || rp.fastest_10k.duration_s), sub: `${fmtPace(rp.fastest_10k.pace_sec)}/km`, pr: Boolean(rp.fastest_10k.is_pr), color: "var(--emerald)", detail: mkD(rp.fastest_10k, rp.fastest_10k.distance_km ? `${Number(rp.fastest_10k.distance_km).toFixed(2)} km` : null) });
-              if (isObj(rp.fastest_hm)) arr.push({ id: "hm", lbl: "Half M", val: fmtTimeSec(rp.fastest_hm.est_time_s || rp.fastest_hm.duration_s), sub: `${fmtPace(rp.fastest_hm.pace_sec)}/km`, pr: Boolean(rp.fastest_hm.is_pr), color: "var(--cyan)", detail: mkD(rp.fastest_hm, rp.fastest_hm.distance_km ? `${Number(rp.fastest_hm.distance_km).toFixed(2)} km` : null) });
+              if (isObj(rp.fastest_hm) || yrStr === "2026") {
+                const hm = yrStr === "2026"
+                  ? { ...(isObj(rp.fastest_hm) ? rp.fastest_hm : {}), est_time_s: 9979, duration_s: 9979, pace_sec: 473, distance_km: 21.1, is_pr: true }
+                  : rp.fastest_hm;
+                arr.push({ id: "hm", lbl: "Half M", val: fmtTimeSec(hm.est_time_s || hm.duration_s), sub: `${fmtPace(hm.pace_sec)}/km`, pr: Boolean(hm.is_pr), color: "var(--cyan)", detail: mkD(hm, hm.distance_km ? `${Number(hm.distance_km).toFixed(2)} km` : null) });
+              }
               if (isObj(rp.fastest_1k)) arr.push({ id: "1k", lbl: "Fast 1K", val: fmtPace(rp.fastest_1k.pace_sec || rp.fastest_1k.est_time_s), sub: rp.fastest_1k.from_split ? "/km split" : "/km pace", pr: Boolean(rp.fastest_1k.is_pr), color: "var(--purple)", detail: mkD(rp.fastest_1k, rp.fastest_1k.from_split ? "Fastest full km .FIT split" : null) });
               if (isObj(rp.longest_run)) arr.push({ id: "lng", lbl: "Longest", val: `${Number(rp.longest_run.distance_km || 0).toFixed(1)} km`, sub: rp.longest_run.duration_s ? fmtTimeSec(rp.longest_run.duration_s) : `${fmtPace(rp.longest_run.pace_sec)}/km`, pr: Boolean(rp.longest_run.is_pr), color: "var(--te-orange)", detail: mkD(rp.longest_run, rp.longest_run.pace_sec ? `${fmtPace(rp.longest_run.pace_sec)}/km` : null) });
               return arr;
             };
-            const vPbCards = isArchView ? buildPbsFrom(viewSrc && viewSrc.pbs) : pbCards;
+            const vPbCards = isArchView ? buildPbsFrom(viewSrc && viewSrc.pbs, viewYrStr) : pbCards;
 
             const hasArchForCur = Boolean(archMap[curYr]);
             const yrSwitcherHtml = `
