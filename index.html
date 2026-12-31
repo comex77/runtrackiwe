@@ -9662,6 +9662,8 @@
         }
 
         // Sync active theme & centerpiece mode pill UI
+        const runModeBarEl = document.querySelector("[data-sc-mode]")?.closest(".story-theme-bar");
+        if (runModeBarEl) runModeBarEl.classList.remove("hidden");
         document.querySelectorAll("[data-sc-theme]").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.scTheme === storyCardTheme);
           btn.onclick = () => {
@@ -9676,6 +9678,7 @@
           btn.style.cursor = unavail ? "not-allowed" : "pointer";
           if (m === "route") btn.textContent = hasRoute ? "Route Map" : "No GPS";
           if (m === "splits") btn.textContent = hasSplits ? "Pace Curve" : "No Splits";
+          if (m === "dial") btn.textContent = "OP-1 Dial";
           btn.classList.toggle("active", !unavail && m === storyCardMode);
           btn.onclick = () => {
             if (!unavail && storyCardRunKey) openRunStoryCard(storyCardRunKey, storyCardTheme, m);
@@ -10284,20 +10287,38 @@
         document.getElementById("storyCardModal").classList.remove("hidden");
       }
 
-      function openYtdStoryCard(ytdCtx, themeOverride) {
+      let ytdStoryMode = "radar";
+
+      function openYtdStoryCard(ytdCtx, themeOverride, modeOverride) {
         if (!ytdCtx) return;
         if (themeOverride) storyCardTheme = themeOverride;
+        if (modeOverride) ytdStoryMode = modeOverride;
         const { curYr, ytdKm, ytdCount, ytdDurS, months12, peakMo, pbCards, annualGoalKm } = ytdCtx;
         const goalKm = Number(annualGoalKm) > 0 ? Number(annualGoalKm) : 1000;
 
         const modeBarEl = document.querySelector("[data-sc-mode]")?.closest(".story-theme-bar");
-        if (modeBarEl) modeBarEl.classList.add("hidden");
+        if (modeBarEl) modeBarEl.classList.remove("hidden");
         const scTitleEl = document.getElementById("storyCardTitle");
         if (scTitleEl) scTitleEl.textContent = `${curYr} Recap Story Card`;
 
         document.querySelectorAll("[data-sc-theme]").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.scTheme === storyCardTheme);
-          btn.onclick = () => openYtdStoryCard(ytdCtx, btn.dataset.scTheme);
+          btn.onclick = () => openYtdStoryCard(ytdCtx, btn.dataset.scTheme, ytdStoryMode);
+        });
+        const ytdModeMap = {
+          route:  { id: "radar",   label: "Radar Compass" },
+          splits: { id: "skyline", label: "Skyline" },
+          dial:   { id: "mosaic",  label: "OP-1 Mosaic" }
+        };
+        document.querySelectorAll("[data-sc-mode]").forEach((btn) => {
+          const cfg = ytdModeMap[btn.dataset.scMode];
+          if (!cfg) return;
+          btn.disabled = false;
+          btn.style.opacity = "";
+          btn.style.cursor = "pointer";
+          btn.textContent = cfg.label;
+          btn.classList.toggle("active", cfg.id === ytdStoryMode);
+          btn.onclick = () => openYtdStoryCard(ytdCtx, storyCardTheme, cfg.id);
         });
 
         const isLight = storyCardTheme === "op1";
@@ -10380,6 +10401,23 @@
           for (let gy = 54; gy < H; gy += 40) ctx.fillRect(gx, gy, 2.2, 2.2);
         }
 
+        // Procedural Topographic Elevation Contour Waves
+        ctx.save();
+        ctx.strokeStyle = isLight ? "rgba(20,21,24,0.042)" : isTactical ? "rgba(255,110,40,0.065)" : "rgba(255,255,255,0.036)";
+        ctx.lineWidth = 1.6;
+        for (let c = 0; c < 11; c++) {
+          const baseYWave = 140 + c * 172;
+          ctx.beginPath();
+          for (let wx = 34; wx <= W - 34; wx += 28) {
+            const wy = baseYWave
+              + Math.sin(wx * 0.0065 + c * 0.85) * 34
+              + Math.cos(wx * 0.013 - c * 0.55) * 16;
+            if (wx === 34) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
         // Giant Ghost Year Watermark behind Hero
         ctx.save();
         ctx.fillStyle = T.ghost;
@@ -10432,7 +10470,16 @@
 
         const kmTxt = ytdKm.toFixed(1);
         const heroFontSz = kmTxt.length >= 6 ? 142 : 164;
-        ctx.fillStyle = T.text;
+        const heroGrad = ctx.createLinearGradient(0, 232, 0, 380);
+        if (isLight) {
+          heroGrad.addColorStop(0, "#141518");
+          heroGrad.addColorStop(1, "#3f4147");
+        } else {
+          heroGrad.addColorStop(0, "#ffffff");
+          heroGrad.addColorStop(0.7, T.text);
+          heroGrad.addColorStop(1, isTactical ? "#ffb07c" : "#b8b6ad");
+        }
+        ctx.fillStyle = heroGrad;
         ctx.font = `900 ${heroFontSz}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
         ctx.fillText(kmTxt, 70, 368);
         const kmW = ctx.measureText(kmTxt).width;
@@ -10559,129 +10606,7 @@
         });
         ctx.textAlign = "left";
 
-        // 5. 12-Month Skyline Chart + Smooth Trend Curve + Peak Spotlight
-        const chX = 76, chY = 660, chW = W - 152, chH = 508;
-        roundRect(chX, chY, chW, chH, 32);
-        ctx.fillStyle = T.well; ctx.fill();
-        ctx.strokeStyle = T.borderHi; ctx.lineWidth = 2; ctx.stroke();
-
-        ctx.fillStyle = T.muted;
-        ctx.font = "800 21px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.fillText("MONTHLY SKYLINE · JAN – DEC", chX + 38, chY + 50);
-
-        if (peakMo && peakMo.km > 0) {
-          const pkTxt = `★ PEAK ${peakMo.abbr.toUpperCase()} · ${peakMo.km.toFixed(1)} KM`;
-          ctx.font = "800 19px ui-monospace, SFMono-Regular, Menlo, monospace";
-          const pkW = ctx.measureText(pkTxt).width + 32;
-          drawPill(chX + chW - 38 - pkW, chY + 24, pkTxt, T.pillBg, T.accent, 19, 16, 36);
-        }
-
-        const maxM = Math.max(10, ...months12.map((m) => m.km || 0));
-        const innerL = chX + 42, innerW = chW - 84;
-        const gap = 15;
-        const barW = (innerW - gap * 11) / 12;
-        const baseY = chY + chH - 76;
-        const maxBarH = 292;
-
-        // Horizontal subtle dashed gridlines
-        ctx.save();
-        ctx.setLineDash([5, 7]);
-        ctx.strokeStyle = T.gridLine;
-        ctx.lineWidth = 1.5;
-        [0.25, 0.5, 0.75, 1].forEach((f) => {
-          const gy = Math.round(baseY - maxBarH * f);
-          ctx.beginPath();
-          ctx.moveTo(innerL, gy);
-          ctx.lineTo(innerL + innerW, gy);
-          ctx.stroke();
-        });
-        ctx.restore();
-
-        // Draw gradient bars & collect points for trend curve
-        const curvePts = [];
-        months12.forEach((m, idx) => {
-          const bx = innerL + idx * (barW + gap);
-          const bh = m.km > 0 ? Math.max(16, Math.round((m.km / maxM) * maxBarH)) : 8;
-          const by = baseY - bh;
-          const isPeak = peakMo && peakMo.km > 0 && m.abbr === peakMo.abbr && !m.isFuture;
-
-          if (m.km > 0) curvePts.push({ x: bx + barW / 2, y: by, isPeak, km: m.km });
-
-          const barGrad = ctx.createLinearGradient(0, by, 0, baseY);
-          if (isPeak) {
-            barGrad.addColorStop(0, T.accentHi);
-            barGrad.addColorStop(1, T.accent);
-          } else if (m.km > 0) {
-            barGrad.addColorStop(0, T.emerald);
-            barGrad.addColorStop(1, isLight ? "rgba(22,163,74,0.35)" : isTactical ? "rgba(251,146,60,0.22)" : "rgba(45,212,191,0.28)");
-          } else {
-            barGrad.addColorStop(0, T.border);
-            barGrad.addColorStop(1, T.border);
-          }
-
-          roundRect(bx, by, barW, bh, 11);
-          ctx.fillStyle = barGrad;
-          if (isPeak && !isLight) {
-            ctx.save();
-            ctx.shadowColor = T.accent;
-            ctx.shadowBlur = 22;
-            ctx.fill();
-            ctx.restore();
-          } else {
-            ctx.fill();
-          }
-
-          // Top bar value label
-          if (m.km > 0) {
-            ctx.fillStyle = isPeak ? T.accent : T.muted;
-            ctx.font = `${isPeak ? "900 20px" : "800 17px"} ui-monospace, SFMono-Regular, Menlo, monospace`;
-            ctx.textAlign = "center";
-            ctx.fillText(String(Math.round(m.km)), bx + barW / 2, by - 14);
-          }
-
-          // Bottom month label (pill highlight for Peak month)
-          ctx.textAlign = "center";
-          if (isPeak) {
-            roundRect(bx + barW / 2 - 20, baseY + 14, 40, 32, 10);
-            ctx.fillStyle = T.accent;
-            ctx.fill();
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "900 19px ui-monospace, SFMono-Regular, Menlo, monospace";
-            ctx.fillText(m.abbr[0], bx + barW / 2, baseY + 37);
-          } else {
-            ctx.fillStyle = T.muted;
-            ctx.font = "800 19px ui-monospace, SFMono-Regular, Menlo, monospace";
-            ctx.fillText(m.abbr[0], bx + barW / 2, baseY + 37);
-          }
-        });
-        ctx.textAlign = "left";
-
-        // Smooth glowing rhythm curve over active months
-        if (curvePts.length >= 2) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(curvePts[0].x, curvePts[0].y);
-          for (let i = 0; i < curvePts.length - 1; i++) {
-            const p0 = curvePts[i], p1 = curvePts[i + 1];
-            const midX = (p0.x + p1.x) / 2;
-            ctx.bezierCurveTo(midX, p0.y, midX, p1.y, p1.x, p1.y);
-          }
-          ctx.strokeStyle = T.curve;
-          ctx.globalAlpha = isLight ? 0.55 : 0.72;
-          ctx.lineWidth = 3;
-          if (!isLight) { ctx.shadowColor = T.curve; ctx.shadowBlur = 10; }
-          ctx.stroke();
-          ctx.restore();
-
-          curvePts.forEach((pt) => {
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, pt.isPeak ? 6 : 4, 0, Math.PI * 2);
-            ctx.fillStyle = pt.isPeak ? "#ffffff" : T.curve;
-            ctx.fill();
-          });
-        }
-
-        // Compute quarterly splits (used by Season Signature and fallback grid)
+        // Compute active months & quarterly splits up front (used by all 3 centerpiece modes & Season Signature)
         const activeMos = months12.filter((m) => (m.km || 0) > 0).length;
         const qNames = ["JAN – MAR", "APR – JUN", "JUL – SEP", "OCT – DEC"];
         const qTotals = [0, 1, 2, 3].map((q) => {
@@ -10691,6 +10616,331 @@
           return { q: `Q${q + 1}`, range: qNames[q], km, runs };
         });
         const bestQ = qTotals.reduce((a, b) => (b.km > a.km ? b : a), qTotals[0]);
+
+        // 5. Switchable 12-Month Centerpiece Visual (Radar Compass | Skyline | OP-1 Mosaic)
+        const chX = 76, chY = 660, chW = W - 152, chH = 508;
+        roundRect(chX, chY, chW, chH, 32);
+        ctx.fillStyle = T.well; ctx.fill();
+        ctx.strokeStyle = T.borderHi; ctx.lineWidth = 2; ctx.stroke();
+
+        const maxM = Math.max(10, ...months12.map((m) => m.km || 0));
+        const modeTitle = ytdStoryMode === "radar"
+          ? "12-MONTH RADAR COMPASS"
+          : ytdStoryMode === "mosaic"
+            ? "12-MONTH OP-1 HEAT MATRIX"
+            : "MONTHLY SKYLINE · JAN – DEC";
+
+        ctx.fillStyle = T.muted;
+        ctx.font = "800 21px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText(modeTitle, chX + 38, chY + 50);
+
+        if (peakMo && peakMo.km > 0) {
+          const pkTxt = `★ PEAK ${peakMo.abbr.toUpperCase()} · ${peakMo.km.toFixed(1)} KM`;
+          ctx.font = "800 19px ui-monospace, SFMono-Regular, Menlo, monospace";
+          const pkW = ctx.measureText(pkTxt).width + 32;
+          drawPill(chX + chW - 38 - pkW, chY + 24, pkTxt, T.pillBg, T.accent, 19, 16, 36);
+        }
+
+        if (ytdStoryMode === "radar") {
+          // ── MODE A: 12-MONTH RADIAL SUNBURST COMPASS ──────────────────────────
+          const rCx = chX + chW / 2;
+          const rCy = chY + chH / 2 + 22;
+          const rInner = 58;
+          const rOuter = 172;
+
+          // Concentric dashed elevation rings
+          ctx.save();
+          ctx.setLineDash([4, 6]);
+          [0.25, 0.5, 0.75, 1].forEach((f) => {
+            const rr = rInner + (rOuter - rInner) * f;
+            ctx.beginPath();
+            ctx.arc(rCx, rCy, rr, 0, Math.PI * 2);
+            ctx.strokeStyle = f === 1 ? T.borderHi : T.gridLine;
+            ctx.lineWidth = f === 1 ? 1.8 : 1.3;
+            ctx.stroke();
+          });
+          ctx.restore();
+
+          // Subtle radial spokes & vertex coordinates
+          const verts = months12.map((m, idx) => {
+            const ang = (idx / 12) * Math.PI * 2 - Math.PI / 2;
+            const frac = m.km > 0 ? Math.max(0.14, m.km / maxM) : 0.04;
+            const rad = rInner + frac * (rOuter - rInner);
+            const isPeak = peakMo && peakMo.km > 0 && m.abbr === peakMo.abbr && !m.isFuture;
+            return {
+              m, idx, ang, rad, isPeak,
+              x: rCx + Math.cos(ang) * rad,
+              y: rCy + Math.sin(ang) * rad,
+              lx: rCx + Math.cos(ang) * (rOuter + 32),
+              ly: rCy + Math.sin(ang) * (rOuter + 32)
+            };
+          });
+
+          verts.forEach((v) => {
+            ctx.beginPath();
+            ctx.moveTo(rCx + Math.cos(v.ang) * rInner, rCy + Math.sin(v.ang) * rInner);
+            ctx.lineTo(rCx + Math.cos(v.ang) * rOuter, rCy + Math.sin(v.ang) * rOuter);
+            ctx.strokeStyle = T.gridLine;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          });
+
+          // Translucent filled radar web polygon
+          ctx.save();
+          ctx.beginPath();
+          verts.forEach((v, i) => (i === 0 ? ctx.moveTo(v.x, v.y) : ctx.lineTo(v.x, v.y)));
+          ctx.closePath();
+          const webGrad = ctx.createRadialGradient(rCx, rCy, rInner, rCx, rCy, rOuter);
+          webGrad.addColorStop(0, isTactical ? "rgba(255,90,20,0.34)" : isLight ? "rgba(22,163,74,0.22)" : "rgba(45,212,191,0.26)");
+          webGrad.addColorStop(1, isTactical ? "rgba(253,224,71,0.12)" : isLight ? "rgba(255,77,0,0.10)" : "rgba(255,90,20,0.14)");
+          ctx.fillStyle = webGrad;
+          ctx.fill();
+          ctx.strokeStyle = T.curve;
+          ctx.globalAlpha = isLight ? 0.55 : 0.72;
+          ctx.lineWidth = 2.4;
+          if (!isLight) { ctx.shadowColor = T.curve; ctx.shadowBlur = 12; }
+          ctx.stroke();
+          ctx.restore();
+
+          // Luminous radial petal beams for each month
+          verts.forEach((v) => {
+            if (!(v.m.km > 0)) return;
+            const x0 = rCx + Math.cos(v.ang) * (rInner + 6);
+            const y0 = rCy + Math.sin(v.ang) * (rInner + 6);
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(v.x, v.y);
+            ctx.strokeStyle = v.isPeak ? T.accent : T.emerald;
+            ctx.lineWidth = v.isPeak ? 12 : 7;
+            ctx.lineCap = "round";
+            if (!isLight) {
+              ctx.shadowColor = v.isPeak ? T.accent : T.emerald;
+              ctx.shadowBlur = v.isPeak ? 22 : 10;
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Glowing node orb
+            ctx.beginPath();
+            ctx.arc(v.x, v.y, v.isPeak ? 7.5 : 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = v.isPeak ? "#ffffff" : T.curve;
+            ctx.fill();
+          });
+
+          // Center Hub Lens
+          ctx.beginPath();
+          ctx.arc(rCx, rCy, rInner, 0, Math.PI * 2);
+          ctx.fillStyle = T.panel;
+          ctx.fill();
+          ctx.strokeStyle = T.accent;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = T.text;
+          ctx.font = "900 32px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(`${activeMos}/12`, rCx, rCy + 6);
+          ctx.fillStyle = T.muted;
+          ctx.font = "800 14px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText("ACTIVE", rCx, rCy + 28);
+
+          // Perimeter 3-letter month labels
+          verts.forEach((v) => {
+            ctx.textAlign = "center";
+            ctx.fillStyle = v.isPeak ? T.accent : (v.m.km > 0 ? T.text : T.muted);
+            ctx.font = `${v.isPeak ? "900 19px" : "800 16px"} ui-monospace, SFMono-Regular, Menlo, monospace`;
+            ctx.fillText(v.m.abbr.toUpperCase(), v.lx, v.ly + 6);
+          });
+
+          // Side flank telemetry callouts inside the Radar frame
+          ctx.textAlign = "left";
+          ctx.fillStyle = T.muted;
+          ctx.font = "800 16px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText("MONTHLY AVG", chX + 38, chY + chH - 72);
+          ctx.fillStyle = T.text;
+          ctx.font = "900 32px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(`${(ytdKm / Math.max(1, activeMos)).toFixed(1)}k`, chX + 38, chY + chH - 34);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = T.muted;
+          ctx.font = "800 16px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText("PEAK QUARTER", chX + chW - 38, chY + chH - 72);
+          ctx.fillStyle = T.accent;
+          ctx.font = "900 32px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(`${bestQ.q} · ${Math.round(bestQ.km)}k`, chX + chW - 38, chY + chH - 34);
+          ctx.textAlign = "left";
+
+        } else if (ytdStoryMode === "mosaic") {
+          // ── MODE C: 4x3 OP-1 LUMINOUS HARDWARE PAD MATRIX ─────────────────────
+          const padL = chX + 36, padT = chY + 86;
+          const padGap = 16;
+          const cols = 4, rows = 3;
+          const padW = (chW - 72 - padGap * (cols - 1)) / cols;
+          const padH = (chH - 122 - padGap * (rows - 1)) / rows;
+
+          months12.forEach((m, idx) => {
+            const c = idx % cols, r = Math.floor(idx / cols);
+            const px = padL + c * (padW + padGap);
+            const py = padT + r * (padH + padGap);
+            const isPeak = peakMo && peakMo.km > 0 && m.abbr === peakMo.abbr && !m.isFuture;
+            const frac = m.km > 0 ? clamp(m.km / maxM, 0.08, 1) : 0;
+
+            roundRect(px, py, padW, padH, 18);
+            if (isPeak) {
+              ctx.fillStyle = isLight ? "rgba(255,77,0,0.14)" : "rgba(255,90,20,0.18)";
+            } else if (m.km > 0) {
+              const alpha = (0.06 + frac * 0.14).toFixed(2);
+              ctx.fillStyle = isTactical
+                ? `rgba(251,146,60,${alpha})`
+                : isLight
+                  ? `rgba(22,163,74,${(0.05 + frac * 0.12).toFixed(2)})`
+                  : `rgba(74,222,128,${alpha})`;
+            } else {
+              ctx.fillStyle = T.panel;
+            }
+            ctx.fill();
+
+            ctx.strokeStyle = isPeak ? T.accent : (m.km > 0 ? T.borderHi : T.border);
+            ctx.lineWidth = isPeak ? 2.6 : 1.5;
+            if (isPeak && !isLight) {
+              ctx.save();
+              ctx.shadowColor = T.accent;
+              ctx.shadowBlur = 16;
+              ctx.stroke();
+              ctx.restore();
+            } else {
+              ctx.stroke();
+            }
+
+            // Month abbr top-left + LED dot top-right
+            ctx.fillStyle = isPeak ? T.accent : T.muted;
+            ctx.font = "800 18px ui-monospace, SFMono-Regular, Menlo, monospace";
+            ctx.fillText(m.abbr.toUpperCase(), px + 18, py + 32);
+
+            ctx.beginPath();
+            ctx.arc(px + padW - 22, py + 25, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = isPeak ? T.accent : (m.km > 0 ? T.emerald : T.border);
+            ctx.fill();
+
+            // Big km readout
+            ctx.fillStyle = m.km > 0 ? (isPeak ? T.accent : T.text) : T.muted;
+            ctx.font = "900 36px ui-monospace, SFMono-Regular, Menlo, monospace";
+            ctx.fillText(m.km > 0 ? `${m.km.toFixed(1)}` : "—", px + 18, py + 78);
+
+            // Mini bottom fill bar
+            const barY = py + padH - 20, barInnerW = padW - 36;
+            roundRect(px + 18, barY, barInnerW, 7, 4);
+            ctx.fillStyle = T.track;
+            ctx.fill();
+            if (frac > 0) {
+              roundRect(px + 18, barY, Math.max(10, barInnerW * frac), 7, 4);
+              ctx.fillStyle = isPeak ? T.accent : T.emerald;
+              ctx.fill();
+            }
+          });
+
+        } else {
+          // ── MODE B: MONTHLY SKYLINE + BEZIER RHYTHM CURVE ─────────────────────
+          const innerL = chX + 42, innerW = chW - 84;
+          const gap = 15;
+          const barW = (innerW - gap * 11) / 12;
+          const baseY = chY + chH - 76;
+          const maxBarH = 292;
+
+          ctx.save();
+          ctx.setLineDash([5, 7]);
+          ctx.strokeStyle = T.gridLine;
+          ctx.lineWidth = 1.5;
+          [0.25, 0.5, 0.75, 1].forEach((f) => {
+            const gy = Math.round(baseY - maxBarH * f);
+            ctx.beginPath();
+            ctx.moveTo(innerL, gy);
+            ctx.lineTo(innerL + innerW, gy);
+            ctx.stroke();
+          });
+          ctx.restore();
+
+          const curvePts = [];
+          months12.forEach((m, idx) => {
+            const bx = innerL + idx * (barW + gap);
+            const bh = m.km > 0 ? Math.max(16, Math.round((m.km / maxM) * maxBarH)) : 8;
+            const by = baseY - bh;
+            const isPeak = peakMo && peakMo.km > 0 && m.abbr === peakMo.abbr && !m.isFuture;
+
+            if (m.km > 0) curvePts.push({ x: bx + barW / 2, y: by, isPeak, km: m.km });
+
+            const barGrad = ctx.createLinearGradient(0, by, 0, baseY);
+            if (isPeak) {
+              barGrad.addColorStop(0, T.accentHi);
+              barGrad.addColorStop(1, T.accent);
+            } else if (m.km > 0) {
+              barGrad.addColorStop(0, T.emerald);
+              barGrad.addColorStop(1, isLight ? "rgba(22,163,74,0.35)" : isTactical ? "rgba(251,146,60,0.22)" : "rgba(45,212,191,0.28)");
+            } else {
+              barGrad.addColorStop(0, T.border);
+              barGrad.addColorStop(1, T.border);
+            }
+
+            roundRect(bx, by, barW, bh, 11);
+            ctx.fillStyle = barGrad;
+            if (isPeak && !isLight) {
+              ctx.save();
+              ctx.shadowColor = T.accent;
+              ctx.shadowBlur = 22;
+              ctx.fill();
+              ctx.restore();
+            } else {
+              ctx.fill();
+            }
+
+            if (m.km > 0) {
+              ctx.fillStyle = isPeak ? T.accent : T.muted;
+              ctx.font = `${isPeak ? "900 20px" : "800 17px"} ui-monospace, SFMono-Regular, Menlo, monospace`;
+              ctx.textAlign = "center";
+              ctx.fillText(String(Math.round(m.km)), bx + barW / 2, by - 14);
+            }
+
+            ctx.textAlign = "center";
+            if (isPeak) {
+              roundRect(bx + barW / 2 - 20, baseY + 14, 40, 32, 10);
+              ctx.fillStyle = T.accent;
+              ctx.fill();
+              ctx.fillStyle = "#ffffff";
+              ctx.font = "900 19px ui-monospace, SFMono-Regular, Menlo, monospace";
+              ctx.fillText(m.abbr[0], bx + barW / 2, baseY + 37);
+            } else {
+              ctx.fillStyle = T.muted;
+              ctx.font = "800 19px ui-monospace, SFMono-Regular, Menlo, monospace";
+              ctx.fillText(m.abbr[0], bx + barW / 2, baseY + 37);
+            }
+          });
+          ctx.textAlign = "left";
+
+          if (curvePts.length >= 2) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(curvePts[0].x, curvePts[0].y);
+            for (let i = 0; i < curvePts.length - 1; i++) {
+              const p0 = curvePts[i], p1 = curvePts[i + 1];
+              const midX = (p0.x + p1.x) / 2;
+              ctx.bezierCurveTo(midX, p0.y, midX, p1.y, p1.x, p1.y);
+            }
+            ctx.strokeStyle = T.curve;
+            ctx.globalAlpha = isLight ? 0.55 : 0.72;
+            ctx.lineWidth = 3;
+            if (!isLight) { ctx.shadowColor = T.curve; ctx.shadowBlur = 10; }
+            ctx.stroke();
+            ctx.restore();
+
+            curvePts.forEach((pt) => {
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, pt.isPeak ? 6 : 4, 0, Math.PI * 2);
+              ctx.fillStyle = pt.isPeak ? "#ffffff" : T.curve;
+              ctx.fill();
+            });
+          }
+        }
 
         // 6. Trophy Case: Personal Bests Grid (or Quarterly Breakdown fallback if no PBs)
         const shownPbs = (Array.isArray(pbCards) ? pbCards : []).slice(0, 4);
