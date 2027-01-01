@@ -2,6 +2,12 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
+## [2027-01-01] — 2027 Activity Limit & View-Only Selector Fixes (`b8ad7b6`)
+
+### Fixed
+- **2027 Garmin Activity Fetch Limit Truncation (`worker/index.js`, `b8ad7b6`)**: Raised the Garmin activity search window from `limit=60` → `limit=200` so 2027 YTD mileage, monthly totals, and PBs never silently drop older 2027 runs once total runs since `PLAN_SYNC_START` (`2026-11-16`) exceed 60.
+- **View-Only Shoe Form Selector & Dead State Cleanup (`index.html`, `b8ad7b6`)**: Fixed the mismatched `html.view-readonly #shoeAddForm` CSS selector → `.shoe-add-form` to match the rendered form class, and removed dead `selectedHmIso` state left over from the removed 12-week heatmap.
+
 ## [2026-12-31] — GPS Route Silhouette Gallery, Monthly Wall Calendar & Injury Risk Radar (`64184d0`)
 
 ### Added
