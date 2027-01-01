@@ -1076,34 +1076,6 @@
     .arch-form .field { margin-bottom: 0; }
     .arch-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; grid-column: 1 / -1; margin-top: 2px; }
 
-    /* 80/20 Base vs. Speedwork Split Strip */
-    .split8020-wrap {
-      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
-      box-shadow: var(--recess); padding: 9px 10px; margin-bottom: 10px;
-    }
-    .split8020-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-    .split8020-title {
-      font-size: 0.65rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
-    }
-    .split8020-bar {
-      position: relative; height: 11px; border-radius: 999px; overflow: hidden;
-      background: var(--bar-ghost); border: 1px solid var(--border-hi);
-      display: flex;
-    }
-    .split8020-seg-base { height: 100%; background: var(--emerald); transition: width 0.35s ease; }
-    .split8020-seg-speed { height: 100%; background: var(--purple); transition: width 0.35s ease; }
-    .split8020-notch {
-      position: absolute; top: -2px; bottom: -2px; left: 80%; width: 2px;
-      background: var(--te-orange); box-shadow: 0 0 0 1px var(--bg); pointer-events: none;
-    }
-    .split8020-foot {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-top: 5px; font-size: 0.66rem; font-weight: 800; color: var(--text-soft);
-    }
-
     /* Race Time & Speedwork Paces Predictor Card */
     .race-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
     @media (max-width: 390px) { .race-grid { grid-template-columns: 1fr; } }
@@ -1225,37 +1197,6 @@
     }
     .wk-day-cell.is-today .wk-day-lbl { color: var(--te-orange); }
 
-    /* Goal Pace @ 145 bpm Mini-Bar + Inline Sparkline */
-    .goal-strip {
-      display: block; width: 100%; text-align: left; font-family: inherit;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 11px 13px; margin-bottom: 14px;
-      box-shadow: var(--shadow); cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      transition: border-color 0.14s ease, transform 0.08s ease, background 0.14s ease;
-    }
-    .goal-strip:hover { border-color: var(--te-orange); background: var(--elevated-hi); }
-    .goal-strip:active { transform: translateY(1px); }
-    .goal-strip-main {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .goal-val-row { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; margin-top: 2px; }
-    .goal-val { font-size: 1.04rem; font-weight: 900; color: var(--text); letter-spacing: -0.02em; }
-    .goal-delta { font-size: 0.67rem; font-weight: 800; color: var(--muted); }
-    .goal-target { font-size: 0.63rem; font-weight: 700; color: var(--muted); margin-top: 1px; }
-    .goal-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .goal-spark {
-      padding: 4px 6px; border-radius: var(--radius-sm);
-      background: var(--bg); border: 1px solid var(--border); box-shadow: var(--recess);
-    }
-    .goal-prog {
-      height: 4px; border-radius: 999px; background: var(--bar-ghost);
-      border: 1px solid var(--border); overflow: hidden; margin-top: 9px;
-    }
-    .goal-prog-fill {
-      height: 100%; background: var(--te-orange); border-radius: 999px; transition: width 0.35s ease;
-    }
-
     /* Last Run 1-Line Hardware Bar */
     .lastrun-strip {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -1293,9 +1234,7 @@
     .readiness-kicker, .readiness-meta, .readiness-val, .readiness-lbl,
     .wk-day-lbl, .wk-day-val,
     .ring-val, .ring-pct, .ring-sub,
-    .goal-val, .goal-delta, .goal-target,
     .lastrun-stats,
-    .split8020-title, .split8020-foot,
     .pmc-lbl, .pmc-val, .pmc-sub,
     .race-dist, .race-time, .race-pace, .pace-zone-val,
     .stab-lbl, .stab-val,
@@ -1485,20 +1424,9 @@
     }
     .shoe-edit-grid input:focus { border-color: var(--te-orange); }
 
-    /* Monthly Mileage Micro-Footer inside Block Progress */
-    .month-foot {
-      margin-top: 12px; padding: 9px 11px; border-radius: var(--radius-sm);
-      background: var(--bg); border: 1px solid var(--border); box-shadow: var(--recess);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .month-val {
-      font-family: var(--font-mono); font-size: 1.04rem; font-weight: 900;
-      color: var(--te-orange); white-space: nowrap; letter-spacing: -0.02em;
-    }
-
     /* Year-to-Date (Jan -> YTD) Expandable Mileage Strip inside Block Progress */
     .ytd-foot {
-      margin-top: 7px; padding: 9px 11px; border-radius: var(--radius-sm);
+      margin-top: 12px; padding: 9px 11px; border-radius: var(--radius-sm);
       width: 100%; text-align: left; font-family: inherit;
       background: var(--bg); border: 1px solid var(--border); box-shadow: var(--recess);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -3445,56 +3373,6 @@
     /* =========================================================================
        V13: GPS ROUTE GALLERY, MONTHLY WALL CALENDAR & INJURY RISK RADAR
        ========================================================================= */
-    /* #1 GPS Route Silhouette Gallery */
-    .rg-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .rg-tile {
-      appearance: none;
-      -webkit-appearance: none;
-      text-align: left;
-      font-family: inherit;
-      background: var(--recess);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 9px;
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.16s ease;
-    }
-    .rg-tile:active { transform: translateY(1px) scale(0.97); }
-    .rg-tile:hover { border-color: var(--te-orange); }
-    .rg-svg {
-      width: 100%;
-      height: 68px;
-      display: block;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      margin-bottom: 6px;
-    }
-    .rg-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 4px;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .rg-sub {
-      font-family: var(--font-mono);
-      font-size: 0.59rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     /* #3 Monthly Wall Calendar View */
     .mcal-nav {
       display: inline-flex;
@@ -3830,14 +3708,6 @@
 
         <div id="ovWeekPaceHelper" class="wk-pace-helper tabular hidden"></div>
 
-        <div class="month-foot tabular">
-          <div style="min-width:0;">
-            <div id="ovMonthLbl" class="stab-lbl">Monthly Mileage</div>
-            <div id="ovMonthSub" class="stab-sub">0 runs</div>
-          </div>
-          <div id="ovMonthVal" class="month-val">0.0 km</div>
-        </div>
-
         <button id="ovYtdBtn" type="button" class="ytd-foot tabular" aria-expanded="false" aria-controls="ovYtdDrawer">
           <div style="min-width:0;">
             <div id="ovYtdLbl" class="stab-lbl">YTD Mileage</div>
@@ -3851,30 +3721,11 @@
         <div id="ovYtdDrawer" class="ytd-drawer tabular hidden"></div>
       </section>
 
-      <!-- Goal Pace Mini-Bar (Pace @ 145 bpm + inline sparkline, taps to Fixed-HR chart) -->
-      <button id="ovGoalStrip" type="button" class="goal-strip tabular" aria-label="Goal Pace at 145 bpm — tap to open chart">
-        <div class="goal-strip-main">
-          <div style="min-width:0;">
-            <div class="readiness-kicker">Pace @ 145 bpm</div>
-            <div class="goal-val-row">
-              <span id="ovGoalVal" class="goal-val">--:--/km</span>
-              <span id="ovGoalDelta" class="goal-delta">--</span>
-            </div>
-            <div id="ovGoalTarget" class="goal-target">Goal 6:00/km</div>
-          </div>
-          <div class="goal-right">
-            <div id="ovGoalSpark" class="goal-spark"></div>
-            <span class="readiness-chev" aria-hidden="true">›</span>
-          </div>
-        </div>
-        <div class="goal-prog"><div id="ovGoalBar" class="goal-prog-fill" style="width:0%;"></div></div>
-      </button>
-
       <!-- Last Run 1-Line Bar (taps straight into Run Details modal) -->
       <button id="ovLastRunStrip" type="button" class="lastrun-strip tabular" aria-label="Last Run — tap for splits and details">
         <div style="min-width:0;">
           <div id="ovLastRunDate" class="readiness-kicker">Last Run</div>
-          <div id="ovLastRunStats" class="lastrun-stats">Sync Garmin or load Demo Data to inspect runs</div>
+          <div id="ovLastRunStats" class="lastrun-stats">Sync Garmin to inspect runs</div>
         </div>
         <div class="lastrun-right">
           <span id="ovLastRunPill" class="pill">—</span>
@@ -3917,22 +3768,6 @@
           <div class="seg-toggle">
             <button id="zoomFocusBtn" type="button" class="seg-btn active">Active Focus</button>
             <button id="zoomAllBtn" type="button" class="seg-btn">All 12 Weeks</button>
-          </div>
-        </div>
-        <div class="split8020-wrap tabular">
-          <div class="split8020-top">
-            <span class="split8020-title">80/20 Intensity Split</span>
-            <span id="split8020Pill" class="pill pill-emerald">On Target (80/20)</span>
-          </div>
-          <div class="split8020-bar" aria-label="Base vs Speedwork mileage ratio">
-            <div id="split8020BaseBar" class="split8020-seg-base" style="width:100%;"></div>
-            <div id="split8020SpeedBar" class="split8020-seg-speed" style="width:0%;"></div>
-            <div class="split8020-notch" title="80% Aerobic Base Target"></div>
-          </div>
-          <div class="split8020-foot">
-            <span id="split8020BaseLbl" class="c-emerald">Base 0.0k (0%)</span>
-            <span style="color:var(--te-orange); font-size:0.6rem;">▲ 80%</span>
-            <span id="split8020SpeedLbl" style="color:var(--purple);">Speed 0.0k (0%)</span>
           </div>
         </div>
         <div id="mileagePin" class="pin-banner tabular"><span>Tap any week bar to inspect Base vs. Speedwork mileage.</span></div>
@@ -4084,18 +3919,6 @@
         <div id="predPacesList" class="pace-zones-list tabular"></div>
       </section>
 
-      <!-- 5. GPS Route Silhouette Gallery -->
-      <section id="routeGalleryCard" class="card hidden" aria-label="GPS Route Silhouette Gallery">
-        <div class="card-head">
-          <div>
-            <div class="card-title">GPS Route Gallery</div>
-            <div id="routeGalleryMeta" class="tabular" style="font-size:0.7rem; color:var(--muted); margin-top:2px;">HR-colored outdoor silhouettes · Tap to inspect</div>
-          </div>
-          <button id="routeGalleryToggleBtn" type="button" class="btn btn-sm hidden">Show All</button>
-        </div>
-        <div id="routeGalleryGrid" class="rg-grid tabular"></div>
-      </section>
-
     </section>
 
     <!-- =====================================================================
@@ -4176,11 +3999,14 @@
         </div>
       </section>
 
-      <!-- 14-Day Scrollable Recovery Log -->
+      <!-- Recovery Log (7 days by default, expandable to 14 days) -->
       <section class="card">
         <div class="card-head">
-          <span class="card-title">14-Day Recovery Log</span>
-          <span id="recDaysPill" class="pill pill-cyan tabular">0 days</span>
+          <span class="card-title">Recovery Log</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span id="recDaysPill" class="pill pill-cyan tabular">0 days</span>
+            <button id="recLogToggleBtn" type="button" class="btn btn-sm hidden">Show 14d</button>
+          </div>
         </div>
         <div id="recTrendStrip" class="rec-trends-grid tabular hidden"></div>
         <div class="table-wrap table-bordered">
@@ -4197,7 +4023,7 @@
               </tr>
             </thead>
             <tbody id="recLogBody">
-              <tr><td colspan="7" style="color:var(--muted);">No recovery records yet. Tap Sync or load Demo Data.</td></tr>
+              <tr><td colspan="7" style="color:var(--muted);">No recovery records yet. Tap Sync.</td></tr>
             </tbody>
           </table>
         </div>
@@ -6249,33 +6075,6 @@
         const blockTargetKm = getBlockTargetKm();
         document.getElementById("mileageMeta").textContent = `${blockKm.toFixed(1)} / ${blockTargetKm} km`;
 
-        // Live 80/20 intensity distribution across active block (falling back to all runs if block has 0 runs yet)
-        const splitSrc = planRuns.length ? planRuns : runs;
-        const totBaseKm = splitSrc.filter((r) => !isPrExcluded(r, maxHr)).reduce((s, r) => s + r.distKm, 0);
-        const totSpeedKm = splitSrc.filter((r) => isPrExcluded(r, maxHr)).reduce((s, r) => s + r.distKm, 0);
-        const totSplitKm = totBaseKm + totSpeedKm;
-        const basePct = totSplitKm > 0 ? Math.round((totBaseKm / totSplitKm) * 100) : 0;
-        const speedPct = totSplitKm > 0 ? Math.max(0, 100 - basePct) : 0;
-
-        document.getElementById("split8020BaseBar").style.width = `${totSplitKm > 0 ? basePct : 0}%`;
-        document.getElementById("split8020SpeedBar").style.width = `${totSplitKm > 0 ? speedPct : 0}%`;
-        document.getElementById("split8020BaseLbl").textContent = `Base ${totBaseKm.toFixed(1)}k (${basePct}%)`;
-        document.getElementById("split8020SpeedLbl").textContent = `Speed ${totSpeedKm.toFixed(1)}k (${speedPct}%)`;
-        const splitPill = document.getElementById("split8020Pill");
-        if (totSplitKm <= 0) {
-          splitPill.className = "pill pill-cyan";
-          splitPill.textContent = "Awaiting Runs";
-        } else if (basePct >= 78) {
-          splitPill.className = "pill pill-emerald";
-          splitPill.textContent = "On Target (80/20)";
-        } else if (basePct >= 70) {
-          splitPill.className = "pill pill-amber";
-          splitPill.textContent = "Slightly Hard";
-        } else {
-          splitPill.className = "pill pill-rose";
-          splitPill.textContent = "High Intensity";
-        }
-
         const allWks = effWeeks.map((w) => {
           const wRuns = planRuns.filter((r) => r.date >= w.start && r.date <= w.end);
           const baseKm = Number(wRuns.filter((r) => !isPrExcluded(r, maxHr)).reduce((s, r) => s + r.distKm, 0).toFixed(1));
@@ -6386,86 +6185,6 @@
         renderPmcChart(runs, maxHr, valid7dRhr, todayIso);
         renderHrZone8020(planRuns, z2Cap, maxHr);
         renderRacePredictor(baseRuns, maxHr, valid7dRhr);
-        renderRouteGallery(runs, z2Cap, maxHr);
-      }
-
-      function renderRouteGallery(runs, z2Cap, maxHr) {
-        const card = document.getElementById("routeGalleryCard");
-        const grid = document.getElementById("routeGalleryGrid");
-        const meta = document.getElementById("routeGalleryMeta");
-        const togBtn = document.getElementById("routeGalleryToggleBtn");
-        if (!card || !grid) return;
-
-        const gpsRuns = (runs || [])
-          .filter((r) => Array.isArray(r.route) && r.route.length >= 4)
-          .slice()
-          .sort((a, b) => b.date.localeCompare(a.date));
-
-        if (!gpsRuns.length) {
-          card.classList.add("hidden");
-          return;
-        }
-        card.classList.remove("hidden");
-        const showAll = Boolean(window.__routeGalleryShowAll);
-        const shown = showAll ? gpsRuns : gpsRuns.slice(0, 6);
-
-        if (meta) meta.textContent = `${gpsRuns.length} outdoor GPS route${gpsRuns.length === 1 ? "" : "s"} · Tap any silhouette to inspect`;
-        if (togBtn) {
-          if (gpsRuns.length > 6) {
-            togBtn.classList.remove("hidden");
-            togBtn.textContent = showAll ? "Show Less" : `Show All (${gpsRuns.length})`;
-            togBtn.onclick = () => {
-              window.__routeGalleryShowAll = !window.__routeGalleryShowAll;
-              renderRouteGallery(runs, z2Cap, maxHr);
-            };
-          } else {
-            togBtn.classList.add("hidden");
-          }
-        }
-
-        const buildMiniRouteSvg = (r) => {
-          const pts = r.route;
-          const excl = isPrExcluded(r, maxHr);
-          const lats = pts.map((p) => Number(p[0]));
-          const lons = pts.map((p) => Number(p[1]));
-          const minLat = Math.min(...lats), maxLat = Math.max(...lats);
-          const minLon = Math.min(...lons), maxLon = Math.max(...lons);
-          const cosLat = Math.max(0.2, Math.cos(((minLat + maxLat) / 2) * (Math.PI / 180)));
-          const spanX = Math.max(1e-5, (maxLon - minLon) * cosLat);
-          const spanY = Math.max(1e-5, maxLat - minLat);
-          const W = 160, H = 68, pad = 9;
-          const sc = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
-          const offX = (W - spanX * sc) / 2;
-          const offY = (H - spanY * sc) / 2;
-          const proj = pts.map((p) => ({
-            x: offX + (Number(p[1]) - minLon) * cosLat * sc,
-            y: offY + (maxLat - Number(p[0])) * sc,
-            hr: Number(p[2] || 0)
-          }));
-          const segs = [];
-          for (let i = 1; i < proj.length; i++) {
-            const a = proj[i - 1], b = proj[i];
-            const hr = b.hr || a.hr;
-            const col = !hr ? "var(--cyan)" : excl ? "var(--purple)" : hr <= z2Cap ? "var(--emerald)" : hr <= z2Cap + 10 ? "var(--amber)" : "var(--rose)";
-            segs.push(`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`);
-          }
-          const st = proj[0], en = proj[proj.length - 1];
-          return `<svg class="rg-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">${segs.join("")}<circle cx="${st.x.toFixed(1)}" cy="${st.y.toFixed(1)}" r="2.8" fill="var(--emerald)"/><circle cx="${en.x.toFixed(1)}" cy="${en.y.toFixed(1)}" r="2.8" fill="var(--te-orange)"/></svg>`;
-        };
-
-        grid.innerHTML = shown.map((r) => `
-          <button type="button" class="rg-tile" data-rg-key="${esc(r.key)}" title="${esc(r.name)} (${fmtDate(r.date)})">
-            ${buildMiniRouteSvg(r)}
-            <div class="rg-top">
-              <span>${r.distKm.toFixed(2)} km</span>
-              <span style="color:var(--muted); font-size:0.62rem;">${fmtPace(r.paceSec)}</span>
-            </div>
-            <div class="rg-sub">${fmtDate(r.date)} · ${r.avgHr ? `${r.avgHr} bpm` : esc(r.name)}</div>
-          </button>`).join("");
-
-        grid.querySelectorAll("[data-rg-key]").forEach((btn) => {
-          btn.onclick = () => openRunModal(btn.dataset.rgKey);
-        });
       }
 
       function renderHrZone8020(planRuns, z2Cap, maxHr) {
@@ -8229,7 +7948,23 @@
           </tr>`;
         };
 
-        tbody.innerHTML = last14.map((r) => {
+        const show14 = Boolean(window.__recLogShow14);
+        const recToggleBtn = document.getElementById("recLogToggleBtn");
+        if (recToggleBtn) {
+          if (last14.length > 7) {
+            recToggleBtn.classList.remove("hidden");
+            recToggleBtn.textContent = show14 ? "Show 7d" : `Show ${last14.length}d`;
+            recToggleBtn.onclick = () => {
+              window.__recLogShow14 = !window.__recLogShow14;
+              renderRecoveryTab(recs, todayIso, valid7dRhr);
+            };
+          } else {
+            recToggleBtn.classList.add("hidden");
+          }
+        }
+        const shownRecs = show14 ? last14 : last14.slice(0, 7);
+
+        tbody.innerHTML = shownRecs.map((r) => {
           const isOpen = expandedRecDate === r.date;
           const bbStr = r.body_battery == null ? "—" : r.bb_is_delta ? `+${r.body_battery}` : String(r.body_battery);
           const isTodayAwaitingSleep = r.date === todayIso && r.sleep_score == null && r.sleep_min == null;
@@ -8387,83 +8122,6 @@
             else switchTab("schedule");
           };
         });
-      }
-
-      function renderGoalPaceStrip(baseRuns, goalSec, goalLbl) {
-        const valEl = document.getElementById("ovGoalVal");
-        const deltaEl = document.getElementById("ovGoalDelta");
-        const targetEl = document.getElementById("ovGoalTarget");
-        const sparkEl = document.getElementById("ovGoalSpark");
-        const barEl = document.getElementById("ovGoalBar");
-        if (!valEl || !sparkEl) return;
-
-        if (targetEl) targetEl.textContent = `Goal ${goalLbl}/km`;
-
-        const pts = baseRuns
-          .map((r) => ({ date: r.date, p145: calcPaceAtFixedHr(r.paceSec, r.avgHr, FIXED_HR_REF) }))
-          .filter((x) => x.p145 != null);
-
-        if (!pts.length) {
-          valEl.textContent = "--:--/km";
-          if (deltaEl) { deltaEl.textContent = "Awaiting base runs"; deltaEl.className = "goal-delta"; }
-          if (barEl) barEl.style.width = "0%";
-          sparkEl.innerHTML = "";
-          return;
-        }
-
-        const latest = pts[pts.length - 1].p145;
-        const first = pts[0].p145;
-        const diffSec = latest - first;
-        const gapSec = latest - goalSec;
-        const paceStart = Math.max(480, goalSec + 120);
-        const prog = clamp(((paceStart - latest) / (paceStart - goalSec)) * 100, 0, 100);
-
-        valEl.textContent = `${fmtPace(latest)}/km`;
-        if (barEl) barEl.style.width = `${prog.toFixed(1)}%`;
-
-        if (deltaEl) {
-          if (gapSec <= 0) {
-            deltaEl.textContent = "✓ Goal Hit";
-            deltaEl.className = "goal-delta c-emerald";
-          } else if (pts.length >= 2 && diffSec !== 0) {
-            deltaEl.textContent = diffSec < 0 ? `▼ ${Math.abs(diffSec)}s faster` : `▲ ${diffSec}s slower`;
-            deltaEl.className = `goal-delta ${diffSec < 0 ? "c-emerald" : "c-amber"}`;
-          } else {
-            deltaEl.textContent = `${gapSec}s to goal`;
-            deltaEl.className = "goal-delta c-cyan";
-          }
-        }
-
-        // Tiny crisp inline SVG sparkline (last 12 base runs, faster pace higher)
-        const recent = pts.slice(-12);
-        const w = 96, h = 28, padX = 4, padY = 4;
-        const vals = recent.map((p) => p.p145);
-        const minP = Math.min(...vals, goalSec) - 6;
-        const maxP = Math.max(...vals, goalSec + 20) + 6;
-        const xAt = (i) => recent.length === 1 ? w - padX : padX + (i / (recent.length - 1)) * (w - padX * 2);
-        const yAt = (s) => padY + ((s - minP) / (maxP - minP || 1)) * (h - padY * 2);
-        const goalY = yAt(goalSec);
-        const path = recent.map((p, i) => `${i ? "L" : "M"} ${xAt(i).toFixed(1)} ${yAt(p.p145).toFixed(1)}`).join(" ");
-        const areaPath = recent.length > 1
-          ? `${path} L ${xAt(recent.length - 1).toFixed(1)} ${(h - 1).toFixed(1)} L ${xAt(0).toFixed(1)} ${(h - 1).toFixed(1)} Z`
-          : "";
-        const lx = xAt(recent.length - 1);
-        const ly = yAt(latest);
-
-        sparkEl.innerHTML = `
-          <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="display:block; overflow:visible;">
-            <defs>
-              <linearGradient id="ovGoalSpG" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="var(--te-orange)" stop-opacity="0.24"/>
-                <stop offset="100%" stop-color="var(--te-orange)" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <line x1="0" y1="${goalY.toFixed(1)}" x2="${w}" y2="${goalY.toFixed(1)}" stroke="var(--emerald)" stroke-width="1" stroke-dasharray="2.5 2.5" opacity="0.75"/>
-            ${areaPath ? `<path d="${areaPath}" fill="url(#ovGoalSpG)"/>` : ""}
-            ${recent.length > 1 ? `<path d="${path}" fill="none" stroke="var(--te-orange)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
-            <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3.2" fill="var(--te-orange)" stroke="var(--surface)" stroke-width="1.4"/>
-          </svg>
-        `;
       }
 
       function suggestShoeForRun(run, runs, maxHr) {
@@ -8843,30 +8501,6 @@
         const ytdData = isObj(state.ytd) && Number(state.ytd.year) === curYrNum ? state.ytd : null;
         const ytdMonthMap = new Map((ytdData && Array.isArray(ytdData.monthly) ? ytdData.monthly : []).map((m) => [m.month, m]));
 
-        const monthRuns = runs.filter((r) => r.date && r.date.startsWith(curMonthKey));
-        const monthKm = monthRuns.reduce((s, r) => s + r.distKm, 0);
-        const monthPlanKm = effWeeks.reduce((tot, w) => tot + w.runs.filter(([d]) => d.startsWith(curMonthKey)).reduce((s, r) => s + Number(r[2] || 0), 0), 0);
-        const prevMonthIso = addDays(`${curMonthKey}-01`, -1);
-        const prevMonthKey = prevMonthIso.slice(0, 7);
-        const prevMoName = MONTH_NAMES[Math.max(0, Math.min(11, Number(prevMonthKey.slice(5, 7)) - 1))];
-        const prevYtdMo = ytdMonthMap.get(prevMonthKey);
-        const prevMonthKm = prevYtdMo && prevYtdMo.km > 0
-          ? prevYtdMo.km
-          : runs.filter((r) => r.date && r.date.startsWith(prevMonthKey)).reduce((s, r) => s + r.distKm, 0);
-
-        const mLbl = document.getElementById("ovMonthLbl");
-        const mSub = document.getElementById("ovMonthSub");
-        const mVal = document.getElementById("ovMonthVal");
-        if (mLbl) mLbl.textContent = `${MONTH_NAMES[curMoIdx]} ${curYr} Mileage`;
-        if (mVal) mVal.textContent = `${monthKm.toFixed(1)} km`;
-        if (mSub) {
-          const parts = [`${monthRuns.length} run${monthRuns.length === 1 ? "" : "s"}`];
-          if (monthPlanKm > 0) parts.push(`${Math.round((monthKm / monthPlanKm) * 100)}% of ${monthPlanKm}k plan`);
-          else if (monthRuns.length > 0) parts.push(`${(monthKm / monthRuns.length).toFixed(1)} km avg`);
-          if (prevMonthKm > 0) parts.push(`vs ${prevMoName} ${prevMonthKm.toFixed(1)}k`);
-          mSub.textContent = parts.join(" · ");
-        }
-
         // Year-to-Date (Jan -> YTD) Expandable Mileage Strip inside Block Progress
         const ytdBtn = document.getElementById("ovYtdBtn");
         const ytdLbl = document.getElementById("ovYtdLbl");
@@ -9186,7 +8820,6 @@
           };
         }
 
-        renderGoalPaceStrip(baseRuns, goalSec, goalLbl);
         renderLastRunStrip(runs, z2Cap, maxHr);
         renderShoeStrip(runs);
         if (runs.length > 0) hasAnimatedOverview = true;
@@ -11334,11 +10967,6 @@
         const ovStrip = document.getElementById("ovReadinessStrip");
         if (ovStrip) {
           ovStrip.onclick = () => switchTab("recovery");
-        }
-
-        const ovGoalStrip = document.getElementById("ovGoalStrip");
-        if (ovGoalStrip) {
-          ovGoalStrip.onclick = () => switchTab("charts", { scrollToId: "fixedHrCard", flash: true });
         }
 
         document.querySelectorAll(".sched-chip[data-sf]").forEach((btn) => {
