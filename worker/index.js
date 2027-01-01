@@ -850,6 +850,31 @@ function sanitizeCloudState(raw) {
     out.blockArchives = raw.blockArchives.slice(0, 25);
   }
 
+  if (isPlainObject(raw.pbOverrides)) {
+    const pbMap = {};
+    const validKeys = new Set(['fastest_5k', 'fastest_10k', 'fastest_hm', 'fastest_fm']);
+    for (const [yr, entries] of Object.entries(raw.pbOverrides)) {
+      if (!/^\d{4}$/.test(yr) || !isPlainObject(entries)) continue;
+      const cleanYr = {};
+      for (const [pk, pv] of Object.entries(entries)) {
+        if (!validKeys.has(pk) || !isPlainObject(pv)) continue;
+        const sec = Number(pv.est_time_s || pv.duration_s);
+        if (!Number.isFinite(sec) || sec <= 0 || sec > 43200) continue;
+        cleanYr[pk] = {
+          est_time_s: Math.round(sec),
+          duration_s: Math.round(sec),
+          pace_sec: Number.isFinite(Number(pv.pace_sec)) ? Math.round(Number(pv.pace_sec)) : null,
+          distance_km: Number.isFinite(Number(pv.distance_km)) ? Number(Number(pv.distance_km).toFixed(2)) : null,
+          is_pr: Boolean(pv.is_pr),
+          date: typeof pv.date === 'string' ? pv.date.slice(0, 10) : '',
+          name: typeof pv.name === 'string' ? pv.name.slice(0, 60) : 'Official Chip Time',
+        };
+      }
+      if (Object.keys(cleanYr).length) pbMap[yr] = cleanYr;
+    }
+    out.pbOverrides = pbMap;
+  }
+
   return out;
 }
 

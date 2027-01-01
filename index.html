@@ -3504,6 +3504,132 @@
       background: var(--recess);
       border: 1px solid var(--border);
     }
+
+    /* =========================================================================
+       V14: STREAK PILL, PRE-RUN SHOE HINT, VIEW-ONLY RUN TAGS, SHIMMER & OLED POLISH
+       ========================================================================= */
+    .streak-pill {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid rgba(255, 90, 20, 0.34);
+      background: rgba(255, 90, 20, 0.12);
+      color: var(--te-orange);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-family: var(--font-mono);
+      font-size: 0.60rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .streak-pill:active { transform: scale(0.94); }
+
+    .brief-shoe-hint {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+    }
+    .brief-shoe-hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+    .brief-shoe-hint-pill strong { color: var(--text); font-weight: 800; }
+
+    /* Read-Only Shoe & Feel Summary Strip in Run Details (View-Only mode only) */
+    html:not(.view-readonly) #rmReadonlyTags { display: none !important; }
+    .rm-ro-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .rm-ro-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .rm-ro-pill.is-shoe {
+      border-color: rgba(255, 90, 20, 0.35);
+      color: var(--te-orange);
+    }
+    .rm-ro-note {
+      width: 100%;
+      font-size: 0.70rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* Native Shimmer Loading Skeleton on Cold Launch */
+    @keyframes op1Shimmer {
+      0% { background-position: -220% 0; }
+      100% { background-position: 220% 0; }
+    }
+    html.is-cold-syncing #briefWorkout,
+    html.is-cold-syncing #briefCue,
+    html.is-cold-syncing #ovLastRunStats,
+    html.is-cold-syncing #ovReadinessRow {
+      color: transparent !important;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--recess) 25%, var(--elevated-hi) 50%, var(--recess) 75%);
+      background-size: 220% 100%;
+      animation: op1Shimmer 1.35s ease-in-out infinite;
+    }
+    html.is-cold-syncing #ovReadinessRow * { opacity: 0; }
+
+    /* OLED Anodized Matte-Black Card Rim Highlight & Crisper Muted Labels */
+    html[data-theme="night"] {
+      --muted: #98978f;
+    }
+    html[data-theme="night"] .card,
+    html[data-theme="night"] .brief-card,
+    html[data-theme="night"] .readiness-strip,
+    html[data-theme="night"] .wk-strip-card,
+    html[data-theme="night"] .lastrun-strip,
+    html[data-theme="night"] .prerun-strip {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.065), var(--shadow);
+    }
+
+    /* Floating Dock Active TE-Orange LED Dot & Tactile Press Spring */
+    .bottom-nav-inner .nav-btn:active {
+      transform: scale(0.94);
+    }
+    .bottom-nav-inner .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: var(--te-orange);
+      box-shadow: 0 0 6px var(--te-orange);
+    }
   </style>
 </head>
 <body>
@@ -3615,6 +3741,9 @@
 
         <p id="briefCue" class="brief-cue">Sync Garmin to calibrate today's heart-rate ceiling.</p>
 
+        <!-- Pre-Run Smart Shoe Suggestion (shown before today's planned run) -->
+        <div id="briefShoeHint" class="brief-shoe-hint hidden"></div>
+
         <!-- Post-Run 1-Tap Shoe Picker (only shown when today's run is completed) -->
         <div id="briefShoePrompt" class="brief-shoe-prompt hidden"></div>
       </article>
@@ -3634,7 +3763,10 @@
       <!-- This Week 7-Day Strip (Mon–Sun at a glance) -->
       <section class="wk-strip-card tabular" aria-label="This Week's Runs">
         <div class="readiness-top">
-          <span class="readiness-kicker">This Week</span>
+          <span style="display:inline-flex; align-items:center; gap:6px;">
+            <span class="readiness-kicker">This Week</span>
+            <button id="ovStreakPill" type="button" class="streak-pill hidden" aria-label="Weekly running streak">🔥 0w</button>
+          </span>
           <span id="ovWeekMeta" class="readiness-meta">W1 · 0.0 / 30 km</span>
         </div>
         <div id="ovWeekRow" class="wk-strip-row"></div>
@@ -3952,6 +4084,9 @@
           <button id="schedFilterAll" type="button" class="sched-chip active" data-sf="all">All</button>
           <button id="schedFilterBase" type="button" class="sched-chip" data-sf="base">Base</button>
           <button id="schedFilterSpeed" type="button" class="sched-chip" data-sf="speedwork">Speedwork</button>
+          <button id="schedFilterOutdoor" type="button" class="sched-chip" data-sf="outdoor">Outdoor</button>
+          <button id="schedFilterTreadmill" type="button" class="sched-chip" data-sf="treadmill">Treadmill</button>
+          <button id="schedFilterLong" type="button" class="sched-chip" data-sf="long">Long ≥10k</button>
         </div>
         <div style="display:flex; align-items:center; gap:6px;">
           <button id="schedJumpActiveBtn" type="button" class="sched-jump-btn tabular hidden" title="Jump to active week">→ W1</button>
@@ -4089,6 +4224,7 @@
       </button>
 
       <div id="rmStats" class="rm-stats-wrap tabular"></div>
+      <div id="rmReadonlyTags" class="rm-ro-tags hidden"></div>
       <div id="rmShoeBox" class="feel-box"></div>
       <div id="rmFeelBox" class="feel-box"></div>
       <div id="rmRouteBox"></div>
@@ -5390,7 +5526,8 @@
           blockArchives: Array.isArray(st.blockArchives) ? st.blockArchives : [],
           raceTarget: isObj(st.raceTarget) ? st.raceTarget : null,
           annualGoalKm: Number.isFinite(Number(st.annualGoalKm)) && Number(st.annualGoalKm) > 0 ? Number(st.annualGoalKm) : 1000,
-          ytdArchives: isObj(st.ytdArchives) ? st.ytdArchives : {}
+          ytdArchives: isObj(st.ytdArchives) ? st.ytdArchives : {},
+          pbOverrides: isObj(st.pbOverrides) ? st.pbOverrides : {}
         };
       }
 
@@ -5435,6 +5572,7 @@
             }
           }
         }
+        if (isObj(cs.pbOverrides)) state.pbOverrides = cs.pbOverrides;
         state.cloudUpdatedAt = Number(cs.updatedAt) > 0 ? Number(cs.updatedAt) : Date.now();
         lastCloudFp = computeCloudFingerprint(state);
         saveState({ skipCloud: true });
@@ -5852,6 +5990,8 @@
         const cueEl = document.getElementById("briefCue");
         const shoePromptEl = document.getElementById("briefShoePrompt");
         if (shoePromptEl) shoePromptEl.classList.add("hidden");
+        const shoeHintEl = document.getElementById("briefShoeHint");
+        if (shoeHintEl) shoeHintEl.classList.add("hidden");
 
         kicker.textContent = `TODAY'S RUN BRIEF · ${dowShort(todayIso).toUpperCase()} ${fmtDate(todayIso).toUpperCase()}`;
         fresh.textContent = fmtFreshness();
@@ -5977,6 +6117,15 @@
         const estMin = Math.round((km * easyPace) / 60);
         estEl.textContent = ` (~${estMin} min)`;
         const label = makeup ? "Makeup Easy Base" : "Easy Base";
+
+        if (shoeHintEl) {
+          const sugShoe = suggestShoeForRun({ distKm: km, avgHr: Math.max(120, z2Cap - 4), key: "__plan__" }, runs, getEffectiveMaxHr());
+          if (sugShoe) {
+            const sugSt = getShoeStats(sugShoe, runs);
+            shoeHintEl.innerHTML = `<span class="brief-shoe-hint-pill tabular">👟 Suggested: <strong>${esc(sugShoe.short)}</strong> · ${sugSt.totalKm.toFixed(0)}k</span>`;
+            shoeHintEl.classList.remove("hidden");
+          }
+        }
 
         // Determine recovery state
         const rec = recs[0] || null;
@@ -7255,31 +7404,45 @@
 
         renderMonthlyCalendar(runs, z2Cap, maxHr, todayIso);
 
-        // Update Quick Filter Chips (All / Base / Speedwork)
+        // Update Quick Filter Chips (All / Base / Speedwork / Outdoor / Treadmill / Long)
+        const isTreadmillRun = (r) => {
+          if (!r) return false;
+          const note = isObj(state.runNotes) && isObj(state.runNotes[r.key]) ? state.runNotes[r.key] : null;
+          if (note && note.cond === "treadmill") return true;
+          if (note && (note.cond === "outdoor" || note.cond === "track" || note.cond === "rain")) return false;
+          return /treadmill|indoor/i.test(String(r.name || ""));
+        };
         const baseCount = baseRuns.length;
         const speedCount = runs.length - baseCount;
-        const btnAll = document.getElementById("schedFilterAll");
-        const btnBase = document.getElementById("schedFilterBase");
-        const btnSpeed = document.getElementById("schedFilterSpeed");
-        if (btnAll) {
-          btnAll.textContent = `All (${runs.length})`;
-          btnAll.className = `sched-chip ${schedFilter === "all" ? "active" : ""}`;
-        }
-        if (btnBase) {
-          btnBase.textContent = `Base (${baseCount})`;
-          btnBase.className = `sched-chip ${schedFilter === "base" ? "active-emerald" : ""}`;
-        }
-        if (btnSpeed) {
-          btnSpeed.textContent = `Speedwork (${speedCount})`;
-          btnSpeed.className = `sched-chip ${schedFilter === "speedwork" ? "active-purple" : ""}`;
-        }
+        const treadmillCount = runs.filter(isTreadmillRun).length;
+        const outdoorCount = runs.length - treadmillCount;
+        const longCount = runs.filter((r) => Number(r.distKm || 0) >= 10).length;
+
+        const chipCfg = [
+          { id: "schedFilterAll",       k: "all",       lbl: `All (${runs.length})`,          cls: "active" },
+          { id: "schedFilterBase",      k: "base",      lbl: `Base (${baseCount})`,           cls: "active-emerald" },
+          { id: "schedFilterSpeed",     k: "speedwork", lbl: `Speedwork (${speedCount})`,     cls: "active-purple" },
+          { id: "schedFilterOutdoor",   k: "outdoor",   lbl: `Outdoor (${outdoorCount})`,     cls: "active-emerald" },
+          { id: "schedFilterTreadmill", k: "treadmill", lbl: `Treadmill (${treadmillCount})`, cls: "active" },
+          { id: "schedFilterLong",      k: "long",      lbl: `Long ≥10k (${longCount})`,      cls: "active-purple" }
+        ];
+        chipCfg.forEach((c) => {
+          const el = document.getElementById(c.id);
+          if (!el) return;
+          el.textContent = c.lbl;
+          el.className = `sched-chip ${schedFilter === c.k ? c.cls : ""}`;
+        });
         const sfMeta = document.getElementById("schedFilterMeta");
         if (sfMeta) {
-          sfMeta.textContent = schedFilter === "all"
-            ? ""
-            : schedFilter === "base"
-              ? `${baseCount} Base`
-              : `${speedCount} Speed`;
+          const metaMap = {
+            all: "",
+            base: `${baseCount} Base`,
+            speedwork: `${speedCount} Speed`,
+            outdoor: `${outdoorCount} Outdoor`,
+            treadmill: `${treadmillCount} Treadmill`,
+            long: `${longCount} Long`
+          };
+          sfMeta.textContent = metaMap[schedFilter] || "";
         }
         const jumpBtn = document.getElementById("schedJumpActiveBtn");
         if (jumpBtn) {
@@ -7328,8 +7491,12 @@
           if (isFiltered) {
             rows = rows.filter((row) => {
               if (!row.run) return false;
-              const excl = isPrExcluded(row.run, maxHr);
-              return schedFilter === "speedwork" ? excl : !excl;
+              if (schedFilter === "speedwork") return isPrExcluded(row.run, maxHr);
+              if (schedFilter === "base") return !isPrExcluded(row.run, maxHr);
+              if (schedFilter === "treadmill") return isTreadmillRun(row.run);
+              if (schedFilter === "outdoor") return !isTreadmillRun(row.run);
+              if (schedFilter === "long") return Number(row.run.distKm || 0) >= 10;
+              return true;
             });
             if (!rows.length) return "";
           }
@@ -8050,12 +8217,63 @@
 
       function renderWeekStrip(wkObj, runs, z2Cap, maxHr, todayIso) {
         const metaEl = document.getElementById("ovWeekMeta");
+        const streakEl = document.getElementById("ovStreakPill");
         const rowEl = document.getElementById("ovWeekRow");
         if (!wkObj || !rowEl) return;
 
         const wkRuns = runs.filter((r) => r.date >= wkObj.start && r.date <= wkObj.end);
         const wkKm = wkRuns.reduce((s, r) => s + r.distKm, 0);
         if (metaEl) metaEl.textContent = `W${wkObj.w} · ${wkKm.toFixed(1)} / ${wkObj.km} km`;
+
+        // Weekly Consistency Streak (consecutive Mon-Sun weeks with >= 3 runs or >= 80% planned km)
+        if (streakEl) {
+          const toMonKey = (iso) => {
+            const d = new Date(`${iso}T00:00:00Z`);
+            const dow = (d.getUTCDay() + 6) % 7;
+            d.setUTCDate(d.getUTCDate() - dow);
+            return d.toISOString().slice(0, 10);
+          };
+          const wkMap = new Map();
+          (runs || []).forEach((r) => {
+            if (!r.date) return;
+            const mk = toMonKey(r.date);
+            const cur = wkMap.get(mk) || { count: 0, km: 0 };
+            cur.count += 1;
+            cur.km += Number(r.distKm || 0);
+            wkMap.set(mk, cur);
+          });
+          const planByMon = new Map(getEffectivePlanWeeks().map((w) => [w.start, Number(w.km || 0)]));
+          const isQual = (mk) => {
+            const b = wkMap.get(mk);
+            if (!b) return false;
+            const pk = planByMon.get(mk) || 0;
+            return b.count >= 3 || (pk > 0 && b.km >= pk * 0.8);
+          };
+          const curMon = toMonKey(todayIso);
+          let curStreak = 0;
+          let probe = isQual(curMon) ? curMon : addDays(curMon, -7);
+          while (isQual(probe)) {
+            curStreak++;
+            probe = addDays(probe, -7);
+            if (curStreak > 104) break;
+          }
+          const allMons = Array.from(wkMap.keys()).sort();
+          let bestStreak = curStreak, runSt = 0, prevM = null;
+          allMons.forEach((mk) => {
+            if (!isQual(mk)) { runSt = 0; prevM = mk; return; }
+            runSt = (prevM && diffDays(mk, prevM) === 7) ? runSt + 1 : 1;
+            if (runSt > bestStreak) bestStreak = runSt;
+            prevM = mk;
+          });
+          if (curStreak > 0) {
+            streakEl.textContent = `🔥 ${curStreak}w`;
+            streakEl.title = `${curStreak}-week consistency streak (Best: ${bestStreak}w)`;
+            streakEl.classList.remove("hidden");
+            streakEl.onclick = () => showToast(`🔥 ${curStreak}-week streak (≥3 runs/wk) · Best: ${bestStreak}w`);
+          } else {
+            streakEl.classList.add("hidden");
+          }
+        }
 
         const dayLetters = ["M", "T", "W", "T", "F", "S", "S"];
         const cells = [];
@@ -8628,22 +8846,30 @@
 
             const buildPbsFrom = (rp, yrStr) => {
               const arr = [];
-              if (!isObj(rp) && yrStr !== "2026") return arr;
+              const ovMap = (isObj(state.pbOverrides) && isObj(state.pbOverrides[yrStr])) ? state.pbOverrides[yrStr] : {};
+              const hasAnyOv = Object.keys(ovMap).length > 0;
+              if (!isObj(rp) && !hasAnyOv && yrStr !== "2026") return arr;
               const src = isObj(rp) ? rp : {};
+              const mergeOv = (key, fallbackObj) => {
+                const base = isObj(src[key]) ? src[key] : (fallbackObj || null);
+                if (isObj(ovMap[key])) return { ...(base || {}), ...ovMap[key] };
+                return base;
+              };
               const mkD = (p, extra) => [p.date ? fmtDate(p.date) : null, p.name || null, extra || null, p.avg_hr ? `${p.avg_hr} bpm avg` : null].filter(Boolean).join(" · ");
-              if (isObj(src.fastest_5k)) arr.push({ id: "5k", lbl: "5K PB", val: fmtTimeSec(src.fastest_5k.est_time_s || src.fastest_5k.duration_s), sub: `${fmtPace(src.fastest_5k.pace_sec)}/km`, pr: Boolean(src.fastest_5k.is_pr), color: "var(--te-orange)", detail: mkD(src.fastest_5k, src.fastest_5k.distance_km ? `${Number(src.fastest_5k.distance_km).toFixed(2)} km` : null) });
-              if (isObj(src.fastest_10k)) arr.push({ id: "10k", lbl: "10K PB", val: fmtTimeSec(src.fastest_10k.est_time_s || src.fastest_10k.duration_s), sub: `${fmtPace(src.fastest_10k.pace_sec)}/km`, pr: Boolean(src.fastest_10k.is_pr), color: "var(--emerald)", detail: mkD(src.fastest_10k, src.fastest_10k.distance_km ? `${Number(src.fastest_10k.distance_km).toFixed(2)} km` : null) });
-              if (isObj(src.fastest_hm) || yrStr === "2026") {
-                const hm = yrStr === "2026"
-                  ? { ...(isObj(src.fastest_hm) ? src.fastest_hm : {}), est_time_s: 9979, duration_s: 9979, pace_sec: 473, distance_km: 21.1, is_pr: true }
-                  : src.fastest_hm;
-                arr.push({ id: "hm", lbl: "Half M", val: fmtTimeSec(hm.est_time_s || hm.duration_s), sub: `${fmtPace(hm.pace_sec)}/km`, pr: Boolean(hm.is_pr), color: "var(--cyan)", detail: mkD(hm, hm.distance_km ? `${Number(hm.distance_km).toFixed(2)} km` : null) });
-              }
+              const p5k = mergeOv("fastest_5k", null);
+              if (isObj(p5k)) arr.push({ id: "5k", pbKey: "fastest_5k", distKm: 5, lbl: "5K PB", val: fmtTimeSec(p5k.est_time_s || p5k.duration_s), sub: `${fmtPace(p5k.pace_sec)}/km`, pr: Boolean(p5k.is_pr), color: "var(--te-orange)", detail: mkD(p5k, p5k.distance_km ? `${Number(p5k.distance_km).toFixed(2)} km` : null) });
+              const p10k = mergeOv("fastest_10k", null);
+              if (isObj(p10k)) arr.push({ id: "10k", pbKey: "fastest_10k", distKm: 10, lbl: "10K PB", val: fmtTimeSec(p10k.est_time_s || p10k.duration_s), sub: `${fmtPace(p10k.pace_sec)}/km`, pr: Boolean(p10k.is_pr), color: "var(--emerald)", detail: mkD(p10k, p10k.distance_km ? `${Number(p10k.distance_km).toFixed(2)} km` : null) });
+              const hmDefault = yrStr === "2026" ? { ...(isObj(src.fastest_hm) ? src.fastest_hm : {}), est_time_s: 9979, duration_s: 9979, pace_sec: 473, distance_km: 21.1, is_pr: true } : null;
+              const phm = mergeOv("fastest_hm", hmDefault);
+              if (isObj(phm)) arr.push({ id: "hm", pbKey: "fastest_hm", distKm: 21.0975, lbl: "Half M", val: fmtTimeSec(phm.est_time_s || phm.duration_s), sub: `${fmtPace(phm.pace_sec)}/km`, pr: Boolean(phm.is_pr), color: "var(--cyan)", detail: mkD(phm, phm.distance_km ? `${Number(phm.distance_km).toFixed(2)} km` : null) });
+              const pfm = mergeOv("fastest_fm", null);
+              if (isObj(pfm)) arr.push({ id: "fm", pbKey: "fastest_fm", distKm: 42.195, lbl: "Full M", val: fmtTimeSec(pfm.est_time_s || pfm.duration_s), sub: `${fmtPace(pfm.pace_sec)}/km`, pr: Boolean(pfm.is_pr), color: "var(--amber)", detail: mkD(pfm, pfm.distance_km ? `${Number(pfm.distance_km).toFixed(2)} km` : null) });
               if (isObj(src.fastest_1k)) arr.push({ id: "1k", lbl: "Fast 1K", val: fmtPace(src.fastest_1k.pace_sec || src.fastest_1k.est_time_s), sub: src.fastest_1k.from_split ? "/km split" : "/km pace", pr: Boolean(src.fastest_1k.is_pr), color: "var(--purple)", detail: mkD(src.fastest_1k, src.fastest_1k.from_split ? "Fastest full km .FIT split" : null) });
               if (isObj(src.longest_run)) arr.push({ id: "lng", lbl: "Longest", val: `${Number(src.longest_run.distance_km || 0).toFixed(1)} km`, sub: src.longest_run.duration_s ? fmtTimeSec(src.longest_run.duration_s) : `${fmtPace(src.longest_run.pace_sec)}/km`, pr: Boolean(src.longest_run.is_pr), color: "var(--te-orange)", detail: mkD(src.longest_run, src.longest_run.pace_sec ? `${fmtPace(src.longest_run.pace_sec)}/km` : null) });
               return arr;
             };
-            const vPbCards = isArchView ? buildPbsFrom(viewSrc && viewSrc.pbs, viewYrStr) : pbCards;
+            const vPbCards = buildPbsFrom(viewSrc && viewSrc.pbs, viewYrStr);
 
             const hasArchForCur = Boolean(archMap[curYr]);
             const yrSwitcherHtml = `
@@ -8701,9 +8927,26 @@
                 ${goalEditorHtml}
               </div>`;
 
+            const pbEditKey = window.__ytdPbEditKey || "fastest_hm";
+            const pbEditCur = vPbCards.find((c) => c.pbKey === pbEditKey);
+            const pbEditorHtml = window.__ytdPbEditing ? `
+              <div class="ytd-goal-editor" style="margin-top:8px;">
+                <div class="ytd-goal-input-row" style="flex-wrap:wrap;">
+                  <select id="ytdPbKeySel" aria-label="PB Distance" style="padding:5px 7px; border-radius:7px; border:1px solid var(--border-hi); background:var(--surface); color:var(--text); font-family:var(--font-mono); font-size:0.7rem; font-weight:700;">
+                    <option value="fastest_5k" ${pbEditKey === "fastest_5k" ? "selected" : ""}>5K</option>
+                    <option value="fastest_10k" ${pbEditKey === "fastest_10k" ? "selected" : ""}>10K</option>
+                    <option value="fastest_hm" ${pbEditKey === "fastest_hm" ? "selected" : ""}>Half M</option>
+                    <option value="fastest_fm" ${pbEditKey === "fastest_fm" ? "selected" : ""}>Full M</option>
+                  </select>
+                  <input id="ytdPbTimeIn" type="text" placeholder="H:MM:SS or MM:SS" value="${esc(pbEditCur ? pbEditCur.val : "")}" aria-label="Official chip time" style="min-width:108px;" />
+                  <button id="ytdPbSaveBtn" type="button" class="btn btn-sm btn-primary">Save</button>
+                  <button id="ytdPbResetBtn" type="button" class="btn btn-sm">Reset</button>
+                </div>
+              </div>` : "";
+
             let pbsHtml = "";
-            if (vPbCards.length) {
-              if (!activeYtdPbId || !vPbCards.some((c) => c.id === activeYtdPbId)) {
+            if (vPbCards.length || window.__ytdPbEditing) {
+              if (vPbCards.length && (!activeYtdPbId || !vPbCards.some((c) => c.id === activeYtdPbId))) {
                 activeYtdPbId = vPbCards[0].id;
               }
               const selPb = vPbCards.find((c) => c.id === activeYtdPbId) || vPbCards[0];
@@ -8713,9 +8956,12 @@
                 <div class="ytd-pbs-sec">
                   <div class="ytd-pbs-head">
                     <span class="ytd-pbs-title"><span class="ytd-pbs-dot" aria-hidden="true"></span>${viewYrStr} Personal Bests</span>
-                    <span>${anyPr ? "Garmin PR ★" : "Year Best"}</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      <span>${anyPr ? "Garmin PR ★" : "Year Best"}</span>
+                      <button id="ytdPbEditBtn" type="button" class="ytd-goal-edit-btn">${window.__ytdPbEditing ? "Close" : "Edit PBs"}</button>
+                    </div>
                   </div>
-                  <div class="ytd-pbs-grid">
+                  ${vPbCards.length ? `<div class="ytd-pbs-grid">
                     ${vPbCards.map((p, idx) => `
                       <button type="button" class="ytd-pb-tile ${p.id === selPb.id ? "active" : ""} ${oddLast && idx === vPbCards.length - 1 ? "span-full-sm" : ""}" data-ytd-pb="${esc(p.id)}">
                         <div class="ytd-pb-k"><span>${esc(p.lbl)}</span>${p.pr ? `<span class="ytd-pb-star" aria-label="Garmin PR">★</span>` : ""}</div>
@@ -8723,7 +8969,8 @@
                         <div class="ytd-pb-s">${esc(p.sub)}</div>
                       </button>`).join("")}
                   </div>
-                  <div class="ytd-pb-detail"><strong>${esc(selPb.lbl)}${selPb.pr ? " ★" : ""}</strong> · ${esc(selPb.detail)}</div>
+                  <div class="ytd-pb-detail"><strong>${esc(selPb.lbl)}${selPb.pr ? " ★" : ""}</strong> · ${esc(selPb.detail || "Official PB")}</div>` : ""}
+                  ${pbEditorHtml}
                 </div>`;
             }
 
@@ -8753,6 +9000,7 @@
               btn.onclick = () => {
                 window.__selectedYtdYr = Number(btn.dataset.ytdYr);
                 window.__ytdGoalEditing = false;
+                window.__ytdPbEditing = false;
                 renderYtdDrawer();
               };
             });
@@ -8761,6 +9009,69 @@
               editGoalBtn.onclick = () => {
                 window.__ytdGoalEditing = !window.__ytdGoalEditing;
                 renderYtdDrawer();
+              };
+            }
+            const editPbBtn = document.getElementById("ytdPbEditBtn");
+            if (editPbBtn) {
+              editPbBtn.onclick = () => {
+                window.__ytdPbEditing = !window.__ytdPbEditing;
+                const selCard = vPbCards.find((c) => c.id === activeYtdPbId);
+                if (selCard && selCard.pbKey) window.__ytdPbEditKey = selCard.pbKey;
+                renderYtdDrawer();
+              };
+            }
+            const pbKeySel = document.getElementById("ytdPbKeySel");
+            if (pbKeySel) {
+              pbKeySel.onchange = () => {
+                window.__ytdPbEditKey = pbKeySel.value;
+                renderYtdDrawer();
+              };
+            }
+            const pbSaveBtn = document.getElementById("ytdPbSaveBtn");
+            if (pbSaveBtn) {
+              pbSaveBtn.onclick = () => {
+                const key = (document.getElementById("ytdPbKeySel") || {}).value || "fastest_hm";
+                const rawTime = String((document.getElementById("ytdPbTimeIn") || {}).value || "").trim();
+                const parts = rawTime.split(":").map((x) => Number(x));
+                let sec = 0;
+                if (parts.length === 3 && parts.every((n) => Number.isFinite(n) && n >= 0)) {
+                  sec = parts[0] * 3600 + parts[1] * 60 + parts[2];
+                } else if (parts.length === 2 && parts.every((n) => Number.isFinite(n) && n >= 0)) {
+                  sec = parts[0] * 60 + parts[1];
+                }
+                if (!(sec > 60 && sec <= 43200)) {
+                  showToast("Enter time as MM:SS or H:MM:SS");
+                  return;
+                }
+                const distMap = { fastest_5k: 5, fastest_10k: 10, fastest_hm: 21.0975, fastest_fm: 42.195 };
+                const dKm = distMap[key] || 21.0975;
+                if (!isObj(state.pbOverrides)) state.pbOverrides = {};
+                if (!isObj(state.pbOverrides[viewYrStr])) state.pbOverrides[viewYrStr] = {};
+                state.pbOverrides[viewYrStr][key] = {
+                  est_time_s: Math.round(sec),
+                  duration_s: Math.round(sec),
+                  pace_sec: Math.round(sec / dKm),
+                  distance_km: Number(dKm.toFixed(2)),
+                  is_pr: true,
+                  name: "Official Chip Time"
+                };
+                window.__ytdPbEditing = false;
+                saveState();
+                renderAll();
+                showToast(`${viewYrStr} PB updated to ${fmtTimeSec(sec)}`);
+              };
+            }
+            const pbResetBtn = document.getElementById("ytdPbResetBtn");
+            if (pbResetBtn) {
+              pbResetBtn.onclick = () => {
+                const key = (document.getElementById("ytdPbKeySel") || {}).value || "fastest_hm";
+                if (isObj(state.pbOverrides) && isObj(state.pbOverrides[viewYrStr])) {
+                  delete state.pbOverrides[viewYrStr][key];
+                }
+                window.__ytdPbEditing = false;
+                saveState();
+                renderAll();
+                showToast("PB reset to Garmin auto");
               };
             }
             ytdDrawer.querySelectorAll("[data-yg-pre]").forEach((btn) => {
@@ -8881,6 +9192,29 @@
           </div>
           <div class="rm-dyn-strip ${hasForm ? "" : "cols-2"}">${dynCells.join("")}</div>
         `;
+
+        // Read-only Shoe / Feel / Condition summary strip (shown only in View-Only mode when tags exist)
+        const roTagsEl = document.getElementById("rmReadonlyTags");
+        if (roTagsEl) {
+          const allShoesRo = getShoes();
+          const roShoeId = (isObj(state.runShoes) && state.runShoes[runKey]) ? state.runShoes[runKey] : "";
+          const roShoe = roShoeId ? allShoesRo.find((s) => s.id === roShoeId) : null;
+          const roNote = (isObj(state.runNotes) && isObj(state.runNotes[runKey])) ? state.runNotes[runKey] : null;
+          const feelNames = { fresh: "Fresh", smooth: "Smooth", heavy: "Heavy", humid: "Hot & Humid" };
+          const condNames = { outdoor: "Outdoor", treadmill: "Treadmill", rain: "Rain", cool: "Cool", track: "Track" };
+          const pills = [];
+          if (roShoe) pills.push(`<span class="rm-ro-pill is-shoe">👟 ${esc(roShoe.short)}</span>`);
+          if (roNote && roNote.feel && feelNames[roNote.feel]) pills.push(`<span class="rm-ro-pill">${esc(feelNames[roNote.feel])}</span>`);
+          if (roNote && roNote.cond && condNames[roNote.cond]) pills.push(`<span class="rm-ro-pill">${esc(condNames[roNote.cond])}</span>`);
+          if (roNote && roNote.text) pills.push(`<span class="rm-ro-note">“${esc(roNote.text)}”</span>`);
+          if (pills.length) {
+            roTagsEl.innerHTML = pills.join("");
+            roTagsEl.classList.remove("hidden");
+          } else {
+            roTagsEl.innerHTML = "";
+            roTagsEl.classList.add("hidden");
+          }
+        }
 
         // Shoe Used Picker (persisted in state.runShoes, auto-adds run km to shoe mileage)
         const shoeWrap = document.getElementById("rmShoeBox");
@@ -10804,6 +11138,8 @@
       async function syncWorker(silent) {
         if (isSyncing) return;
         isSyncing = true;
+        const isColdSync = !state.runs.length && !state.recovery.length;
+        if (isColdSync) document.documentElement.classList.add("is-cold-syncing");
         updateSyncFreshnessUI();
         const url = (state.workerUrl || DEFAULT_WORKER_URL).trim().replace(/\/+$/, "");
         const icon = document.getElementById("syncIcon");
@@ -10873,6 +11209,7 @@
           pinnedPmcIdx = null;
           saveState({ skipCloud: true });
           isSyncing = false;
+          document.documentElement.classList.remove("is-cold-syncing");
           updateCloudSyncUI();
           renderAll();
           if (shouldAutoPushCloud) scheduleCloudPush();
@@ -10885,6 +11222,7 @@
           if (!silent) showToast(`Sync failed: ${err.message}`);
         } finally {
           isSyncing = false;
+          document.documentElement.classList.remove("is-cold-syncing");
           icon.classList.remove("spin");
           updateSyncFreshnessUI();
         }
