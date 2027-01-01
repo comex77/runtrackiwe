@@ -2,7 +2,17 @@
 
 All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard** (`runtrackiwe`) are documented in this file.
 
-## [2027-01-01] — 2027 Activity Limit & View-Only Selector Fixes (`b8ad7b6`)
+## [2027-01-01] — V14 Features, UI Polish & 2027 Rollover Fixes (`9e86f0b`)
+
+### Added
+- **Weekly Running Streak Pill (`index.html`, `#ovStreakPill`, `renderWeekStrip`, `9e86f0b`)**: Added a compact `🔥 Nw` consistency streak badge in the Overview **This Week** header tracking consecutive Mon–Sun weeks with ≥ 3 runs (or ≥ 80% planned km), with a tap toast showing your all-time best streak.
+- **Pre-Run Smart Shoe Suggestion (`index.html`, `#briefShoeHint`, `renderBrief`, `9e86f0b`)**: Displays a 1-line suggested shoe pill inside **Today's Run Brief** before you run (`👟 Suggested: Novablast 5 · 479k`) using your active rotation helper.
+- **In-App Official PB / Chip Time Editor (`index.html`, `worker/index.js`, `state.pbOverrides`, `#ytdPbEditBtn`, `9e86f0b`)**: Added a Cloudflare KV-synced inline `Edit PBs` drawer inside **YTD Personal Bests** (unlocked mode) to set or reset official chip times (`5K`, `10K`, `Half M`, `Full M`) directly from iPhone across both live and archived years.
+- **Schedule Run Filter Chips (`index.html`, `renderSchedule`, `9e86f0b`)**: Added `Outdoor`, `Treadmill`, and `Long ≥10k` quick filter chips alongside `All`, `Base`, and `Speedwork` on the **Schedule** tab.
+
+### Improved
+- **Read-Only Shoe & Feel Badge in Run Details (`index.html`, `#rmReadonlyTags`, `openRunModal`, `9e86f0b`)**: Displays a compact read-only pill strip (`👟 Shoe · Feel · Condition · Note`) in **View-Only mode** when tags exist on a run, while keeping edit controls locked.
+- **Cold-Sync Shimmer Skeletons, OLED Anodized Rim Bevels & Floating Dock LED (`index.html`, `9e86f0b`)**: Added subtle pulsing shimmer placeholders on cold launch (`html.is-cold-syncing`), crisp `1px` top inner-specular card bevels and higher muted-label contrast in OLED Night mode, plus a glowing TE-Orange LED indicator dot and `scale(0.94)` press spring on the bottom dock.
 
 ### Fixed
 - **2027 Garmin Activity Fetch Limit Truncation (`worker/index.js`, `b8ad7b6`)**: Raised the Garmin activity search window from `limit=60` → `limit=200` so 2027 YTD mileage, monthly totals, and PBs never silently drop older 2027 runs once total runs since `PLAN_SYNC_START` (`2026-11-16`) exceed 60.
