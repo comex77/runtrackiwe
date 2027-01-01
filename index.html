@@ -1719,13 +1719,7 @@
       white-space: nowrap;
     }
 
-    /* 3. De-cluttered Charts: Single-line 80/20 + Inline Pinned Banners */
-    .split8020-foot {
-      gap: 6px;
-      font-size: 0.63rem;
-      white-space: nowrap;
-    }
-    .split8020-foot span { white-space: nowrap; }
+    /* 3. De-cluttered Charts: Inline Pinned Banners */
     .pin-banner {
       flex-wrap: nowrap;
       align-items: center;
@@ -6684,7 +6678,7 @@
           document.getElementById("pmcAcwrVal").textContent = "--";
           statusPill.className = "pill";
           statusPill.textContent = "Awaiting Sync";
-          pin.innerHTML = `<span>Sync Garmin or load Demo Data to compute TRIMP Fitness, Fatigue &amp; Form.</span>`;
+          pin.innerHTML = `<span>Sync Garmin to compute TRIMP Fitness, Fatigue &amp; Form.</span>`;
           wrap.innerHTML = `<div class="chart-empty">No synced runs yet for training load modeling.</div>`;
           return;
         }
@@ -6828,7 +6822,7 @@
         if (!pts.length) {
           meta.textContent = `Normalized aerobic base pace toward ${goalLbl}/km goal`;
           goalPill.textContent = `Goal ${goalLbl}/km`;
-          pin.innerHTML = `<span>Sync Garmin or load Demo Data to normalize base runs to ${FIXED_HR_REF} bpm.</span>`;
+          pin.innerHTML = `<span>Sync Garmin to normalize base runs to ${FIXED_HR_REF} bpm.</span>`;
           wrap.innerHTML = `<div class="chart-empty">No aerobic base runs with Pace &amp; HR yet.</div>`;
           return;
         }
@@ -8182,7 +8176,7 @@
 
         if (!latest) {
           if (dateEl) dateEl.textContent = "Last Run";
-          statsEl.textContent = "Sync Garmin or load Demo Data to inspect runs";
+          statsEl.textContent = "Sync Garmin to inspect runs";
           if (pillEl) { pillEl.className = "pill"; pillEl.textContent = "—"; }
           strip.onclick = null;
           strip.disabled = true;
@@ -8638,18 +8632,19 @@
 
             const buildPbsFrom = (rp, yrStr) => {
               const arr = [];
-              if (!isObj(rp)) return arr;
+              if (!isObj(rp) && yrStr !== "2026") return arr;
+              const src = isObj(rp) ? rp : {};
               const mkD = (p, extra) => [p.date ? fmtDate(p.date) : null, p.name || null, extra || null, p.avg_hr ? `${p.avg_hr} bpm avg` : null].filter(Boolean).join(" · ");
-              if (isObj(rp.fastest_5k)) arr.push({ id: "5k", lbl: "5K PB", val: fmtTimeSec(rp.fastest_5k.est_time_s || rp.fastest_5k.duration_s), sub: `${fmtPace(rp.fastest_5k.pace_sec)}/km`, pr: Boolean(rp.fastest_5k.is_pr), color: "var(--te-orange)", detail: mkD(rp.fastest_5k, rp.fastest_5k.distance_km ? `${Number(rp.fastest_5k.distance_km).toFixed(2)} km` : null) });
-              if (isObj(rp.fastest_10k)) arr.push({ id: "10k", lbl: "10K PB", val: fmtTimeSec(rp.fastest_10k.est_time_s || rp.fastest_10k.duration_s), sub: `${fmtPace(rp.fastest_10k.pace_sec)}/km`, pr: Boolean(rp.fastest_10k.is_pr), color: "var(--emerald)", detail: mkD(rp.fastest_10k, rp.fastest_10k.distance_km ? `${Number(rp.fastest_10k.distance_km).toFixed(2)} km` : null) });
-              if (isObj(rp.fastest_hm) || yrStr === "2026") {
+              if (isObj(src.fastest_5k)) arr.push({ id: "5k", lbl: "5K PB", val: fmtTimeSec(src.fastest_5k.est_time_s || src.fastest_5k.duration_s), sub: `${fmtPace(src.fastest_5k.pace_sec)}/km`, pr: Boolean(src.fastest_5k.is_pr), color: "var(--te-orange)", detail: mkD(src.fastest_5k, src.fastest_5k.distance_km ? `${Number(src.fastest_5k.distance_km).toFixed(2)} km` : null) });
+              if (isObj(src.fastest_10k)) arr.push({ id: "10k", lbl: "10K PB", val: fmtTimeSec(src.fastest_10k.est_time_s || src.fastest_10k.duration_s), sub: `${fmtPace(src.fastest_10k.pace_sec)}/km`, pr: Boolean(src.fastest_10k.is_pr), color: "var(--emerald)", detail: mkD(src.fastest_10k, src.fastest_10k.distance_km ? `${Number(src.fastest_10k.distance_km).toFixed(2)} km` : null) });
+              if (isObj(src.fastest_hm) || yrStr === "2026") {
                 const hm = yrStr === "2026"
-                  ? { ...(isObj(rp.fastest_hm) ? rp.fastest_hm : {}), est_time_s: 9979, duration_s: 9979, pace_sec: 473, distance_km: 21.1, is_pr: true }
-                  : rp.fastest_hm;
+                  ? { ...(isObj(src.fastest_hm) ? src.fastest_hm : {}), est_time_s: 9979, duration_s: 9979, pace_sec: 473, distance_km: 21.1, is_pr: true }
+                  : src.fastest_hm;
                 arr.push({ id: "hm", lbl: "Half M", val: fmtTimeSec(hm.est_time_s || hm.duration_s), sub: `${fmtPace(hm.pace_sec)}/km`, pr: Boolean(hm.is_pr), color: "var(--cyan)", detail: mkD(hm, hm.distance_km ? `${Number(hm.distance_km).toFixed(2)} km` : null) });
               }
-              if (isObj(rp.fastest_1k)) arr.push({ id: "1k", lbl: "Fast 1K", val: fmtPace(rp.fastest_1k.pace_sec || rp.fastest_1k.est_time_s), sub: rp.fastest_1k.from_split ? "/km split" : "/km pace", pr: Boolean(rp.fastest_1k.is_pr), color: "var(--purple)", detail: mkD(rp.fastest_1k, rp.fastest_1k.from_split ? "Fastest full km .FIT split" : null) });
-              if (isObj(rp.longest_run)) arr.push({ id: "lng", lbl: "Longest", val: `${Number(rp.longest_run.distance_km || 0).toFixed(1)} km`, sub: rp.longest_run.duration_s ? fmtTimeSec(rp.longest_run.duration_s) : `${fmtPace(rp.longest_run.pace_sec)}/km`, pr: Boolean(rp.longest_run.is_pr), color: "var(--te-orange)", detail: mkD(rp.longest_run, rp.longest_run.pace_sec ? `${fmtPace(rp.longest_run.pace_sec)}/km` : null) });
+              if (isObj(src.fastest_1k)) arr.push({ id: "1k", lbl: "Fast 1K", val: fmtPace(src.fastest_1k.pace_sec || src.fastest_1k.est_time_s), sub: src.fastest_1k.from_split ? "/km split" : "/km pace", pr: Boolean(src.fastest_1k.is_pr), color: "var(--purple)", detail: mkD(src.fastest_1k, src.fastest_1k.from_split ? "Fastest full km .FIT split" : null) });
+              if (isObj(src.longest_run)) arr.push({ id: "lng", lbl: "Longest", val: `${Number(src.longest_run.distance_km || 0).toFixed(1)} km`, sub: src.longest_run.duration_s ? fmtTimeSec(src.longest_run.duration_s) : `${fmtPace(src.longest_run.pace_sec)}/km`, pr: Boolean(src.longest_run.is_pr), color: "var(--te-orange)", detail: mkD(src.longest_run, src.longest_run.pace_sec ? `${fmtPace(src.longest_run.pace_sec)}/km` : null) });
               return arr;
             };
             const vPbCards = isArchView ? buildPbsFrom(viewSrc && viewSrc.pbs, viewYrStr) : pbCards;
@@ -10127,9 +10122,11 @@
         // Fun Real-World Distance Callout Pill
         const marathons = (ytdKm / 42.195).toFixed(1);
         const klPenang = (ytdKm / 355).toFixed(1);
-        const milestoneTxt = ytdKm >= 355
-          ? `≈ ${marathons} MARATHONS  ·  KL→PG ×${klPenang}`
-          : `≈ ${marathons} MARATHONS  ·  ${Math.round(ytdKm * 1000 / 400).toLocaleString()} TRACK LAPS`;
+        const milestoneTxt = ytdKm <= 0
+          ? `FRESH ${curYr} SEASON  ·  READY TO RUN`
+          : ytdKm >= 355
+            ? `≈ ${marathons} MARATHONS  ·  KL→PG ×${klPenang}`
+            : `≈ ${marathons} MARATHONS  ·  ${Math.round(ytdKm * 1000 / 400).toLocaleString()} TRACK LAPS`;
         drawPill(76, 404, milestoneTxt, isLight ? "rgba(20,21,24,0.07)" : "rgba(255,255,255,0.06)", T.text, 20, 20, 44);
 
         // Right-side OP-1 Precision Radial Goal Dial
@@ -10706,7 +10703,7 @@
         ctx.textAlign = "left";
 
         lastStoryCardBlob = null;
-        lastStoryCardName = `runtrack_${curYr}_recap_${storyCardTheme}.png`;
+        lastStoryCardName = `runtrack_${curYr}_recap_${ytdStoryMode}_${storyCardTheme}.png`;
         const imgEl = document.getElementById("storyCardPreviewImg");
         if (imgEl) imgEl.src = canvas.toDataURL("image/png");
         canvas.toBlob((blob) => { lastStoryCardBlob = blob; }, "image/png");
