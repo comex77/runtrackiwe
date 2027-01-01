@@ -1562,7 +1562,7 @@
     html.view-readonly #briefShoePrompt,
     html.view-readonly #toggleAddShoeBtn,
     html.view-readonly .shoe-ed-btn,
-    html.view-readonly #shoeAddForm,
+    html.view-readonly .shoe-add-form,
     html.view-readonly .shoe-edit-form,
     html.view-readonly .sick-actions,
     html.view-readonly [data-sick-open],
@@ -4369,7 +4369,6 @@
       let schedFilter = "all";
       let editPlanMode = false;
       let sickPickerIso = null;
-      let selectedHmIso = null;
       let isSyncing = false;
       let mileageZoom = "focus";
       let racePredMode = "vo2";
@@ -6966,7 +6965,6 @@
             changes: []
           };
           sickPickerIso = null;
-          selectedHmIso = iso;
           saveState();
           renderAll();
           showToast(`Marked ${fmtDate(iso)} as 🤒 Sick Day`);
@@ -7088,7 +7086,6 @@
           changes
         };
         sickPickerIso = null;
-        selectedHmIso = iso;
         saveState();
         renderAll();
         showToast(`🤒 ${fmtDate(iso)}: ${summary}`);
@@ -7136,7 +7133,6 @@
 
         delete state.sickDays[iso];
         sickPickerIso = null;
-        selectedHmIso = iso;
         saveState();
         renderAll();
         showToast(`Restored ${fmtDate(iso)} (Sick day cleared)`);

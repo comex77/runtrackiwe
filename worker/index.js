@@ -1013,7 +1013,7 @@ export default {
       cloudState,
     ] = await Promise.all([
       garminGet(
-        `/activitylist-service/activities/search/activities?start=0&limit=60&startDate=${PLAN_SYNC_START}&endDate=${today}&activityType=running`,
+        `/activitylist-service/activities/search/activities?start=0&limit=200&startDate=${PLAN_SYNC_START}&endDate=${today}&activityType=running`,
         token,
         env
       ),
