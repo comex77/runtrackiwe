@@ -15,6 +15,10 @@ All notable changes to the **12-Week Aerobic Base — Garmin Auto-Sync Dashboard
 - **Cold-Sync Shimmer Skeletons, OLED Anodized Rim Bevels & Floating Dock LED (`index.html`, `9e86f0b`)**: Added subtle pulsing shimmer placeholders on cold launch (`html.is-cold-syncing`), crisp `1px` top inner-specular card bevels and higher muted-label contrast in OLED Night mode, plus a glowing TE-Orange LED indicator dot and `scale(0.94)` press spring on the bottom dock.
 
 ### Fixed
+- **Garmin HRV/VO2max Range Cap & V14 Edge-Case Fixes (`worker/index.js`, `index.html`, `8321541`)**:
+  - Capped Garmin `hrv-service/hrv/daily` to a rolling 28-day window (`shortStart`) and `metrics/maxmet/daily` (VO2max) to a rolling 60-day window (`vo2Start`) so neither endpoint hits Garmin's date-range 400 cap as 2027 progresses past 60 days from `PLAN_SYNC_START`.
+  - Fixed the **Schedule** empty-state message for `Outdoor`, `Treadmill`, and `Long ≥10k` filters (previously showed `"No Base runs logged yet"`).
+  - Enabled the **Edit PBs** button inside **YTD Personal Bests** when unlocked even on a fresh year (`2027 Live`) with `0` Garmin PBs yet, and normalized `pbOverrides`, `ytdArchives`, and `annualGoalKm` inside `loadState()`.
 - **2027 Garmin Activity Fetch Limit Truncation (`worker/index.js`, `b8ad7b6`)**: Raised the Garmin activity search window from `limit=60` → `limit=200` so 2027 YTD mileage, monthly totals, and PBs never silently drop older 2027 runs once total runs since `PLAN_SYNC_START` (`2026-11-16`) exceed 60.
 - **View-Only Shoe Form Selector & Dead State Cleanup (`index.html`, `b8ad7b6`)**: Fixed the mismatched `html.view-readonly #shoeAddForm` CSS selector → `.shoe-add-form` to match the rendered form class, and removed dead `selectedHmIso` state left over from the removed 12-week heatmap.
 
