@@ -5460,6 +5460,9 @@
             activeBlock: isObj(saved.activeBlock) ? saved.activeBlock : null,
             blockArchives: Array.isArray(saved.blockArchives) ? saved.blockArchives : [],
             raceTarget: isObj(saved.raceTarget) ? saved.raceTarget : null,
+            annualGoalKm: Number.isFinite(Number(saved.annualGoalKm)) && Number(saved.annualGoalKm) > 0 ? Number(saved.annualGoalKm) : 1000,
+            ytdArchives: isObj(saved.ytdArchives) ? saved.ytdArchives : {},
+            pbOverrides: isObj(saved.pbOverrides) ? saved.pbOverrides : {},
             rhrCache: isObj(saved.rhrCache) ? saved.rhrCache : {},
             vo2: Array.isArray(saved.vo2) && saved.vo2.length ? saved.vo2 : [...SEED_VO2],
             ytd: isObj(saved.ytd) ? saved.ytd : null
@@ -7695,7 +7698,14 @@
         }).join("");
 
         const container = document.getElementById("scheduleList");
-        container.innerHTML = html || `<div class="card" style="text-align:center; padding:18px 14px; font-size:0.78rem; color:var(--muted);">No ${schedFilter === "speedwork" ? "Speedwork" : "Base"} runs logged yet. Tap any run to toggle its Speedwork switch.</div>`;
+        const emptyFilterMsg = {
+          speedwork: "No Speedwork runs logged yet. Tap any run to toggle its Speedwork switch.",
+          base: "No Base runs logged yet.",
+          outdoor: "No Outdoor runs logged in this block yet.",
+          treadmill: "No Treadmill runs logged in this block yet.",
+          long: "No Long runs (≥ 10 km) logged in this block yet."
+        };
+        container.innerHTML = html || `<div class="card" style="text-align:center; padding:18px 14px; font-size:0.78rem; color:var(--muted);">${emptyFilterMsg[schedFilter] || "No matching runs logged yet."}</div>`;
         container.querySelectorAll("[data-rk]").forEach((tr) => {
           tr.onclick = () => openRunModal(tr.dataset.rk);
         });
@@ -8945,7 +8955,7 @@
               </div>` : "";
 
             let pbsHtml = "";
-            if (vPbCards.length || window.__ytdPbEditing) {
+            if (vPbCards.length || window.__ytdPbEditing || !isReadOnlyMode()) {
               if (vPbCards.length && (!activeYtdPbId || !vPbCards.some((c) => c.id === activeYtdPbId))) {
                 activeYtdPbId = vPbCards[0].id;
               }
@@ -8957,7 +8967,7 @@
                   <div class="ytd-pbs-head">
                     <span class="ytd-pbs-title"><span class="ytd-pbs-dot" aria-hidden="true"></span>${viewYrStr} Personal Bests</span>
                     <div style="display:flex; align-items:center; gap:6px;">
-                      <span>${anyPr ? "Garmin PR ★" : "Year Best"}</span>
+                      <span>${vPbCards.length ? (anyPr ? "Garmin PR ★" : "Year Best") : "No PBs yet"}</span>
                       <button id="ytdPbEditBtn" type="button" class="ytd-goal-edit-btn">${window.__ytdPbEditing ? "Close" : "Edit PBs"}</button>
                     </div>
                   </div>

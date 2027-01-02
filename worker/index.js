@@ -1015,6 +1015,8 @@ export default {
     const yesterday = formatDate(addDays(nowMyt, -1));
     const rolling28Start = formatDate(addDays(nowMyt, -28));
     const shortStart = rolling28Start > PLAN_SYNC_START ? rolling28Start : PLAN_SYNC_START;
+    const rolling60Start = formatDate(addDays(nowMyt, -60));
+    const vo2Start = rolling60Start > PLAN_SYNC_START ? rolling60Start : PLAN_SYNC_START;
     const currentYear = Number(today.slice(0, 4));
     const yearStart = `${currentYear}-01-01`;
     const prePlanEnd = formatDate(addDays(new Date(`${PLAN_SYNC_START}T00:00:00Z`), -1));
@@ -1022,7 +1024,7 @@ export default {
     const cloudSyncEnabled = Boolean(env && env.RUNTRACK_KV);
 
     // 1. Core Personal API calls in parallel (10 core + cached pre-plan YTD + optional KV state)
-    //    Use rolling 28-day shortStart for v2/dailysummaries to stay within Garmin's 28-31d range cap
+    //    Use rolling 28-day shortStart for dailysummaries/bodyBattery/sleep/HRV and 60-day vo2Start for VO2max
     const [
       actRes,
       sumV2Res,
@@ -1054,7 +1056,7 @@ export default {
         token,
         env
       ),
-      garminGet(`/hrv-service/hrv/daily/${PLAN_SYNC_START}/${today}`, token, env),
+      garminGet(`/hrv-service/hrv/daily/${shortStart}/${today}`, token, env),
       garminGet(
         `/sleep-service/sleep/dailySleepSummariesByDate?startDate=${shortStart}&endDate=${today}`,
         token,
@@ -1062,7 +1064,7 @@ export default {
       ),
       garminGet(`/sleep-service/sleep/dailySleep?date=${today}`, token, env),
       garminGet(`/wellness-service/wellness/dailyHeartRate?date=${today}`, token, env),
-      garminGet(`/metrics-service/metrics/maxmet/daily/${PLAN_SYNC_START}/${today}`, token, env),
+      garminGet(`/metrics-service/metrics/maxmet/daily/${vo2Start}/${today}`, token, env),
       needPrePlanYtd
         ? fetchPrePlanYtdSummary(yearStart, prePlanEnd, token, env, ctx)
         : Promise.resolve({ summary: { from: yearStart, to: prePlanEnd, monthly: {} }, cached: true, pages: 0 }),
